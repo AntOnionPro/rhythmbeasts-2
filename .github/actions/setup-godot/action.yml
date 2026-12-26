@@ -1,9 +1,9 @@
 name: Set up Godot
-description: Installs a pinned Godot version and, optionally, its Linux export template.
+description: Installs a pinned Godot version and, optionally, its Linux and Windows export templates.
 
 inputs:
   export-templates:
-    description: Whether to install the Linux export template.
+    description: Whether to install the Linux and Windows export templates.
     default: "false"
 
 runs:
@@ -40,15 +40,15 @@ runs:
         chmod +x "$GODOT"
         rm "$zip"
 
-    - name: Restore export template
+    - name: Restore export templates
       if: inputs.export-templates == 'true'
       id: templates-cache
       uses: actions/cache@v6
       with:
         path: ~/.local/share/godot/export_templates
-        key: godot-templates-linux-x86_64-${{ env.GODOT_VERSION }}
+        key: godot-templates-linux-windows-x86_64-${{ env.GODOT_VERSION }}
 
-    - name: Download export template
+    - name: Download export templates
       if: inputs.export-templates == 'true' && steps.templates-cache.outputs.cache-hit != 'true'
       shell: bash
       run: |
@@ -57,5 +57,5 @@ runs:
         curl -fsSL --retry 3 -o "$tpz" "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
         echo "$TEMPLATES_SHA512  $tpz" | sha512sum --check
         mkdir -p "$target"
-        unzip -qoj "$tpz" templates/linux_release.x86_64 templates/version.txt -d "$target"
+        unzip -qoj "$tpz" templates/linux_release.x86_64 templates/windows_release_x86_64.exe templates/version.txt -d "$target"
         rm "$tpz"

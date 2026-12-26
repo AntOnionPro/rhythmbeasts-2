@@ -4,6 +4,7 @@
 
 # Exported builds: CI publishes them in GitHub Releases
 /build/
+/dist/
 *.exe
 *.pck
 *.x86_64

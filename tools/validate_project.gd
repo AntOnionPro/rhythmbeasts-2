@@ -3,7 +3,7 @@ extends SceneTree
 ## Usage: godot --headless --path . --script res://tools/validate_project.gd
 
 const EXTENSIONS: Array[String] = ["gd", "tscn", "scn", "tres", "res", "gdshader"]
-const EXCLUDED_DIRS: Array[String] = ["res://addons", "res://build"]
+const EXCLUDED_DIRS: Array[String] = ["res://addons", "res://build", "res://dist"]
 
 
 func _initialize() -> void:
