@@ -234,7 +234,8 @@ src/
   simulation/    FightSimulation, FightState, BeatJudge, PatternTracker, ComboTracker,
                  DamageCalculator
   input/         FighterCommand, PlayerController, CpuController
-  rhythm/        Conductor, BeatClock
+  rhythm/        Conductor, SongClock, BeatClock
+  fight/         escena de combate y sus vistas
   characters/    vista de cada personaje
   stages/        vista de cada escenario
   ui/            menú, HUD y opciones
