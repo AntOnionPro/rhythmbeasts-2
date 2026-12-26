@@ -24,4 +24,4 @@ También puedes importar `project.godot` desde el administrador de proyectos de 
 
 ## Contribuir
 
-Usa los formularios de [issues](https://github.com/AntOnionPro/rhythmbeasts-2/issues/new/choose) para reportar errores o proponer cambios. Al abrir un pull request, la plantilla se carga automáticamente.
+El trabajo se integra en `dev` y las versiones se publican en `main`. Consulta la [guía de contribución](CONTRIBUTING.md) para conocer el flujo de ramas, commits y releases.
