@@ -1,6 +1,6 @@
 extends GutTest
 
-const MENU_SCENE := preload("res://scenes/main_menu.tscn")
+const MENU_SCENE := preload("res://src/ui/main_menu.tscn")
 const TEXTS: Array[String] = [
 	"COMBATE 1VS1", "ONLINE", "HISTORIA", "PERSONALIZAR", "CONFIGURACIÓN", "SALIR"
 ]

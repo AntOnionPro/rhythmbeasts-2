@@ -4,15 +4,15 @@ extends Button
 ##
 ## Growth follows the focus, so only one option can be selected at a time.
 
-const REST_SCALE := 0.66
-const SELECTED_SCALE := 1.0
+## Whole numbers keep the pixels of the font even.
+const REST_SCALE := 3.0
+const SELECTED_SCALE := 4.0
 const ANIMATION_TIME := 0.18
 
 var _tween: Tween
 
 
 func _ready() -> void:
-	# The font is drawn at its selected size and shrunk at rest to stay sharp.
 	scale = Vector2.ONE * REST_SCALE
 	mouse_entered.connect(grab_focus)
 	mouse_exited.connect(release_focus)
