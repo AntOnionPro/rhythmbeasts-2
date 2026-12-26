@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SongData" format=3]
+
+[ext_resource type="Script" path="res://src/rhythm/song_data.gd" id="1_song"]
+[ext_resource type="AudioStream" path="res://assets/music/cerezos_y_bambu.ogg" id="2_stream"]
+
+[resource]
+script = ExtResource("1_song")
+stream = ExtResource("2_stream")
+bpm = 150.5
+first_beat = 0.28
+first_round_beat = 4
+next_rounds_beat = 130
+intense_parts = Array[Vector2i]([Vector2i(34, 58), Vector2i(66, 98), Vector2i(106, 122), Vector2i(130, 162)])

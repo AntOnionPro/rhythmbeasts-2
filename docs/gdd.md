@@ -302,6 +302,8 @@ Una población que sean robots o aliens, para alargar la historia, aquí, presas
 
 Menú → Combate 1vs1 → Elegir personaje → Elegir escenario → Pantalla de carga y combate
 
+**Música del menú:** una canción al azar, distinta de la anterior. Al terminar empieza otra. Las luces y el color siguen los momentos de cada canción.
+
 **HUD (qué se muestra y dónde):**
 
 Vida de ambos jugadores y tiempo del round en la parte superior de la pantalla. Ayuda visual de combos ya descubiertos abajo a la izquierda. Las teclas o botones no se muestran durante el combate.

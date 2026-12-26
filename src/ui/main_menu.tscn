@@ -4,7 +4,10 @@
 [ext_resource type="Script" path="res://src/ui/menu_option.gd" id="2_option"]
 [ext_resource type="Script" path="res://src/rhythm/conductor.gd" id="3_conductor"]
 [ext_resource type="FontFile" path="res://assets/fonts/menu/menu_font.fnt" id="4_font"]
-[ext_resource type="AudioStream" path="res://assets/music/steel_resolve.ogg" id="5_music"]
+[ext_resource type="Script" path="res://src/rhythm/song_data.gd" id="5_song"]
+[ext_resource type="Resource" path="res://data/songs/steel_resolve.tres" id="20_steel_resolve"]
+[ext_resource type="Resource" path="res://data/songs/cerezos_y_bambu.tres" id="21_cerezos_y_bambu"]
+[ext_resource type="Resource" path="res://data/songs/rapid_response.tres" id="22_rapid_response"]
 [ext_resource type="Shader" path="res://src/ui/light_reveal.gdshader" id="6_reveal"]
 [ext_resource type="Shader" path="res://src/ui/menu_option.gdshader" id="7_option"]
 [ext_resource type="Texture2D" path="res://assets/menu/background.png" id="8_background"]
@@ -67,6 +70,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
+songs = Array[ExtResource("5_song")]([ExtResource("20_steel_resolve"), ExtResource("21_cerezos_y_bambu"), ExtResource("22_rapid_response")])
 
 [node name="Background" type="TextureRect" parent="."]
 unique_name_in_owner = true
@@ -246,9 +250,5 @@ script = ExtResource("2_option")
 
 [node name="Music" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true
-stream = ExtResource("5_music")
 volume_db = -6.0
-autoplay = true
 script = ExtResource("3_conductor")
-bpm = 140.0
-first_beat = 0.41

@@ -222,13 +222,14 @@ Son recursos de Godot (`.tres`) con clases propias que extienden `Resource`:
 
 | Recurso | Contenido |
 |---|---|
-| `SongData` | Audio, BPM, inicio del primer beat, beat en que empieza la pelea en el primer round y en los siguientes, género, patrones en medios beats y audio del choque |
+| `SongData` | Audio, BPM, inicio del primer beat, beat en que empieza la pelea en el primer round y en los siguientes, partes intensas en beats, género, patrones en medios beats y audio del choque |
 | `AttackData` | Daño base, pasos de cada fase del golpe, alcance y tiempo de espera |
 | `CpuData` | Agresividad, defensa y error de ritmo de la CPU |
 | `CharacterData` | Nombre, velocidad, salto, sus tres `AttackData` y su escena visual |
 | `StageData` | Nombre, género, canciones, rectángulos de pisos y paredes, y escena visual |
 
-- Las canciones deben tener **BPM constante**. Si una generada con Suno varía, se corrige o se descarta.
+- El menú elige al azar una de las canciones de su lista, y sus luces siguen las partes intensas de cada una. Para agregar otra basta con crear su `SongData` y añadirla a la lista en `main_menu.tscn`.
+- Las canciones deben tener **BPM constante**, y no más de 180 para que el pulso no pase de 3 destellos por segundo. Si una generada con Suno varía, se corrige o se descarta.
 - Los recursos no cambian durante la partida: todo lo que cambia vive en `FightState`.
 - La ventaja de escenario es una regla propia de cada personaje, así que no se modela como dato hasta programar la primera.
 

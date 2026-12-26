@@ -61,10 +61,26 @@ func test_options_fit_without_overlapping() -> void:
 				assert_false(rect.intersects(previous), "%s overlaps" % _options[i].text)
 
 
-func test_music_loops() -> void:
-	var music: AudioStreamPlayer = _menu.get_node("Music")
-	assert_true(music.autoplay)
-	assert_true((music.stream as AudioStreamOggVorbis).loop)
+func test_plays_another_song_when_one_ends() -> void:
+	var music: Conductor = _menu.get_node("Music")
+	for i in 6:
+		assert_true(music.playing)
+		assert_false((music.stream as AudioStreamOggVorbis).loop, "it has to end")
+		var previous := music.bpm
+		music.finished.emit()
+		assert_ne(music.bpm, previous, "a different song")
+
+
+func test_picks_every_song_but_the_previous_one() -> void:
+	var songs: Array[SongData] = _menu.songs
+	var picked := {}
+	for i in 100:
+		var song: SongData = _menu.pick_song(songs, songs[0])
+		picked[song] = true
+	assert_eq(picked.size(), songs.size() - 1)
+	assert_does_not_have(picked, songs[0])
+	var only: Array[SongData] = [songs[0]]
+	assert_eq(_menu.pick_song(only, songs[0]), songs[0], "there is no other")
 
 
 func _move_mouse(to: Vector2) -> void:

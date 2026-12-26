@@ -24,10 +24,19 @@ func _process(_delta: float) -> void:
 	_last_beat = index
 
 
-## Prepares another song, without playing it.
-func set_song(song: SongData) -> void:
+## Prepares another song, without playing it. If it does not repeat, [signal finished] is
+## emitted at the end.
+func set_song(song: SongData, repeats := true) -> void:
 	stop()
 	stream = song.stream
+	var ogg := stream as AudioStreamOggVorbis
+	if ogg and ogg.loop != repeats:
+		# The original is shared with everybody who uses the song.
+		ogg = ogg.duplicate()
+		ogg.loop = repeats
+		stream = ogg
+	_clock = null
+	_last_beat = -1
 	bpm = song.bpm
 	first_beat = song.first_beat
 

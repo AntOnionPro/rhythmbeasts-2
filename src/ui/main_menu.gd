@@ -15,6 +15,14 @@ const DARK_OPTION_BRIGHTNESS := 0.5
 ## Beats that the glow takes to fade in and out while the menu is dark.
 const GLOW_CYCLE := 8.0
 
+## Kept when the menu is closed, so that it opens with a different one.
+static var _last_song: SongData
+
+## One of them is chosen at random each time.
+@export var songs: Array[SongData] = []
+
+var _timeline: MenuTimeline
+
 @onready var _options: Control = %Options
 @onready var _versus_option: MenuOption = %VersusOption
 @onready var _quit_option: MenuOption = %QuitOption
@@ -30,6 +38,8 @@ func _ready() -> void:
 	_versus_option.pressed.connect(get_tree().change_scene_to_file.bind(FIGHT_SCENE))
 	_quit_option.pressed.connect(get_tree().quit)
 	_arrange_options()
+	_music.finished.connect(_play_another_song)
+	_play_another_song()
 
 
 func _process(_delta: float) -> void:
@@ -43,6 +53,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		_select(0)
 	elif event.is_action_pressed("ui_up"):
 		_select(-1)
+
+
+func _play_another_song() -> void:
+	_last_song = pick_song(songs, _last_song)
+	_timeline = MenuTimeline.new(_last_song)
+	_music.set_song(_last_song, false)
+	_music.play()
+
+
+## Returns a random song that is not the previous one, unless there is no other.
+static func pick_song(from: Array[SongData], previous: SongData) -> SongData:
+	var others := from.filter(func(song: SongData) -> bool: return song != previous)
+	return others.pick_random() if others else previous
 
 
 func _select(index: int) -> void:
@@ -60,18 +83,19 @@ func _arrange_options() -> void:
 
 
 func _light_up(song_position: float, beat_position: float) -> void:
-	var light := MenuTimeline.get_light(song_position)
-	var build_up := MenuTimeline.get_build_up(song_position)
+	var light := _timeline.get_light(song_position)
+	var build_up := _timeline.get_build_up(song_position)
 	# Strongest on the beat, gone before the next one.
 	var pulse := pow(1.0 - fposmod(beat_position, 1.0), 3.0)
-	var boost := pulse * BEAT_BOOST + MenuTimeline.get_flash(song_position) * FLASH_BOOST
+	var boost := pulse * BEAT_BOOST + _timeline.get_flash(song_position) * FLASH_BOOST
 
 	for item: TextureRect in [_background, _title]:
 		(item.material as ShaderMaterial).set_shader_parameter("light", light)
 		(item.material as ShaderMaterial).set_shader_parameter("boost", boost)
 	_title.scale = Vector2.ONE * (1.0 + TITLE_PULSE * pulse * light)
 
-	var dark := 1.0 - light
+	# Between songs even the glow goes out.
+	var dark := (1.0 - light) * _timeline.get_presence(song_position)
 	_title_neon.modulate.a = dark * _get_glow(beat_position, 0.0, pulse, build_up)
 	for i in _glow.get_child_count():
 		var phase := float(i) / _glow.get_child_count()
