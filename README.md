@@ -1,6 +1,6 @@
 # rhythmbeasts-2
 
-Juego desarrollado con [Godot](https://godotengine.org/) 4.7. El proyecto está en su etapa inicial: por ahora contiene la configuración base y una escena principal vacía.
+Juego desarrollado con [Godot](https://godotengine.org/) 4.7. El proyecto está en su etapa inicial: por ahora contiene la configuración base y el menú principal.
 
 ## Requisitos
 
@@ -19,6 +19,7 @@ También puedes importar `project.godot` desde el administrador de proyectos de 
 
 ## Estructura
 
+- `assets/`: fuentes, música e imágenes
 - `scenes/`: escenas
 - `scripts/`: scripts del juego
 - `test/`: pruebas con GUT
@@ -33,3 +34,7 @@ También puedes importar `project.godot` desde el administrador de proyectos de 
 ## Contribuir
 
 El trabajo se integra en `dev` y las versiones se publican en `main`. Consulta la [guía de contribución](CONTRIBUTING.md) para conocer el flujo de ramas, commits y releases.
+
+## Recursos de terceros
+
+- Fuente [Honk](https://fonts.google.com/specimen/Honk), con licencia [SIL Open Font License 1.1](assets/fonts/honk/OFL.txt).
