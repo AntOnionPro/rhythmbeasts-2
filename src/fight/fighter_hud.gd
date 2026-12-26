@@ -16,7 +16,8 @@ func _ready() -> void:
 
 
 func show_state(fighter: FighterState) -> void:
-	_name_label.text = "%s   %d" % [title, fighter.health]
+	var rounds := "%d / %d" % [fighter.rounds_won, MatchRules.ROUNDS_TO_WIN]
+	_name_label.text = "%s   %d     Rounds: %s" % [title, fighter.health, rounds]
 	_health_bar.value = fighter.health
 	var multiplier := DamageCalculator.get_percent(fighter.combo) / 100.0
 	_combo_label.text = "Combo %d   x%.1f" % [fighter.combo, multiplier]

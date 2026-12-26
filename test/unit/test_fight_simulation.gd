@@ -11,7 +11,7 @@ var _state: FightState
 
 
 func before_each() -> void:
-	_simulation = FightSimulation.new(BeatJudge.new(140, 410, 80), ATTACKS)
+	_simulation = FightSimulation.new(BeatJudge.new(140, 410, 80), ATTACKS, MatchRules.new(0))
 	_state = FightSimulation.create_state()
 
 

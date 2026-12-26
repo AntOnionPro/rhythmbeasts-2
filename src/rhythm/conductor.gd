@@ -6,6 +6,9 @@ extends AudioStreamPlayer
 ## because it can only be emitted once per frame.
 signal beat(index: int)
 
+const CROSSFADE_TIME := 0.3
+const SILENCE_DB := -40.0
+
 @export var bpm := 120.0
 ## Second of the song where the first beat falls.
 @export var first_beat := 0.0
@@ -19,6 +22,35 @@ func _process(_delta: float) -> void:
 	if index > _last_beat and playing:
 		beat.emit(index)
 	_last_beat = index
+
+
+## Prepares another song, without playing it.
+func set_song(song: SongData) -> void:
+	stop()
+	stream = song.stream
+	bpm = song.bpm
+	first_beat = song.first_beat
+
+
+## Jumps to a beat of the song. What was playing fades out quickly over it.
+func play_from_beat(index: int) -> void:
+	if playing:
+		_fade_out_copy()
+	_clock = null
+	_last_beat = index - 1
+	play(first_beat + index * BeatClock.seconds_per_beat(bpm))
+
+
+func _fade_out_copy() -> void:
+	var tail := AudioStreamPlayer.new()
+	tail.stream = stream
+	tail.volume_db = volume_db
+	tail.bus = bus
+	add_child(tail)
+	tail.play(get_playback_position())
+	var tween := tail.create_tween()
+	tween.tween_property(tail, "volume_db", SILENCE_DB, CROSSFADE_TIME)
+	tween.tween_callback(tail.queue_free)
 
 
 ## Returns the second of the song that is being heard, or 0.0 if it is not playing.

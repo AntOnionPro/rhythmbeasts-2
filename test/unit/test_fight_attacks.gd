@@ -14,7 +14,9 @@ var _events: Array[FightEvent]
 
 func before_each() -> void:
 	var attacks: Array[AttackData] = [_create_attack(12), _create_attack(30)]
-	_simulation = FightSimulation.new(BeatJudge.new(140, FIRST_BEAT_MS, 80), attacks)
+	_simulation = FightSimulation.new(
+		BeatJudge.new(140, FIRST_BEAT_MS, 80), attacks, MatchRules.new(0)
+	)
 	_state = FightSimulation.create_state()
 	_player = _state.fighters[0]
 	_rival = _state.fighters[1]

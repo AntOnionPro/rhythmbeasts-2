@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="CpuData" format=3]
+
+[ext_resource type="Script" path="res://src/input/cpu_data.gd" id="1_cpu"]
+
+[resource]
+script = ExtResource("1_cpu")
+aggression = 0.55
+defense = 0.4
+timing_error_ms = 50
