@@ -14,5 +14,8 @@
 *.ipa
 *.dmg
 
+# Python tools (gdtoolkit)
+.venv/
+
 # Temporary files
 *.tmp

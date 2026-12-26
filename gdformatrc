@@ -1,0 +1,6 @@
+excluded_directories: !!set
+  .git: null
+  .godot: null
+  addons: null
+  .venv: null
+  build: null

@@ -21,7 +21,7 @@
 
    También puedes usar **Create a branch** en el panel **Development** del issue. Comprueba que la rama de origen sea `dev`.
 3. Sube la rama y abre un pull request hacia `dev`. Incluye `Closes #12` en la descripción para cerrar el issue al mergear.
-4. Cuando pase el check **Conventional Commits**, usa **Squash and merge**.
+4. Cuando pasen todos los checks, usa **Squash and merge**.
 5. Borra la rama de trabajo.
 
 Por ahora no se exige aprobación. Cuando haya más colaboradores, se requerirá al menos una.
@@ -51,6 +51,40 @@ tipo(alcance opcional): descripción
 El tipo y el alcance van en minúsculas. Un `!` antes de los dos puntos indica un cambio incompatible, por ejemplo `feat(save)!: cambiar el formato de guardado`.
 
 `git revert` genera un mensaje con otro formato: cámbialo a `revert: descripción`.
+
+## Checks de cada pull request
+
+| Check | Qué valida |
+|---|---|
+| **Conventional Commits** | Título del pull request y commits |
+| **Lint** | Estilo y formato de GDScript |
+| **Project** | Que el proyecto se importe y carguen sus scripts, escenas y recursos |
+| **Tests** | Pruebas de `test/` con [GUT](https://github.com/bitwes/Gut) |
+| **Export** | Que el juego se exporte para Linux y arranque |
+
+Para ejecutarlos en local necesitas Godot 4.7.1 como `godot` en el `PATH`, y `gdtoolkit`:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install gdtoolkit==4.8.0
+
+# Lint (gdformat sin --check corrige el formato)
+.venv/bin/gdlint .
+.venv/bin/gdformat --check .
+
+# Project
+.github/scripts/run-godot.sh --path . --import
+.github/scripts/run-godot.sh --path . --script res://tools/validate_project.gd
+
+# Tests
+.github/scripts/run-godot.sh --path . --script res://addons/gut/gut_cmdln.gd -gexit
+
+# Export (requiere las plantillas de exportación instaladas desde el editor)
+mkdir -p build/linux
+.github/scripts/run-godot.sh --path . --export-release Linux build/linux/rhythmbeasts-2.x86_64
+```
+
+Los checks fallan si Godot muestra algún error, aunque termine correctamente. Las pruebas van en `test/`, en archivos `test_*.gd` que extienden `GutTest`.
 
 ## Releases
 

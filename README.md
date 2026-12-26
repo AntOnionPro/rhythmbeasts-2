@@ -1,6 +1,6 @@
 # rhythmbeasts-2
 
-Juego desarrollado con [Godot](https://godotengine.org/) 4.7. El proyecto está en su etapa inicial: por ahora contiene la configuración base, sin escenas ni scripts.
+Juego desarrollado con [Godot](https://godotengine.org/) 4.7. El proyecto está en su etapa inicial: por ahora contiene la configuración base y una escena principal vacía.
 
 ## Requisitos
 
@@ -16,6 +16,14 @@ godot --editor --path .
 ```
 
 También puedes importar `project.godot` desde el administrador de proyectos de Godot.
+
+## Estructura
+
+- `scenes/`: escenas
+- `scripts/`: scripts del juego
+- `test/`: pruebas con GUT
+- `tools/`: utilidades de desarrollo, no se exportan
+- `addons/`: plugins de terceros
 
 ## Versionado de archivos
 
