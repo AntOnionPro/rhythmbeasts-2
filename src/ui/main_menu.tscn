@@ -207,7 +207,8 @@ grow_vertical = 0
 theme = SubResource("Theme_options")
 
 [node name="VersusOption" type="Button" parent="Options"]
-material = SubResource("Material_unavailable")
+unique_name_in_owner = true
+material = SubResource("Material_available")
 layout_mode = 0
 text = "COMBATE 1VS1"
 script = ExtResource("2_option")

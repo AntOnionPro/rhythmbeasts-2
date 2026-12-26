@@ -30,9 +30,11 @@ func test_options_are_in_order() -> void:
 	assert_eq(_options.map(func(option: MenuOption) -> String: return option.text), TEXTS)
 
 
-func test_only_quit_does_something() -> void:
+func test_only_available_options_do_something() -> void:
 	for option in _options:
-		var expected := 1 if option.text == "SALIR" else 0
+		var available: bool = option.material.get_shader_parameter("available")
+		assert_eq(available, option.text in ["COMBATE 1VS1", "SALIR"], option.text)
+		var expected := 1 if available else 0
 		assert_eq(option.pressed.get_connections().size(), expected, option.text)
 
 
