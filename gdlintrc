@@ -4,3 +4,4 @@ excluded_directories: !!set
   addons: null
   .venv: null
   build: null
+  dist: null
