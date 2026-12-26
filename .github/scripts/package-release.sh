@@ -13,6 +13,7 @@ for platform in linux windows; do
   folder="rhythmbeasts-2-$tag-$platform-x86_64"
   cp -r "build/$platform" "dist/$folder"
   cp "$licenses" "dist/$folder/"
+  cp assets/fonts/honk/OFL.txt "dist/$folder/HONK_FONT_LICENSE.txt"
   (cd dist && zip -qr "$folder.zip" "$folder")
   rm -r "dist/$folder"
 done
