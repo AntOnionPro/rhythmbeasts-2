@@ -42,7 +42,7 @@ Hay tres partes:
 
 `FightSimulation` avanza a 60 pasos por segundo. En cada paso recibe una orden por jugador, actualiza `FightState` y devuelve los eventos ocurridos (golpe conectado, combo roto, KO...) para que la presentación reaccione.
 
-`FightState` contiene **todo** lo necesario para continuar la pelea: número de paso, posiciones, velocidades, estados, vida, combos, proyectiles, peligros del escenario, fase de la partida y azar. Se puede copiar y restaurar en cualquier momento.
+`FightState` contiene **todo** lo necesario para continuar la pelea: número de paso, posiciones, velocidades, estados, vida, combos, patrones en curso, proyectiles, peligros del escenario, fase de la partida y azar. Se puede copiar y restaurar en cualquier momento.
 
 ### 3.2 Reglas para que sea determinista
 
@@ -161,11 +161,30 @@ Se juzga **cuando se presiona**, no cuando el golpe impacta: así un golpe lento
 
 Como el momento viaja dentro de la orden, ambos equipos obtienen el mismo resultado en línea aunque sus audios no vayan sincronizados.
 
-### 4.3 Calibración
+### 4.3 Patrones de la canción
+
+`PatternTracker` sigue los patrones de cada jugador dentro de la simulación. En `SongData`, un patrón es una lista de posiciones en **medios beats** desde su primera nota. "Ta, ta, ta-ta, ta" es `[0, 2, 4, 5, 6]`:
+
+| Golpe | ta | ta | ta | ta | ta |
+|---|---|---|---|---|---|
+| Momento | beat 1 | beat 2 | beat 3 | 3 y medio | beat 4 |
+| Combo | 1 | 2 | 3 | 4 | 5 + extra |
+
+1. Un patrón puede empezar en cualquier beat, y se siguen a la vez todos los que coincidan con los últimos golpes.
+2. Los golpes sobre el beat valen siempre. Uno a medio beat vale solo si algún patrón en curso lo espera ahí; si no, está fuera de tiempo.
+3. Si el siguiente golpe no coincide con un patrón, ese patrón se descarta. El combo sigue mientras el golpe sea válido.
+4. Cuando un patrón espera un medio beat, la ventana entre esa nota y sus beats vecinos es `min(ventana de la dificultad, 1/4 de beat)`. A 140 BPM, como máximo ±107 ms.
+5. Un golpe del patrón debe sumar al combo para avanzar. Al completarlo se aplica el daño extra y se emite un evento para el escenario.
+
+Sin la regla 2, machacar botones contaría casi siempre como "a tiempo", porque a 140 BPM solo hay 214 ms entre un beat y su mitad.
+
+Para llegar al medio beat, un golpe 1 o 2 que conecta permite que el siguiente interrumpa su recuperación. El golpe 3 es más lento y queda para notas sobre el beat.
+
+### 4.4 Calibración
 
 La latencia que informa el sistema no siempre incluye la de auriculares Bluetooth o televisores. El jugador podrá ajustar un desfase en milisegundos, que se guarda en su configuración.
 
-### 4.4 Audio del choque
+### 4.5 Audio del choque
 
 El choque usa un audio aparte, uno por canción:
 
@@ -195,7 +214,7 @@ Son recursos de Godot (`.tres`) con clases propias que extienden `Resource`:
 
 | Recurso | Contenido |
 |---|---|
-| `SongData` | Audio, BPM, inicio del primer beat, género, patrones rítmicos y audio del choque |
+| `SongData` | Audio, BPM, inicio del primer beat, género, patrones en medios beats y audio del choque |
 | `AttackData` | Daño base, pasos de cada fase del golpe, alcance y tiempo de espera |
 | `CharacterData` | Nombre, velocidad, salto, sus tres `AttackData` y su escena visual |
 | `StageData` | Nombre, género, canciones, rectángulos de pisos y paredes, y escena visual |
@@ -212,7 +231,8 @@ El código y las escenas se agrupan por función. Los archivos actuales se mueve
 assets/          fuentes, música e imágenes
 data/            recursos .tres: canciones, golpes, personajes y escenarios
 src/
-  simulation/    FightSimulation, FightState, BeatJudge, ComboTracker, DamageCalculator
+  simulation/    FightSimulation, FightState, BeatJudge, PatternTracker, ComboTracker,
+                 DamageCalculator
   input/         FighterCommand, PlayerController, CpuController
   rhythm/        Conductor, BeatClock
   characters/    vista de cada personaje
@@ -231,7 +251,7 @@ test/unit/       pruebas
 
 | Qué | Cómo |
 |---|---|
-| Ventanas, combos, daño, rounds y muerte súbita | GUT, incluidos los límites y el tope de x2 |
+| Ventanas, patrones, combos, daño, rounds y muerte súbita | GUT, incluidos los límites y el tope de x2 |
 | **Determinismo** | GUT: repetir la misma lista de órdenes da el mismo estado final |
 | **Volver atrás** | GUT: restaurar un estado y repetir los pasos da el mismo resultado |
 | Sincronía entre audio e imagen | A mano, con una escena que muestre el desfase de cada golpe |
@@ -266,10 +286,11 @@ Debe responder una pregunta: **¿es divertido pelear al ritmo?**
 | Enviar el momento del golpe en la orden | Que cada equipo juzgue con su propio audio | Los resultados no coincidirían |
 | Reloj basado en el audio | Sumar `delta` o usar un `Timer` | Se desfasan de la música |
 | Juzgar al presionar | Juzgar al impactar | El ritmo cambiaría según el golpe |
+| Medios beats válidos solo dentro de un patrón | Que valgan siempre | Machacar botones contaría como ritmo |
 | Datos en `.tres` | JSON o constantes | Se editan en Godot y tienen tipos |
 
 **Costo asumido:** hay que programar movimiento y colisiones propias, y separar cada función en simulación y vista.
 
 ## 11. Pendientes
 
-- **Combos de la canción:** un patrón como "ta-ta" tiene golpes entre beats. Hay que decidir cómo se juzgan sin romper el combo básico.
+No hay reglas pendientes que afecten la arquitectura. Por ajustar jugando: daño base, tiempos de cada golpe, daño extra por patrón y bonificación por variedad.

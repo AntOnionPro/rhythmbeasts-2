@@ -101,3 +101,14 @@ Por definir jugando: daño base, tiempos de espera, duración de animaciones y c
 ### 19. ¿Qué pasa si ambos reciben daño a la vez en la muerte súbita?
 
 **Respuesta:** continúa hasta que solo uno lo reciba.
+
+### 20. ¿Cómo se juzgan los patrones con golpes entre beats, como "ta-ta"?
+
+**Respuesta:** los golpes sobre el beat valen siempre. Uno a medio beat vale solo si es la siguiente nota de un patrón que el jugador ya viene siguiendo, para que machacar botones no cuente como ritmo.
+
+- El patrón puede empezar en cualquier beat.
+- Abandonarlo y seguir sobre el beat no rompe el combo.
+- La ventana a medio beat, y la del beat vecino, nunca pasa de un cuarto de beat.
+- Los golpes del patrón suman al combo como cualquier otro, y completarlo da el daño extra.
+- Los golpes 1 y 2 se pueden encadenar en medio beat si conectan.
+- Por ahora no hay divisiones más rápidas que medio beat.

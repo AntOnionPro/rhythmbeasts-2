@@ -125,6 +125,9 @@ Cada combo consiste en haber golpeado al ritmo de la música debida. No pide tec
 - **Golpe al aire:** si no conecta, rompe el combo aunque se haya dado a tiempo.
 - **Golpe bloqueado:** no cuenta para el combo, pero tampoco lo rompe.
 - **Combos de la canción:** cada canción tiene 2 o 3 patrones rítmicos propios, definidos a mano (por ejemplo "ta, ta, ta-ta, ta"). Completar uno da daño extra y una reacción fuerte del escenario. El jugador los descubre jugando y después aparecen en la ayuda visual.
+- **Golpes entre beats:** un golpe a medio beat solo cuenta a tiempo si es la siguiente nota de un patrón de la canción que el jugador ya viene siguiendo. En otro caso, está fuera de ritmo.
+- **Inicio y abandono de un patrón:** puede empezar en cualquier beat. Dejarlo a medias y seguir sobre el beat no rompe el combo.
+- **Encadenar golpes:** si un golpe 1 o 2 conecta, el siguiente puede interrumpir su final para alcanzar el medio beat.
 - **Variedad:** alternar los golpes 1, 2 y 3 da una pequeña bonificación, repetir siempre el mismo no.
 
 ### 4.5 Victoria
@@ -160,7 +163,7 @@ Si ambos jugadores están frente a frente, muy juntos, y golpean sin parar al mi
 - **Normal:** ±80 milisegundos
 - **Difícil:** ±50 milisegundos
 
-Dentro de la ventana el golpe cuenta a tiempo, fuera de ella no. Las cifras se calibrarán con pruebas de juego.
+Dentro de la ventana el golpe cuenta a tiempo, fuera de ella no. Entre un beat y un medio beat del patrón, la ventana nunca pasa de un cuarto de beat, para que no se encimen. Las cifras se calibrarán con pruebas de juego.
 
 ## 6. Personajes
 
