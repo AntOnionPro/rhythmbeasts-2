@@ -112,7 +112,11 @@ Cada personaje tiene sus propios golpes, uno por tecla. El golpe 3 es siempre su
 ### 4.3 Defensa
 
 - **Bloqueo y daño reducido:** un tercio del daño original.
-- **Ruptura de guardia:** tras bloquear 5 golpes del rival, el jugador deja de cubrirse en automático.
+- **Ruptura de guardia:** tras bloquear 5 golpes del rival, el jugador deja de cubrirse en automático y sale disparado unos 400 px lejos del rival, para que no quede a su merced.
+  - El 5to golpe todavía hace un tercio del daño. Mientras sale disparado (0.4 segundos) no puede actuar ni recibir daño.
+  - Al caer no puede cubrirse durante 2 segundos, pero sí moverse, saltar y golpear.
+  - Si no tiene espacio porque está contra la pared, retrocede el rival la distancia que falte.
+  - La cuenta vuelve a cero al romperse la guardia o tras 3 segundos sin bloquear un golpe.
 - **Contraataque:** se debe interrumpir un combo rival para ello con una ventana de tiempo limitada.
 
 ### 4.4 Combos
@@ -124,6 +128,8 @@ Cada combo consiste en haber golpeado al ritmo de la música debida. No pide tec
 - **Golpe fuera de ritmo:** rompe el combo y el daño vuelve al normal.
 - **Golpe al aire:** si no conecta, rompe el combo aunque se haya dado a tiempo.
 - **Golpe bloqueado:** no cuenta para el combo, pero tampoco lo rompe.
+- **Recibir un golpe:** rompe el combo propio. Bloquearlo no.
+- **Dejar de golpear:** el combo se pierde 0.5 segundos después de que termina el último golpe.
 - **Combos de la canción:** cada canción tiene 2 o 3 patrones rítmicos propios, definidos a mano (por ejemplo "ta, ta, ta-ta, ta"). Completar uno da daño extra y una reacción fuerte del escenario. El jugador los descubre jugando y después aparecen en la ayuda visual.
 - **Golpes entre beats:** un golpe a medio beat solo cuenta a tiempo si es la siguiente nota de un patrón de la canción que el jugador ya viene siguiendo. En otro caso, está fuera de ritmo.
 - **Inicio y abandono de un patrón:** puede empezar en cualquier beat. Dejarlo a medias y seguir sobre el beat no rompe el combo.

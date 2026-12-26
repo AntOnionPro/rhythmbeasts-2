@@ -50,3 +50,41 @@ func test_calibration_changes_the_measure() -> void:
 		_sender.action_down("calibration_down").action_up("calibration_down")
 		await wait_process_frames(2)
 	assert_eq(_scene.get_node("%Player").calibration_ms, -5)
+
+
+func test_changes_what_the_rival_does() -> void:
+	var rival: TrainingController = _scene.get_node("%Rival")
+	assert_false(rival.take_command().block)
+	_press("training_rival")
+	await wait_process_frames(2)
+	assert_true(rival.take_command().block)
+	_press("training_rival")
+	await wait_process_frames(2)
+	_scene.get_node("%Music").beat.emit(1)
+	assert_eq(rival.take_command().attack, 1)
+	assert_eq(rival.take_command().attack, 0, "once per beat")
+
+
+func test_blocks_while_the_key_is_held() -> void:
+	var player: PlayerController = _scene.get_node("%Player")
+	_sender.action_down("block")
+	await wait_process_frames(2)
+	assert_true(player.take_command().block)
+	_sender.action_up("block")
+	await wait_process_frames(2)
+	assert_false(player.take_command().block)
+
+
+func test_reset_puts_everybody_back() -> void:
+	var player: Node2D = _scene.get_node("%PlayerView")
+	var start := player.position.x
+	_sender.action_down("move_right")
+	await wait_physics_frames(10)
+	_sender.action_up("move_right")
+	_press("training_reset")
+	await wait_physics_frames(3)
+	assert_eq(player.position.x, start)
+
+
+func _press(action: String) -> void:
+	_sender.action_down(action).action_up(action)

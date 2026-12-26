@@ -4,39 +4,84 @@ extends Node2D
 
 const FLASH_TIME := 0.15
 const FACE_SIZE := Vector2(26, 26)
+const HIT_AREA_COLOR := Color("ffdc4a")
+const SHIELD_COLOR := Color("8fd8ff")
+const STUNNED_TINT := Color(1, 1, 1, 0.5)
+const NO_GUARD_COLOR := Color("ff5a5a")
 
 @export var color := Color.WHITE
 
-var _facing := 1
+var _fighter: FighterState
+var _attack: AttackData
 var _flash_color := Color.TRANSPARENT
 
 
 ## Places the box between two states, since the screen may be faster than the simulation.
-func show_state(previous: FighterState, current: FighterState, weight: float) -> void:
+## [param attack] is the data of the attack being done, or null.
+func show_state(
+	previous: FighterState, current: FighterState, weight: float, attack: AttackData
+) -> void:
 	var from := Vector2(previous.x, previous.y)
 	var to := Vector2(current.x, current.y)
 	position = from.lerp(to, weight) / FightSimulation.UNITS_PER_PIXEL
-	if _facing != current.facing:
-		_facing = current.facing
-		queue_redraw()
+	_fighter = current
+	_attack = attack
+	queue_redraw()
 
 
 func flash(flash_color: Color) -> void:
 	_flash_color = flash_color
-	queue_redraw()
 	await get_tree().create_timer(FLASH_TIME).timeout
 	_flash_color = Color.TRANSPARENT
-	queue_redraw()
 
 
 func _draw() -> void:
-	var size := (
-		Vector2(FightSimulation.BODY_WIDTH, FightSimulation.BODY_HEIGHT)
-		/ FightSimulation.UNITS_PER_PIXEL
-	)
-	var body := Rect2(Vector2(-size.x / 2, -size.y), size)
-	draw_rect(body, color.blend(_flash_color))
+	if not _fighter:
+		return
+	var body := _to_local_rect(FightSimulation.get_body_rect(_fighter))
+	if _attack:
+		_draw_attack(_to_local_rect(FightSimulation.get_attack_rect(_fighter, _attack)))
+	draw_rect(body, _get_body_color())
 	draw_rect(body, Color.BLACK, false, 6.0)
 	# A square on the side it is looking at.
-	var face := Vector2(_facing * (size.x / 2 - FACE_SIZE.x), -size.y * 0.8)
+	var side := _fighter.facing * body.size.x / 2
+	var face := Vector2(side - _fighter.facing * FACE_SIZE.x, -body.size.y * 0.8)
 	draw_rect(Rect2(face - FACE_SIZE / 2, FACE_SIZE), Color.BLACK)
+	if _fighter.status == FighterState.Status.BLOCKING:
+		_draw_shield(body)
+	elif _fighter.guard_lock_steps:
+		# A line that gets shorter until it can block again.
+		var locked := FightSimulation.LAUNCH_STEPS + FightSimulation.GUARD_LOCK_STEPS
+		var width := body.size.x * _fighter.guard_lock_steps / locked
+		draw_rect(Rect2(-width / 2, body.position.y - 24, width, 10), NO_GUARD_COLOR)
+
+
+## The area is filled only while it can hit.
+func _draw_attack(area: Rect2) -> void:
+	if _attack.is_active(_fighter.attack_step):
+		draw_rect(area, Color(HIT_AREA_COLOR, 0.8))
+	else:
+		draw_rect(area, Color(HIT_AREA_COLOR, 0.35), false, 3.0)
+
+
+## Each blocked hit takes a piece of the shield. It is over the head to be always visible.
+func _draw_shield(body: Rect2) -> void:
+	var piece := body.size.x / FightSimulation.GUARD_HITS
+	for i in FightSimulation.GUARD_HITS - _fighter.guard_hits:
+		var x := body.position.x + piece * i + 2
+		draw_rect(Rect2(x, body.position.y - 32, piece - 4, 18), SHIELD_COLOR)
+
+
+func _get_body_color() -> Color:
+	match _fighter.status:
+		FighterState.Status.HIT, FighterState.Status.LAUNCHED:
+			return color.blend(_flash_color).blend(STUNNED_TINT)
+	return color.blend(_flash_color)
+
+
+func _to_local_rect(rect: Rect2i) -> Rect2:
+	var origin := Vector2(_fighter.x, _fighter.y)
+	return Rect2(
+		(Vector2(rect.position) - origin) / FightSimulation.UNITS_PER_PIXEL,
+		Vector2(rect.size) / FightSimulation.UNITS_PER_PIXEL
+	)

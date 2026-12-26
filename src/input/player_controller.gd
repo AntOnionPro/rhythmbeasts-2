@@ -28,5 +28,6 @@ func _unhandled_input(event: InputEvent) -> void:
 func take_command() -> FighterCommand:
 	var command := _next
 	command.move = roundi(Input.get_axis(&"move_left", &"move_right"))
+	command.block = Input.is_action_pressed(&"block")
 	_next = FighterCommand.new()
 	return command
