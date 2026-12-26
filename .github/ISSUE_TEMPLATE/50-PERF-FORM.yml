@@ -1,0 +1,107 @@
+name: "Mejora de Rendimiento"
+description: "Problemas de FPS, latencia, memoria o tiempos de carga."
+title: "[Perf]: "
+labels: ["performance"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## ⚡ Mejora de Rendimiento
+        Incluye mediciones siempre que puedas, por ejemplo del Profiler o los Monitores de Godot.
+
+  - type: input
+    id: perf-summary
+    attributes:
+      label: "📌 Resumen"
+      description: "Describe brevemente el problema o la mejora."
+      placeholder: "Ej: Bajan los FPS cuando hay muchas notas en pantalla"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: performance-area
+    attributes:
+      label: "🔍 Área de Optimización"
+      description: "¿Qué se quiere mejorar?"
+      options:
+        - "FPS o tirones (CPU, scripts y física)"
+        - "Renderizado (GPU, shaders y partículas)"
+        - "Latencia de audio o de controles"
+        - "Uso de memoria"
+        - "Tiempos de carga"
+        - "Tamaño del juego exportado"
+        - "Otra"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: "📜 Descripción Detallada"
+      description: "¿Cuándo ocurre, cómo se detectó y qué solución propones?"
+      placeholder: "Ej: El Profiler muestra picos al instanciar notas. Se propone reutilizarlas en lugar de crearlas y liberarlas."
+    validations:
+      required: true
+
+  - type: textarea
+    id: measurements
+    attributes:
+      label: "📈 Mediciones y Objetivo"
+      description: "Valores actuales y a qué valor se quiere llegar."
+      placeholder: |
+        - Actual: 38 FPS con 200 notas
+        - Objetivo: 60 FPS estables
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: "🌍 Equipo de Prueba"
+      description: "Sistema operativo, CPU, GPU, y si se midió en el editor o en una exportación."
+      placeholder: |
+        - SO: Linux
+        - CPU / GPU: Ryzen 5 / Radeon integrada
+        - Medido en: exportación release
+    validations:
+      required: true
+
+  - type: input
+    id: affected-files
+    attributes:
+      label: "📝 Escenas, Scripts o Archivos Afectados"
+      description: "Rutas dentro del proyecto. Si no las conoces todas, indica las principales."
+      placeholder: "Ej: scenes/note.tscn, scripts/note_spawner.gd"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: "🎯 Prioridad"
+      description: "¿Qué tan pronto debería atenderse?"
+      options:
+        - "Alta (bloquea el juego o a otras tareas)"
+        - "Media (importante, pero no urgente)"
+        - "Baja (puede esperar)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: "📎 Contexto Adicional"
+      description: "Issues relacionados, referencias o restricciones conocidas."
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: definition-of-ready
+    attributes:
+      label: "🧾 Definición de Listo"
+      description: "Confirma antes de enviar."
+      options:
+        - label: "Busqué issues existentes y no encontré uno igual."
+          required: true
+        - label: "La información es suficiente para empezar a trabajar."
+          required: true

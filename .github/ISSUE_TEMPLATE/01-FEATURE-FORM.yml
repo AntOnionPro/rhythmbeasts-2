@@ -1,0 +1,112 @@
+name: "Solicitud de Funcionalidad"
+description: "Propón una mecánica, contenido o mejora para el juego."
+title: "[Feat]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## 🚀 Solicitud de Funcionalidad
+        Describe qué quieres agregar al juego y qué aporta a quien juega.
+
+  - type: input
+    id: feature-summary
+    attributes:
+      label: "📌 Resumen"
+      description: "Describe brevemente la funcionalidad."
+      placeholder: "Ej: Añadir calibración de latencia de audio"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: game-area
+    attributes:
+      label: "🎮 Área del Juego"
+      description: "¿Qué parte del juego está involucrada?"
+      options:
+        - "Jugabilidad"
+        - "Ritmo y sincronización de audio"
+        - "Interfaz y menús"
+        - "Gráficos y animaciones"
+        - "Música y efectos de sonido"
+        - "Controles"
+        - "Guardado y configuración"
+        - "Otra"
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem-statement
+    attributes:
+      label: "🔍 Problema o Necesidad"
+      description: "¿Qué problema resuelve o qué experiencia mejora?"
+      placeholder: "Ej: Con audífonos Bluetooth el sonido llega tarde y las notas acertadas cuentan como fallos."
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance-criteria
+    attributes:
+      label: "✅ Criterios de Aceptación"
+      description: "Condiciones que deben cumplirse para darla por terminada."
+      placeholder: |
+        - [ ] Hay una opción de calibración en el menú de ajustes
+        - [ ] El valor se aplica al evaluar cada nota
+        - [ ] El valor se conserva al reiniciar el juego
+    validations:
+      required: true
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: "🎯 Prioridad"
+      description: "¿Qué tan pronto debería atenderse?"
+      options:
+        - "Alta (bloquea el juego o a otras tareas)"
+        - "Media (importante, pero no urgente)"
+        - "Baja (puede esperar)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: estimation
+    attributes:
+      label: "🧮 Estimación (Fibonacci)"
+      description: "Esfuerzo aproximado. Si no lo sabes, elige \"Incierta\"."
+      options:
+        - "1 (muy pequeña)"
+        - "2 (pequeña)"
+        - "3 (media)"
+        - "5 (moderadamente compleja)"
+        - "8 (compleja)"
+        - "13 (muy compleja, conviene dividirla)"
+        - "Incierta"
+    validations:
+      required: true
+
+  - type: textarea
+    id: mockups
+    attributes:
+      label: "🖼️ Bocetos o Referencias"
+      description: "Arrastra imágenes o videos, o enlaza juegos de referencia."
+    validations:
+      required: false
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: "📎 Contexto Adicional"
+      description: "Issues relacionados, referencias o restricciones conocidas."
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: definition-of-ready
+    attributes:
+      label: "🧾 Definición de Listo"
+      description: "Confirma antes de enviar."
+      options:
+        - label: "Busqué issues existentes y no encontré uno igual."
+          required: true
+        - label: "La información es suficiente para empezar a trabajar."
+          required: true

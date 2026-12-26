@@ -1,0 +1,89 @@
+name: "Refactorización"
+description: "Reorganiza scripts o escenas sin cambiar el comportamiento del juego."
+title: "[Refactor]: "
+labels: ["refactor"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## 🔧 Refactorización
+        Para mejorar la estructura de scripts, escenas, señales o recursos sin cambiar la jugabilidad.
+
+  - type: input
+    id: refactor-summary
+    attributes:
+      label: "📌 Resumen"
+      description: "Describe brevemente la refactorización."
+      placeholder: "Ej: Separar la puntuación del script del jugador"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: "📜 Problema Actual y Propuesta"
+      description: "¿Qué dificulta el código actual y cómo quedaría?"
+      placeholder: "Ej: player.gd calcula la puntuación y actualiza la interfaz. Se propone un nodo de puntuación que emita señales."
+    validations:
+      required: true
+
+  - type: input
+    id: affected-files
+    attributes:
+      label: "📝 Escenas, Scripts o Archivos Afectados"
+      description: "Rutas dentro del proyecto. Si no las conoces todas, indica las principales."
+      placeholder: "Ej: scripts/player.gd, scenes/hud.tscn"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: impact
+    attributes:
+      label: "🌍 Alcance"
+      description: "¿Cuánto del proyecto se modifica?"
+      options:
+        - "Bajo (un script o escena)"
+        - "Medio (varias escenas o scripts)"
+        - "Alto (arquitectura, autoloads o formato de datos)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: verification
+    attributes:
+      label: "🧪 Cómo Verificar que No Cambia el Comportamiento"
+      description: "Pruebas o escenas que se deben revisar."
+      placeholder: "Ej: Completar una canción y comprobar que la puntuación final es la misma."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: "🎯 Prioridad"
+      description: "¿Qué tan pronto debería atenderse?"
+      options:
+        - "Alta (bloquea el juego o a otras tareas)"
+        - "Media (importante, pero no urgente)"
+        - "Baja (puede esperar)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: "📎 Contexto Adicional"
+      description: "Issues relacionados, referencias o restricciones conocidas."
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: definition-of-ready
+    attributes:
+      label: "🧾 Definición de Listo"
+      description: "Confirma antes de enviar."
+      options:
+        - label: "Busqué issues existentes y no encontré uno igual."
+          required: true
+        - label: "La información es suficiente para empezar a trabajar."
+          required: true

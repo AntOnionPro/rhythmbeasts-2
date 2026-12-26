@@ -1,0 +1,84 @@
+name: "Pruebas"
+description: "Agrega o actualiza pruebas automáticas o manuales del juego."
+title: "[Test]: "
+labels: ["test"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## 🧪 Pruebas
+        Para pruebas de scripts y escenas, o guías de prueba manual.
+
+  - type: input
+    id: test-summary
+    attributes:
+      label: "📌 Resumen"
+      description: "Describe brevemente qué se va a probar."
+      placeholder: "Ej: Probar las ventanas de acierto de las notas"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: test-type
+    attributes:
+      label: "🧱 Tipo de Prueba"
+      description: "Selecciona el tipo principal."
+      options:
+        - "Unitaria (lógica de un script)"
+        - "Integración (escenas y señales)"
+        - "Manual (partida guiada)"
+        - "Mixta"
+    validations:
+      required: true
+
+  - type: textarea
+    id: test-cases
+    attributes:
+      label: "📜 Casos por Cubrir"
+      description: "Lista las situaciones y el resultado esperado."
+      placeholder: |
+        - [ ] Pulsar dentro de la ventana perfecta cuenta como "Perfecto"
+        - [ ] Pulsar fuera de la ventana cuenta como fallo
+        - [ ] Mantener pulsado no acierta varias notas
+    validations:
+      required: true
+
+  - type: input
+    id: affected-files
+    attributes:
+      label: "📝 Escenas, Scripts o Archivos Afectados"
+      description: "Rutas dentro del proyecto. Si no las conoces todas, indica las principales."
+      placeholder: "Ej: scripts/judge.gd, test/test_judge.gd"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: "🎯 Prioridad"
+      description: "¿Qué tan pronto debería atenderse?"
+      options:
+        - "Alta (bloquea el juego o a otras tareas)"
+        - "Media (importante, pero no urgente)"
+        - "Baja (puede esperar)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: "📎 Contexto Adicional"
+      description: "Issues relacionados, referencias o restricciones conocidas."
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: definition-of-ready
+    attributes:
+      label: "🧾 Definición de Listo"
+      description: "Confirma antes de enviar."
+      options:
+        - label: "Busqué issues existentes y no encontré uno igual."
+          required: true
+        - label: "La información es suficiente para empezar a trabajar."
+          required: true

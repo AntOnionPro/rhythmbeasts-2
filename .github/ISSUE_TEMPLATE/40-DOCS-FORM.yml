@@ -1,0 +1,68 @@
+name: "Cambio en Documentación"
+description: "Agrega, corrige o mejora la documentación del proyecto."
+title: "[Docs]: "
+labels: ["documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## 📚 Cambio en Documentación
+        Para el README, guías, diseño del juego o comentarios de documentación en GDScript.
+
+  - type: input
+    id: docs-summary
+    attributes:
+      label: "📌 Resumen"
+      description: "Describe brevemente el cambio."
+      placeholder: "Ej: Documentar cómo agregar una canción"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: "📜 Descripción Detallada"
+      description: "¿Qué falta, qué es incorrecto o qué se puede aclarar?"
+      placeholder: "Ej: Explicar el formato de audio, la carpeta de destino y cómo definir el BPM."
+    validations:
+      required: true
+
+  - type: input
+    id: docs-file
+    attributes:
+      label: "📝 Archivo o Sección"
+      description: "Si no existe todavía, propón dónde debería estar."
+      placeholder: "Ej: README.md, docs/canciones.md"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: "🎯 Prioridad"
+      description: "¿Qué tan pronto debería atenderse?"
+      options:
+        - "Alta (bloquea el juego o a otras tareas)"
+        - "Media (importante, pero no urgente)"
+        - "Baja (puede esperar)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: "📎 Contexto Adicional"
+      description: "Issues relacionados, referencias o restricciones conocidas."
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: definition-of-ready
+    attributes:
+      label: "🧾 Definición de Listo"
+      description: "Confirma antes de enviar."
+      options:
+        - label: "Busqué issues existentes y no encontré uno igual."
+          required: true
+        - label: "La información es suficiente para empezar a trabajar."
+          required: true

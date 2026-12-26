@@ -1,0 +1,83 @@
+name: "Tarea de Mantenimiento"
+description: "Configuración, limpieza o actualización que no cambia la jugabilidad."
+title: "[Chore]: "
+labels: ["chore"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## 🧹 Tarea de Mantenimiento
+        Para ajustes del proyecto, organización de carpetas, plugins o actualizaciones de Godot.
+
+  - type: input
+    id: chore-summary
+    attributes:
+      label: "📌 Resumen"
+      description: "Describe brevemente la tarea."
+      placeholder: "Ej: Definir las acciones del Input Map"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: "📜 Descripción Detallada"
+      description: "¿Qué se va a hacer y por qué?"
+      placeholder: "Ej: Crear las acciones de cada carril en project.godot para no depender de teclas fijas en los scripts."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: chore-type
+    attributes:
+      label: "🛠️ Tipo de Tarea"
+      description: "¿Qué parte del proyecto se modifica?"
+      options:
+        - "Configuración del proyecto (project.godot)"
+        - "Organización de escenas, scripts o assets"
+        - "Actualización de Godot"
+        - "Addons o plugins"
+        - "Configuración del repositorio"
+        - "Otra"
+    validations:
+      required: true
+
+  - type: input
+    id: affected-files
+    attributes:
+      label: "📝 Escenas, Scripts o Archivos Afectados"
+      description: "Rutas dentro del proyecto. Si no las conoces todas, indica las principales."
+      placeholder: "Ej: project.godot, addons/"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: "🎯 Prioridad"
+      description: "¿Qué tan pronto debería atenderse?"
+      options:
+        - "Alta (bloquea el juego o a otras tareas)"
+        - "Media (importante, pero no urgente)"
+        - "Baja (puede esperar)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: "📎 Contexto Adicional"
+      description: "Issues relacionados, referencias o restricciones conocidas."
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: definition-of-ready
+    attributes:
+      label: "🧾 Definición de Listo"
+      description: "Confirma antes de enviar."
+      options:
+        - label: "Busqué issues existentes y no encontré uno igual."
+          required: true
+        - label: "La información es suficiente para empezar a trabajar."
+          required: true

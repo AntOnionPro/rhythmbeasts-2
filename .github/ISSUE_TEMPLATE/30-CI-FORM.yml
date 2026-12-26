@@ -1,0 +1,100 @@
+name: "CI/CD y Exportación"
+description: "Cambios en GitHub Actions, exportaciones o publicación de releases."
+title: "[CI]: "
+labels: ["ci"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## 🔁 CI/CD y Exportación
+        Para workflows, presets de exportación y publicación de ejecutables en GitHub Releases.
+
+  - type: input
+    id: ci-summary
+    attributes:
+      label: "📌 Resumen"
+      description: "Describe brevemente el cambio."
+      placeholder: "Ej: Exportar para Windows y Linux al publicar un tag"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: "📜 Descripción Detallada"
+      description: "¿Qué parte del flujo cambia y por qué?"
+      placeholder: "Ej: Al subir un tag v*, exportar el juego con Godot en modo headless y adjuntar los archivos a la release."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: ci-type
+    attributes:
+      label: "⚙️ Tipo de Cambio"
+      description: "¿Qué se busca?"
+      options:
+        - "Exportación del juego"
+        - "Publicación de releases"
+        - "Validación o pruebas automáticas"
+        - "Corrección de un workflow"
+        - "Mejora de velocidad o caché"
+        - "Otro"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: platforms
+    attributes:
+      label: "💻 Plataformas de Exportación"
+      description: "Selecciona todas las afectadas."
+      multiple: true
+      options:
+        - "Windows"
+        - "Linux"
+        - "macOS"
+        - "Android"
+        - "iOS"
+        - "Web"
+        - "No aplica"
+    validations:
+      required: true
+
+  - type: input
+    id: affected-files
+    attributes:
+      label: "📝 Escenas, Scripts o Archivos Afectados"
+      description: "Rutas dentro del proyecto. Si no las conoces todas, indica las principales."
+      placeholder: "Ej: .github/workflows/release.yml, export_presets.cfg"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: "🎯 Prioridad"
+      description: "¿Qué tan pronto debería atenderse?"
+      options:
+        - "Alta (bloquea el juego o a otras tareas)"
+        - "Media (importante, pero no urgente)"
+        - "Baja (puede esperar)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: "📎 Contexto Adicional"
+      description: "Errores de ejecuciones anteriores o secretos necesarios. Escribe solo el nombre de los secretos, nunca su valor."
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: definition-of-ready
+    attributes:
+      label: "🧾 Definición de Listo"
+      description: "Confirma antes de enviar."
+      options:
+        - label: "Busqué issues existentes y no encontré uno igual."
+          required: true
+        - label: "La información es suficiente para empezar a trabajar."
+          required: true

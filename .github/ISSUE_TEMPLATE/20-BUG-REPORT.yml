@@ -1,0 +1,155 @@
+name: "Reporte de Error"
+description: "Reporta un fallo del juego o del proyecto en el editor."
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## 🐞 Reporte de Error
+        Incluye los detalles necesarios para reproducir el fallo.
+
+  - type: input
+    id: bug-summary
+    attributes:
+      label: "📌 Resumen del Error"
+      description: "Describe brevemente el fallo."
+      placeholder: "Ej: Las notas se desfasan de la música después de pausar"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: game-area
+    attributes:
+      label: "🎮 Área del Juego"
+      description: "¿Qué parte del juego está involucrada?"
+      options:
+        - "Jugabilidad"
+        - "Ritmo y sincronización de audio"
+        - "Interfaz y menús"
+        - "Gráficos y animaciones"
+        - "Música y efectos de sonido"
+        - "Controles"
+        - "Guardado y configuración"
+        - "Otra"
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps-to-reproduce
+    attributes:
+      label: "🪜 Pasos para Reproducir"
+      description: "Pasos exactos. Si no ocurre siempre, indica con qué frecuencia."
+      placeholder: |
+        1. Iniciar una canción
+        2. Pausar durante 10 segundos
+        3. Reanudar la partida
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected-behavior
+    attributes:
+      label: "🧐 Comportamiento Esperado"
+      description: "¿Qué debería pasar?"
+      placeholder: "Ej: Las notas continúan sincronizadas con la música."
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual-behavior
+    attributes:
+      label: "😞 Comportamiento Real"
+      description: "¿Qué pasa en realidad?"
+      placeholder: "Ej: Las notas llegan antes que la música."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: "🚨 Severidad"
+      description: "¿Cuánto afecta al juego?"
+      options:
+        - "Crítica (el juego se cierra, no arranca o se pierde el progreso)"
+        - "Alta (afecta una función importante)"
+        - "Media (molesta, pero se puede seguir jugando)"
+        - "Baja (detalle visual o menor)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: "💻 Plataforma"
+      description: "¿Dónde ocurre?"
+      multiple: true
+      options:
+        - "Editor de Godot"
+        - "Windows"
+        - "Linux"
+        - "macOS"
+        - "Android"
+        - "iOS"
+        - "Web"
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: "🏷️ Versión del Juego"
+      description: "Versión de la release o hash del commit."
+      placeholder: "Ej: v0.1.0 o 098caca"
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: "🌍 Entorno"
+      description: "Sistema operativo, GPU, versión de Godot si usas el editor, y dispositivos de audio y control."
+      placeholder: |
+        - SO: Windows 11
+        - GPU: NVIDIA GTX 1650
+        - Godot: 4.7.1
+        - Audio: audífonos Bluetooth
+        - Control: teclado
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: "📜 Registros de Godot"
+      description: "Copia los errores del panel Salida o Depurador, o de la terminal. Se mostrará como código."
+      render: shell
+    validations:
+      required: false
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: "🖼️ Capturas o Videos"
+      description: "Arrastra aquí los archivos. Un video ayuda mucho en fallos de sincronización."
+    validations:
+      required: false
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: "📎 Contexto Adicional"
+      description: "Issues relacionados, referencias o restricciones conocidas."
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: definition-of-ready
+    attributes:
+      label: "🧾 Definición de Listo"
+      description: "Confirma antes de enviar."
+      options:
+        - label: "Busqué issues existentes y no encontré uno igual."
+          required: true
+        - label: "La información es suficiente para empezar a trabajar."
+          required: true
