@@ -1,13 +1,17 @@
 extends GutTest
 
 const STEPS := 1200
+const ATTACKS: Array[AttackData] = [
+	preload("res://data/attacks/wolf_attack_1.tres"),
+	preload("res://data/attacks/wolf_attack_2.tres"),
+]
 
 var _simulation: FightSimulation
 var _state: FightState
 
 
 func before_each() -> void:
-	_simulation = FightSimulation.new(BeatJudge.new(140, 410, 80))
+	_simulation = FightSimulation.new(BeatJudge.new(140, 410, 80), ATTACKS)
 	_state = FightSimulation.create_state()
 
 
@@ -148,14 +152,20 @@ func _random_commands(random_seed: int) -> Array[Array]:
 	random.seed = random_seed
 	var all: Array[Array] = []
 	var moves := [0, 0]
+	var blocks := [false, false]
 	for step in STEPS:
 		var commands: Array[FighterCommand] = []
 		for i in 2:
 			if random.randi_range(0, 7) == 0:
 				moves[i] = random.randi_range(-1, 1)
+				blocks[i] = random.randi_range(0, 3) == 0
 			var command := FighterCommand.new()
 			command.move = moves[i]
 			command.jump = random.randi_range(0, 20) == 0
+			command.block = blocks[i]
+			if random.randi_range(0, 12) == 0:
+				command.attack = random.randi_range(1, 3)
+				command.attack_song_ms = step * 1000 / FightSimulation.STEPS_PER_SECOND
 			commands.append(command)
 		all.append(commands)
 	return all

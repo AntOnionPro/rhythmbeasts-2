@@ -20,11 +20,31 @@ const GRAVITY := 130
 ## Steps to tap a direction again and run.
 const DOUBLE_TAP_STEPS := 15
 
+## Speed on the floor while attacking, to follow a rival who is pushed back.
+const ATTACK_SPEED := 360
+## Steps that an attack pressed too soon waits for the fighter to be free.
+const BUFFER_STEPS := 6
+const PUSH_STEPS := 10
+## Steps without attacking to lose the combo. They start when the attack ends and not when
+## it connects, because two hits on the beat can be more than half a second apart.
+@warning_ignore("integer_division") const COMBO_IDLE_STEPS := STEPS_PER_SECOND / 2
+
+const GUARD_HITS := 5
+const GUARD_MEMORY_STEPS := 3 * STEPS_PER_SECOND
+const GUARD_LOCK_STEPS := 2 * STEPS_PER_SECOND
+const LAUNCH_DISTANCE := 400 * UNITS_PER_PIXEL
+const LAUNCH_STEPS := 24
+## Enough to be back on the floor when the launch ends.
+@warning_ignore("integer_division") const LAUNCH_JUMP_SPEED := GRAVITY * LAUNCH_STEPS / 2
+
 var _judge: BeatJudge
+var _attacks: Array[AttackData]
 
 
-func _init(judge: BeatJudge) -> void:
+## Attacks without data are judged, but do nothing.
+func _init(judge: BeatJudge, attacks: Array[AttackData]) -> void:
 	_judge = judge
+	_attacks = attacks
 
 
 static func create_state() -> FightState:
@@ -39,31 +59,84 @@ static func create_state() -> FightState:
 	return state
 
 
+static func get_body_rect(fighter: FighterState) -> Rect2i:
+	@warning_ignore("integer_division")
+	var left := fighter.x - BODY_WIDTH / 2
+	return Rect2i(left, fighter.y - BODY_HEIGHT, BODY_WIDTH, BODY_HEIGHT)
+
+
+## Returns the area that an attack can reach. It starts in the middle of the body.
+static func get_attack_rect(fighter: FighterState, data: AttackData) -> Rect2i:
+	@warning_ignore("integer_division")
+	var width := BODY_WIDTH / 2 + data.reach * UNITS_PER_PIXEL
+	var height := data.height * UNITS_PER_PIXEL
+	var left := fighter.x if fighter.facing > 0 else fighter.x - width
+	@warning_ignore("integer_division")
+	var top := fighter.y - data.altitude * UNITS_PER_PIXEL - height / 2
+	return Rect2i(left, top, width, height)
+
+
 ## Advances the fight one step. There must be one command per fighter.
 func advance(state: FightState, commands: Array[FighterCommand]) -> Array[FightEvent]:
 	var events: Array[FightEvent] = []
 	state.step += 1
 	for i in state.fighters.size():
-		_apply_command(state.fighters[i], commands[i])
+		_update_timers(state.fighters[i])
 		if commands[i].attack:
-			events.append(_judge_attack(i, commands[i]))
+			events.append(_press_attack(i, state.fighters[i], commands[i]))
+		_apply_command(state.fighters[i], commands[i])
 	_move(state.fighters[0], state.fighters[1], commands)
 	_face_each_other(state.fighters[0], state.fighters[1])
+	_resolve_attacks(state.fighters, events)
 	return events
 
 
-func _judge_attack(fighter: int, command: FighterCommand) -> FightEvent:
-	var event := FightEvent.new()
-	event.type = FightEvent.Type.ATTACK
-	event.fighter = fighter
+func _update_timers(fighter: FighterState) -> void:
+	fighter.tap_steps = maxi(fighter.tap_steps - 1, 0)
+	fighter.buffer_steps = maxi(fighter.buffer_steps - 1, 0)
+	fighter.guard_lock_steps = maxi(fighter.guard_lock_steps - 1, 0)
+	fighter.guard_memory_steps = maxi(fighter.guard_memory_steps - 1, 0)
+	if not fighter.guard_memory_steps:
+		fighter.guard_hits = 0
+
+	match fighter.status:
+		FighterState.Status.HIT, FighterState.Status.LAUNCHED:
+			if fighter.status_steps:
+				fighter.status_steps -= 1
+			else:
+				fighter.status = FighterState.Status.FREE
+		FighterState.Status.ATTACKING:
+			if _attacks[fighter.attack - 1].is_finished(fighter.attack_step):
+				_end_attack(fighter, FighterState.Status.FREE)
+			else:
+				fighter.attack_step += 1
+	_update_combo(fighter)
+
+
+func _update_combo(fighter: FighterState) -> void:
+	if fighter.attack or not fighter.combo:
+		fighter.combo_idle_steps = 0
+		return
+	fighter.combo_idle_steps += 1
+	if fighter.combo_idle_steps > COMBO_IDLE_STEPS:
+		fighter.combo = 0
+		fighter.combo_idle_steps = 0
+
+
+## The attack is judged now, even if it has to wait for the fighter to be free.
+func _press_attack(index: int, fighter: FighterState, command: FighterCommand) -> FightEvent:
+	var event := FightEvent.new(FightEvent.Type.PRESS, index)
 	event.attack = command.attack
 	event.timing = _judge.judge(command.attack_song_ms)
 	event.offset_ms = _judge.get_offset_ms(command.attack_song_ms)
+	if command.attack <= _attacks.size():
+		fighter.buffered_attack = command.attack
+		fighter.buffered_on_time = event.timing == BeatJudge.Timing.ON_TIME
+		fighter.buffer_steps = BUFFER_STEPS
 	return event
 
 
 func _apply_command(fighter: FighterState, command: FighterCommand) -> void:
-	fighter.tap_steps = maxi(fighter.tap_steps - 1, 0)
 	if command.move != fighter.last_move:
 		fighter.running = false
 		if command.move:
@@ -74,8 +147,119 @@ func _apply_command(fighter: FighterState, command: FighterCommand) -> void:
 	fighter.last_move = command.move
 
 	fighter.velocity_y += GRAVITY
-	if command.jump and fighter.on_floor:
-		fighter.velocity_y = -JUMP_SPEED
+	if fighter.status == FighterState.Status.BLOCKING and not command.block:
+		fighter.status = FighterState.Status.FREE
+	if fighter.status == FighterState.Status.FREE and fighter.on_floor:
+		if command.block and not fighter.guard_lock_steps:
+			fighter.status = FighterState.Status.BLOCKING
+		elif command.jump:
+			fighter.velocity_y = -JUMP_SPEED
+	if fighter.buffer_steps and _can_attack(fighter):
+		_start_attack(fighter)
+
+
+func _can_attack(fighter: FighterState) -> bool:
+	if fighter.status == FighterState.Status.ATTACKING:
+		return fighter.attack_contact == FighterState.Contact.HIT
+	return fighter.status == FighterState.Status.FREE
+
+
+func _start_attack(fighter: FighterState) -> void:
+	fighter.status = FighterState.Status.ATTACKING
+	fighter.attack = fighter.buffered_attack
+	fighter.attack_step = 1
+	fighter.attack_on_time = fighter.buffered_on_time
+	fighter.attack_contact = FighterState.Contact.NONE
+	fighter.buffer_steps = 0
+	fighter.combo = ComboTracker.after_start(fighter.combo, fighter.attack_on_time)
+
+
+func _end_attack(fighter: FighterState, status: FighterState.Status) -> void:
+	fighter.status = status
+	fighter.attack = 0
+	fighter.attack_step = 0
+
+
+## Finds every contact before applying any, so that both fighters can hit each other.
+func _resolve_attacks(fighters: Array[FighterState], events: Array[FightEvent]) -> void:
+	var hits: Array[FightEvent] = []
+	for i in fighters.size():
+		var attacker := fighters[i]
+		var victim := fighters[1 - i]
+		if not attacker.attack or attacker.attack_contact != FighterState.Contact.NONE:
+			continue
+		var data := _attacks[attacker.attack - 1]
+		if _reaches(attacker, victim, data):
+			hits.append(_connect_attack(i, attacker, victim, data))
+		elif data.is_last_active(attacker.attack_step):
+			attacker.combo = 0
+
+	for hit in hits:
+		var attacker := fighters[hit.fighter]
+		var victim := fighters[1 - hit.fighter]
+		var data := _attacks[hit.attack - 1]
+		events.append(hit)
+		victim.health = maxi(victim.health - hit.damage, 0)
+		if hit.type == FightEvent.Type.HIT:
+			_stun(attacker, victim, data)
+		elif _wear_guard(attacker, victim, data):
+			events.append(FightEvent.new(FightEvent.Type.GUARD_BREAK, hit.fighter))
+
+
+func _reaches(attacker: FighterState, victim: FighterState, data: AttackData) -> bool:
+	if not data.is_active(attacker.attack_step):
+		return false
+	if victim.status == FighterState.Status.LAUNCHED:
+		return false
+	return get_attack_rect(attacker, data).intersects(get_body_rect(victim))
+
+
+func _connect_attack(
+	index: int, attacker: FighterState, victim: FighterState, data: AttackData
+) -> FightEvent:
+	var blocked := victim.status == FighterState.Status.BLOCKING
+	attacker.attack_contact = (
+		FighterState.Contact.BLOCKED if blocked else FighterState.Contact.HIT
+	)
+	attacker.combo = ComboTracker.after_contact(attacker.combo, attacker.attack_on_time, blocked)
+	var hit := FightEvent.new(FightEvent.Type.BLOCK if blocked else FightEvent.Type.HIT, index)
+	hit.attack = attacker.attack
+	hit.damage = DamageCalculator.get_damage(data.damage, attacker.combo, blocked)
+	return hit
+
+
+func _stun(attacker: FighterState, victim: FighterState, data: AttackData) -> void:
+	_end_attack(victim, FighterState.Status.HIT)
+	victim.status_steps = data.stun_steps
+	victim.combo = 0
+	_push(victim, attacker.facing * data.knockback * UNITS_PER_PIXEL, PUSH_STEPS)
+
+
+## Counts a blocked hit. Returns whether it broke the guard.
+func _wear_guard(attacker: FighterState, victim: FighterState, data: AttackData) -> bool:
+	victim.guard_hits += 1
+	victim.guard_memory_steps = GUARD_MEMORY_STEPS
+	if victim.guard_hits < GUARD_HITS:
+		@warning_ignore("integer_division")
+		_push(victim, attacker.facing * data.knockback * UNITS_PER_PIXEL / 2, PUSH_STEPS)
+		return false
+
+	victim.guard_hits = 0
+	victim.guard_lock_steps = LAUNCH_STEPS + GUARD_LOCK_STEPS
+	victim.status = FighterState.Status.LAUNCHED
+	victim.status_steps = LAUNCH_STEPS
+	victim.velocity_y = -LAUNCH_JUMP_SPEED
+	# The wall may leave no room: the attacker moves back what is missing.
+	var room := absi(_clamp_to_arena(victim.x + attacker.facing * LAUNCH_DISTANCE) - victim.x)
+	_push(victim, attacker.facing * room, LAUNCH_STEPS)
+	_push(attacker, -attacker.facing * (LAUNCH_DISTANCE - room), LAUNCH_STEPS)
+	return true
+
+
+func _push(fighter: FighterState, distance: int, steps: int) -> void:
+	@warning_ignore("integer_division")
+	fighter.push_speed = distance / steps
+	fighter.push_steps = steps
 
 
 ## Moves both fighters at once, so that neither of them has priority over the other.
@@ -97,10 +281,26 @@ func _move(a: FighterState, b: FighterState, commands: Array[FighterCommand]) ->
 
 
 func _get_move_x(fighter: FighterState, command: FighterCommand) -> int:
-	var speed := RUN_SPEED if fighter.running else WALK_SPEED
+	var move := command.move * _get_speed(fighter)
+	if fighter.push_steps:
+		fighter.push_steps -= 1
+		move += fighter.push_speed
+	return _clamp_to_arena(fighter.x + move) - fighter.x
+
+
+func _get_speed(fighter: FighterState) -> int:
+	match fighter.status:
+		FighterState.Status.FREE:
+			return RUN_SPEED if fighter.running else WALK_SPEED
+		FighterState.Status.ATTACKING:
+			return ATTACK_SPEED if fighter.on_floor else WALK_SPEED
+	return 0
+
+
+func _clamp_to_arena(x: int) -> int:
 	@warning_ignore("integer_division")
 	var margin := BODY_WIDTH / 2
-	return clampi(fighter.x + command.move * speed, margin, ARENA_WIDTH - margin) - fighter.x
+	return clampi(x, margin, ARENA_WIDTH - margin)
 
 
 func _get_move_y(fighter: FighterState) -> int:
@@ -136,7 +336,11 @@ func _keep_apart(a: int, b: int, moves: Array, distance: int) -> Array:
 	return [moves[0] - cut_a * side, moves[1] + cut_b * side]
 
 
+## An attack keeps its direction until it ends.
 func _face_each_other(a: FighterState, b: FighterState) -> void:
-	if a.x != b.x:
+	if a.x == b.x:
+		return
+	if not a.attack:
 		a.facing = signi(b.x - a.x)
-		b.facing = -a.facing
+	if not b.attack:
+		b.facing = signi(a.x - b.x)

@@ -75,7 +75,9 @@ stateDiagram-v2
     Aire --> Atacando: golpe
     Atacando --> Libre: termina
     Libre --> Bloqueando: bloquear
-    Bloqueando --> Libre: soltar o 5 golpes bloqueados
+    Bloqueando --> Libre: soltar
+    Bloqueando --> Disparado: 5 golpes bloqueados
+    Disparado --> Libre: cae
     Libre --> Golpeado: recibe daño
     Aire --> Golpeado: recibe daño
     Atacando --> Golpeado: recibe daño
@@ -84,7 +86,7 @@ stateDiagram-v2
     Bloqueando --> KO: vida en 0
 ```
 
-"Libre" incluye estar quieto, caminar y correr. Cada personaje está en un solo estado a la vez, guardado como `enum`.
+"Libre" incluye estar quieto, caminar y correr. "Disparado" no puede actuar ni recibir daño. Cada personaje está en un solo estado a la vez, guardado como `enum`; "Aire" no necesita uno propio, porque es estar libre sin tocar el piso.
 
 ### 3.5 Combos y daño
 
@@ -96,6 +98,8 @@ stateDiagram-v2
 | A tiempo y el rival lo bloquea | No suma ni rompe |
 | A tiempo, pero al aire | Se rompe |
 | Fuera de tiempo | Se rompe |
+| Recibir un golpe sin bloquearlo | Se rompe |
+| Pasar 30 pasos (0.5 s) sin golpear, desde que termina el último golpe | Se rompe |
 
 `DamageCalculator` calcula el daño con enteros:
 

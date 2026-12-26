@@ -21,6 +21,7 @@ También puedes importar `project.godot` desde el administrador de proyectos de 
 
 - `art/`: originales editables de LibreSprite, no se exportan
 - `assets/`: fuentes, música e imágenes
+- `data/`: datos editables del juego, como los golpes
 - `src/`: código y escenas, agrupados por función (ver [arquitectura](docs/arquitectura.md))
 - `test/`: pruebas con GUT
 - `tools/`: utilidades de desarrollo, no se exportan
