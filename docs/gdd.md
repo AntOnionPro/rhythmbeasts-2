@@ -1,6 +1,6 @@
 # Rhythm Beasts: documento de diseño de juego (GDD)
 
-- **Versión:** 0.2
+- **Versión:** 0.3
 - **Última actualización:** Diciembre 26, 2026
 - **Autor(es):** Antonio Zamorano
 - **Estado:** Borrador
@@ -122,7 +122,12 @@ Cada combo consiste en haber golpeado al ritmo de la música debida. No pide tec
 - **Combo básico:** 3 o más golpes seguidos conectados sobre el beat. No tiene límite de golpes.
 - **Daño:** los golpes 1 y 2 hacen daño normal. Desde el 3er golpe se suma 10% del daño base por cada golpe (x1.1, x1.2, x1.3...) hasta un máximo de x2, que se alcanza en el golpe 12.
 - **Golpe fuera de ritmo:** rompe el combo y el daño vuelve al normal.
+- **Golpe al aire:** si no conecta, rompe el combo aunque se haya dado a tiempo.
+- **Golpe bloqueado:** no cuenta para el combo, pero tampoco lo rompe.
 - **Combos de la canción:** cada canción tiene 2 o 3 patrones rítmicos propios, definidos a mano (por ejemplo "ta, ta, ta-ta, ta"). Completar uno da daño extra y una reacción fuerte del escenario. El jugador los descubre jugando y después aparecen en la ayuda visual.
+- **Golpes entre beats:** un golpe a medio beat solo cuenta a tiempo si es la siguiente nota de un patrón de la canción que el jugador ya viene siguiendo. En otro caso, está fuera de ritmo.
+- **Inicio y abandono de un patrón:** puede empezar en cualquier beat. Dejarlo a medias y seguir sobre el beat no rompe el combo.
+- **Encadenar golpes:** si un golpe 1 o 2 conecta, el siguiente puede interrumpir su final para alcanzar el medio beat.
 - **Variedad:** alternar los golpes 1, 2 y 3 da una pequeña bonificación, repetir siempre el mismo no.
 
 ### 4.5 Victoria
@@ -130,7 +135,7 @@ Cada combo consiste en haber golpeado al ritmo de la música debida. No pide tec
 - **Vida:** 300 puntos por jugador
 - **Duración y rondas:** al mejor de 3 rondas, cada una durando 120 segundos a lo mucho.
 - **Qué pasa al acabarse el tiempo:** quien tenga mayor vida gana el round.
-- **Empate:** no hay. Si se acaba el tiempo y ambos tienen la misma vida, comienza la muerte súbita: el próximo jugador en recibir daño pierde el round. El escenario empieza a colapsar y también trata de hacer daño, de forma distinta en cada escenario.
+- **Empate:** no hay. Si se acaba el tiempo y ambos tienen la misma vida, comienza la muerte súbita: el próximo jugador en recibir daño pierde el round. Si ambos lo reciben a la vez, continúa hasta que solo uno lo reciba. El escenario empieza a colapsar y también trata de hacer daño, de forma distinta en cada escenario.
 
 ## 5. Ritmo y música
 
@@ -146,10 +151,10 @@ El escenario tiene una canción de fondo, al golpear al ritmo de la canción, el
 
 Si ambos jugadores están frente a frente, muy juntos, y golpean sin parar al mismo tiempo, comienza el choque. Puede ocurrir en cualquier round, tiempo restante o parte de la canción.
 
-- **Inicio:** la cámara hace zoom a los jugadores, el fondo se oscurece o queda en blanco y negro y suena el build up o entrada al drop de la canción (6 a 8 segundos).
+- **Inicio:** la cámara hace zoom a los jugadores, el fondo se oscurece o queda en blanco y negro y en el siguiente beat suena el build up o entrada al drop de la canción, un audio aparte (6 a 8 segundos).
 - **Durante el choque:** ambos siguen golpeando y el daño se va acumulando.
 - **Si uno falla, se detiene o se cubre:** recibe todo el daño acumulado y sale disparado a un extremo del escenario.
-- **Si ninguno se detiene al terminar la entrada al drop:** cada uno recibe la mitad del daño y salen disparados a costados diferentes de la pantalla.
+- **Si ninguno se detiene al terminar la entrada al drop:** cada uno recibe la mitad del daño y salen disparados a costados diferentes de la pantalla. Si ambos quedan sin vida, comienza la muerte súbita.
 - **Final:** la cámara y el escenario vuelven a su estado normal.
 
 ### 5.4 Dificultad (ventana en ms antes o después del beat)
@@ -158,7 +163,7 @@ Si ambos jugadores están frente a frente, muy juntos, y golpean sin parar al mi
 - **Normal:** ±80 milisegundos
 - **Difícil:** ±50 milisegundos
 
-Dentro de la ventana el golpe cuenta a tiempo, fuera de ella no. Las cifras se calibrarán con pruebas de juego.
+Dentro de la ventana el golpe cuenta a tiempo, fuera de ella no. Entre un beat y un medio beat del patrón, la ventana nunca pasa de un cuarto de beat, para que no se encimen. Las cifras se calibrarán con pruebas de juego.
 
 ## 6. Personajes
 
@@ -322,7 +327,7 @@ Configuración gráfica disponible, idioma, teclas pueden configurarse, reinicia
 - **FPS y resolución objetivo:** Máximo 1440p a 360hz.
 - **Latencia máxima aceptable:** Indefinida.
 - **Guardado de datos:** Local.
-- **Online:** A futuro 1vs1 (P2) y leaderboards.
+- **Online:** A futuro 1vs1 (P2) y leaderboards. El núcleo del combate se programa desde el inicio preparado para ello (ver [arquitectura](arquitectura.md)).
 - **Idiomas:** Español, Inglés, Francés, Portugués y Japonés.
 
 ## 14. Producción

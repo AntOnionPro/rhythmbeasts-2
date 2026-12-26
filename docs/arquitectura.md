@@ -1,0 +1,296 @@
+# Arquitectura
+
+**Estado:** propuesta para el prototipo.
+
+Define cómo se organiza el código del juego. Las reglas de juego están en el [GDD](gdd.md) y el motivo de cada una, en las [especificaciones](especificaciones.md). Si este documento y el GDD se contradicen en una regla, manda el GDD.
+
+## 1. Principios
+
+1. **El combate es una simulación independiente.** Recibe órdenes y produce un estado, sin usar nodos, audio ni animaciones.
+2. **Mismas órdenes, mismo resultado.** La simulación es determinista: es la base del online, y también facilita las pruebas y las repeticiones.
+3. **La música marca el tiempo del jugador.** Cada golpe se mide contra la posición real del audio que está escuchando.
+4. **Lo visual solo observa.** Personajes, escenario, cámara, sonido y HUD muestran el estado, nunca lo cambian.
+5. **El contenido son datos.** Agregar una canción o ajustar un golpe no debería requerir cambios en el código.
+6. **Preparar el online no es programarlo.** El núcleo queda listo, pero no se escribe código de red hasta que toque.
+
+## 2. Vista general
+
+```mermaid
+flowchart LR
+    Player[PlayerController] -->|órdenes| Sim
+    Cpu[CpuController] -->|órdenes| Sim
+    Net[Rival en línea, a futuro] -.->|órdenes| Sim
+    Conductor -->|momento del golpe| Player
+    Sim[FightSimulation] --> State[FightState]
+    State --> Views[Personajes, escenario y cámara]
+    State --> HUD
+    Sim -->|eventos| Views
+    Conductor -->|beat| Views
+```
+
+Hay tres partes:
+
+| Parte | Qué hace | Puede usar nodos |
+|---|---|---|
+| **Simulación** | Movimiento, golpes, combos, daño, rounds | No |
+| **Entrada** | Convierte teclas, CPU o red en órdenes | Sí |
+| **Presentación** | Animaciones, luces, sonido, cámara, HUD | Sí |
+
+## 3. Simulación
+
+### 3.1 Funcionamiento
+
+`FightSimulation` avanza a 60 pasos por segundo. En cada paso recibe una orden por jugador, actualiza `FightState` y devuelve los eventos ocurridos (golpe conectado, combo roto, KO...) para que la presentación reaccione.
+
+`FightState` contiene **todo** lo necesario para continuar la pelea: número de paso, posiciones, velocidades, estados, vida, combos, patrones en curso, proyectiles, peligros del escenario, fase de la partida y azar. Se puede copiar y restaurar en cualquier momento.
+
+### 3.2 Reglas para que sea determinista
+
+Dentro de la simulación:
+
+- **Tiempo en pasos**, no en segundos ni `delta`.
+- **Números enteros** para posición, velocidad, vida y daño. Los decimales pueden dar resultados distintos en cada equipo. Las posiciones se guardan en centésimas de píxel.
+- **Colisiones propias** con rectángulos, sin `CharacterBody2D` ni `Area2D`. La física de Godot no garantiza el mismo resultado en dos equipos ni permite volver atrás. Pisos, paredes y golpes rectangulares bastan para este juego.
+- **Azar con semilla guardada en el estado**, por ejemplo para las cascadas de lava. Nunca `randf()` ni similares.
+- **Nada de** `Time`, `Input`, audio, nodos ni animaciones. La duración de un golpe viene de sus datos, no de su animación.
+- **Orden fijo:** los golpes de ambos jugadores se resuelven a la vez, sin ventaja para el jugador 1.
+
+### 3.3 Órdenes
+
+Una orden (`FighterCommand`) es un dato pequeño con:
+
+- botones presionados: moverse, saltar, bloquear y golpes 1, 2 y 3;
+- **la posición de la canción, en milisegundos, en que se presionó el golpe**.
+
+Los controles usan acciones de Godot (`move_left`, `move_right`, `jump`, `attack_1`, `attack_2`, `attack_3`, `block`), nunca teclas fijas, para poder reasignarlas.
+
+### 3.4 Estados del personaje
+
+```mermaid
+stateDiagram-v2
+    [*] --> Libre
+    Libre --> Aire: saltar
+    Aire --> Libre: aterrizar
+    Libre --> Atacando: golpe
+    Aire --> Atacando: golpe
+    Atacando --> Libre: termina
+    Libre --> Bloqueando: bloquear
+    Bloqueando --> Libre: soltar o 5 golpes bloqueados
+    Libre --> Golpeado: recibe daño
+    Aire --> Golpeado: recibe daño
+    Atacando --> Golpeado: recibe daño
+    Golpeado --> Libre: se recupera
+    Golpeado --> KO: vida en 0
+    Bloqueando --> KO: vida en 0
+```
+
+"Libre" incluye estar quieto, caminar y correr. Cada personaje está en un solo estado a la vez, guardado como `enum`.
+
+### 3.5 Combos y daño
+
+`ComboTracker` lleva la cuenta de cada jugador:
+
+| Golpe | Efecto en el combo |
+|---|---|
+| A tiempo y conecta | Suma 1 |
+| A tiempo y el rival lo bloquea | No suma ni rompe |
+| A tiempo, pero al aire | Se rompe |
+| Fuera de tiempo | Se rompe |
+
+`DamageCalculator` calcula el daño con enteros:
+
+```text
+porcentaje = 100                              si el combo es menor que 3
+porcentaje = min(100 + 10 × (combo − 2), 200) desde 3
+daño = daño base × porcentaje / 100           (/ 3 si el rival bloquea)
+```
+
+`combo` incluye el golpe actual si suma. Un golpe bloqueado usa el porcentaje que ya tenía el combo.
+
+| Combo | 1 | 2 | 3 | 4 | 5 | ... | 12 o más |
+|---|---|---|---|---|---|---|---|
+| Multiplicador | x1 | x1 | x1.1 | x1.2 | x1.3 | ... | x2 |
+
+### 3.6 Partida
+
+```mermaid
+stateDiagram-v2
+    [*] --> Entrada
+    Entrada --> Pelea
+    Pelea --> Choque: ambos golpean de cerca
+    Choque --> Pelea
+    Pelea --> MuerteSubita: tiempo agotado y misma vida
+    Choque --> MuerteSubita: ambos sin vida
+    Pelea --> FinDeRound: KO o tiempo agotado
+    Choque --> FinDeRound: KO de uno
+    MuerteSubita --> FinDeRound: solo uno recibe daño
+    FinDeRound --> Entrada: nadie tiene 2 victorias
+    FinDeRound --> FinDePartida: alguien tiene 2 victorias
+    FinDePartida --> [*]
+```
+
+En muerte súbita la vida deja de importar: pierde el próximo que reciba daño. Si ambos lo reciben en el mismo paso, continúa.
+
+## 4. Ritmo
+
+### 4.1 Conductor
+
+`Conductor` es el nodo que reproduce la canción y el único que sabe en qué momento va el audio. Vive en la escena de combate, no es un autoload.
+
+```gdscript
+var position := (
+	_player.get_playback_position()
+	+ AudioServer.get_time_since_last_mix()
+	- AudioServer.get_output_latency()
+)
+```
+
+- **No se acumula `delta`:** se desfasa de la música con el tiempo.
+- **El valor nunca retrocede** entre frames, aunque el cálculo oscile unos milisegundos.
+- **Al repetirse la canción**, el audio vuelve al inicio, pero el conteo de beats continúa.
+- Emite `beat(index)` para luces y animaciones. **Esa señal no se usa para juzgar golpes**, porque solo llega una vez por frame.
+
+`BeatClock` se mantiene como conversión pura entre beats y segundos.
+
+### 4.2 Juicio de los golpes
+
+1. Al presionar un golpe, `PlayerController` pide a `Conductor` la posición de la canción, le resta la calibración y la guarda en la orden.
+2. Dentro de la simulación, `BeatJudge` la compara con el beat más cercano y decide si entra en la ventana.
+
+Se juzga **cuando se presiona**, no cuando el golpe impacta: así un golpe lento y uno rápido se tocan igual. Las ventanas son ±120 ms (fácil), ±80 ms (normal) y ±50 ms (difícil).
+
+Como el momento viaja dentro de la orden, ambos equipos obtienen el mismo resultado en línea aunque sus audios no vayan sincronizados.
+
+### 4.3 Patrones de la canción
+
+`PatternTracker` sigue los patrones de cada jugador dentro de la simulación. En `SongData`, un patrón es una lista de posiciones en **medios beats** desde su primera nota. "Ta, ta, ta-ta, ta" es `[0, 2, 4, 5, 6]`:
+
+| Golpe | ta | ta | ta | ta | ta |
+|---|---|---|---|---|---|
+| Momento | beat 1 | beat 2 | beat 3 | 3 y medio | beat 4 |
+| Combo | 1 | 2 | 3 | 4 | 5 + extra |
+
+1. Un patrón puede empezar en cualquier beat, y se siguen a la vez todos los que coincidan con los últimos golpes.
+2. Los golpes sobre el beat valen siempre. Uno a medio beat vale solo si algún patrón en curso lo espera ahí; si no, está fuera de tiempo.
+3. Si el siguiente golpe no coincide con un patrón, ese patrón se descarta. El combo sigue mientras el golpe sea válido.
+4. Cuando un patrón espera un medio beat, la ventana entre esa nota y sus beats vecinos es `min(ventana de la dificultad, 1/4 de beat)`. A 140 BPM, como máximo ±107 ms.
+5. Un golpe del patrón debe sumar al combo para avanzar. Al completarlo se aplica el daño extra y se emite un evento para el escenario.
+
+Sin la regla 2, machacar botones contaría casi siempre como "a tiempo", porque a 140 BPM solo hay 214 ms entre un beat y su mitad.
+
+Para llegar al medio beat, un golpe 1 o 2 que conecta permite que el siguiente interrumpa su recuperación. El golpe 3 es más lento y queda para notas sobre el beat.
+
+### 4.4 Calibración
+
+La latencia que informa el sistema no siempre incluye la de auriculares Bluetooth o televisores. El jugador podrá ajustar un desfase en milisegundos, que se guarda en su configuración.
+
+### 4.5 Audio del choque
+
+El choque usa un audio aparte, uno por canción:
+
+- Empieza en el **siguiente beat** desde que se activa el choque.
+- Tiene el mismo BPM que la canción y dura un número entero de beats, entre 6 y 8 segundos.
+- La canción **sigue avanzando en silencio** y recupera el volumen al terminar. Así el reloj no cambia y los golpes se juzgan igual durante el choque.
+
+## 5. Preparación para el online
+
+El plan es usar **rollback**, la técnica habitual en juegos de pelea: cada equipo avanza sin esperar al rival, predice sus órdenes y, si se equivocó, vuelve al estado anterior y repite los pasos con las correctas.
+
+| Necesita | Ya queda resuelto por |
+|---|---|
+| Mismo resultado en ambos equipos | Simulación determinista (3.2) |
+| Volver atrás | `FightState` se copia y se restaura |
+| Repetir varios pasos en un frame | Simulación sin nodos ni animaciones |
+| Enviar pocos datos | Solo viajan las órdenes |
+| Un rival remoto | Otra fuente de órdenes, igual que la CPU |
+
+**Queda para después:** conexión, predicción, salas, leaderboards y protección contra trampas. Como cada equipo informa el momento de sus golpes, habrá que validarlo.
+
+**La presentación debe tolerar correcciones:** un golpe mostrado puede desaparecer un instante después. Por eso lee el estado en cada frame y usa los eventos solo para efectos breves.
+
+## 6. Datos
+
+Son recursos de Godot (`.tres`) con clases propias que extienden `Resource`:
+
+| Recurso | Contenido |
+|---|---|
+| `SongData` | Audio, BPM, inicio del primer beat, género, patrones en medios beats y audio del choque |
+| `AttackData` | Daño base, pasos de cada fase del golpe, alcance y tiempo de espera |
+| `CharacterData` | Nombre, velocidad, salto, sus tres `AttackData` y su escena visual |
+| `StageData` | Nombre, género, canciones, rectángulos de pisos y paredes, y escena visual |
+
+- Las canciones deben tener **BPM constante**. Si una generada con Suno varía, se corrige o se descarta.
+- Los recursos no cambian durante la partida: todo lo que cambia vive en `FightState`.
+- La ventaja de escenario es una regla propia de cada personaje, así que no se modela como dato hasta programar la primera.
+
+## 7. Organización de carpetas
+
+El código y las escenas se agrupan por función. Los archivos actuales se mueven cuando se trabaje en ellos, no en un cambio aparte.
+
+```text
+assets/          fuentes, música e imágenes
+data/            recursos .tres: canciones, golpes, personajes y escenarios
+src/
+  simulation/    FightSimulation, FightState, BeatJudge, PatternTracker, ComboTracker,
+                 DamageCalculator
+  input/         FighterCommand, PlayerController, CpuController
+  rhythm/        Conductor, BeatClock
+  characters/    vista de cada personaje
+  stages/        vista de cada escenario
+  ui/            menú, HUD y opciones
+test/unit/       pruebas
+```
+
+`simulation/` no puede depender de las carpetas de presentación.
+
+**Autoloads:** solo `Settings`, para la configuración guardada en `user://`. Se agrega otro únicamente si varias escenas lo necesitan de verdad.
+
+**Nombres:** código y comentarios en inglés, documentación en español.
+
+## 8. Pruebas
+
+| Qué | Cómo |
+|---|---|
+| Ventanas, patrones, combos, daño, rounds y muerte súbita | GUT, incluidos los límites y el tope de x2 |
+| **Determinismo** | GUT: repetir la misma lista de órdenes da el mismo estado final |
+| **Volver atrás** | GUT: restaurar un estado y repetir los pasos da el mismo resultado |
+| Sincronía entre audio e imagen | A mano, con una escena que muestre el desfase de cada golpe |
+| Diversión y balance | Jugando |
+
+Las dos pruebas marcadas se escriben desde el primer paso de la simulación. Si se dejan para después, es difícil encontrar qué rompió el determinismo.
+
+## 9. Alcance del prototipo
+
+Debe responder una pregunta: **¿es divertido pelear al ritmo?**
+
+**Incluye:** Lobo contra Lobo (CPU sencilla), un escenario plano, una canción, golpes 1 y 2, bloqueo, combo básico, vida, tiempo y figuras simples en lugar de arte final.
+
+**No incluye:** golpe 3, combos de la canción, choque, muerte súbita, ventajas de escenario, los demás personajes, modo historia ni código de red.
+
+**Orden sugerido:**
+
+1. `Conductor` y escena para medir el desfase.
+2. `FightState` y `FightSimulation` con movimiento, colisiones y pruebas de determinismo.
+3. Golpes, bloqueo, `BeatJudge`, `ComboTracker` y `DamageCalculator`.
+4. Vista simple de los personajes y HUD.
+5. Rounds, vida y tiempo.
+6. CPU sencilla.
+7. Pruebas de juego y ajuste de ventanas.
+
+## 10. Decisiones
+
+| Decisión | Alternativa descartada | Motivo |
+|---|---|---|
+| Simulación separada y determinista desde el inicio | Personajes como nodos con física de Godot | Adaptarlos después al online obligaría a rehacer el combate |
+| Rollback | Esperar las órdenes del rival en cada paso | El retraso al presionar arruinaría el ritmo |
+| Enviar el momento del golpe en la orden | Que cada equipo juzgue con su propio audio | Los resultados no coincidirían |
+| Reloj basado en el audio | Sumar `delta` o usar un `Timer` | Se desfasan de la música |
+| Juzgar al presionar | Juzgar al impactar | El ritmo cambiaría según el golpe |
+| Medios beats válidos solo dentro de un patrón | Que valgan siempre | Machacar botones contaría como ritmo |
+| Datos en `.tres` | JSON o constantes | Se editan en Godot y tienen tipos |
+
+**Costo asumido:** hay que programar movimiento y colisiones propias, y separar cada función en simulación y vista.
+
+## 11. Pendientes
+
+No hay reglas pendientes que afecten la arquitectura. Por ajustar jugando: daño base, tiempos de cada golpe, daño extra por patrón y bonificación por variedad.

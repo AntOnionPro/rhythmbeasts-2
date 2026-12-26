@@ -75,3 +75,40 @@ Registro de dudas y decisiones sobre el [GDD](gdd.md).
 **Respuesta:** con el golpe 3 (tecla O por defecto), sin añadir teclas. Es más lento o tiene tiempo de espera antes de poder repetirse.
 
 Por definir jugando: daño base, tiempos de espera, duración de animaciones y cantidad exacta del daño extra y de la bonificación por variedad.
+
+## Dudas de arquitectura (26 de diciembre, 2026)
+
+### 14. ¿La entrada al drop del choque salta a esa parte de la canción o es un audio aparte?
+
+**Respuesta:** es un audio aparte y empieza en el siguiente beat.
+
+### 15. Si un golpe se da a tiempo pero no conecta, ¿rompe el combo?
+
+**Respuesta:** sí, el golpe al aire rompe el combo.
+
+### 16. ¿Un golpe bloqueado cuenta para el combo?
+
+**Respuesta:** no cuenta. Tampoco rompe el combo.
+
+### 17. ¿Qué pasa si el daño repartido del choque deja a ambos sin vida?
+
+**Respuesta:** comienza la muerte súbita.
+
+### 18. ¿Se prepara el código para el online desde el inicio?
+
+**Respuesta:** sí. El online sigue siendo P2, pero el núcleo del combate se programa listo para agregarlo sin reestructurar. El diseño está en la [arquitectura](arquitectura.md).
+
+### 19. ¿Qué pasa si ambos reciben daño a la vez en la muerte súbita?
+
+**Respuesta:** continúa hasta que solo uno lo reciba.
+
+### 20. ¿Cómo se juzgan los patrones con golpes entre beats, como "ta-ta"?
+
+**Respuesta:** los golpes sobre el beat valen siempre. Uno a medio beat vale solo si es la siguiente nota de un patrón que el jugador ya viene siguiendo, para que machacar botones no cuente como ritmo.
+
+- El patrón puede empezar en cualquier beat.
+- Abandonarlo y seguir sobre el beat no rompe el combo.
+- La ventana a medio beat, y la del beat vecino, nunca pasa de un cuarto de beat.
+- Los golpes del patrón suman al combo como cualquier otro, y completarlo da el daño extra.
+- Los golpes 1 y 2 se pueden encadenar en medio beat si conectan.
+- Por ahora no hay divisiones más rápidas que medio beat.
