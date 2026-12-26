@@ -6,18 +6,16 @@ enum Mode { STILL, BLOCK, ATTACK }
 
 @export var conductor: Conductor
 
-var mode := Mode.STILL
+var mode := Mode.STILL:
+	set(value):
+		mode = value
+		_attack_pending = false
 
 var _attack_pending := false
 
 
 func _ready() -> void:
 	conductor.beat.connect(_on_beat)
-
-
-func change_mode() -> void:
-	mode = wrapi(mode + 1, 0, Mode.size()) as Mode
-	_attack_pending = false
 
 
 func take_command() -> FighterCommand:

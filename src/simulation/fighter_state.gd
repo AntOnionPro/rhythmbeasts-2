@@ -4,7 +4,7 @@ extends RefCounted
 ## Distances are in hundredths of a pixel and times in steps.
 
 ## Being in the air is being free without touching the floor.
-enum Status { FREE, ATTACKING, BLOCKING, HIT, LAUNCHED }
+enum Status { FREE, ATTACKING, BLOCKING, HIT, LAUNCHED, KO }
 enum Contact { NONE, HIT, BLOCKED }
 
 const MAX_HEALTH := 300
@@ -24,6 +24,7 @@ var tap_direction := 0
 var tap_steps := 0
 
 var health := MAX_HEALTH
+var rounds_won := 0
 var status := Status.FREE
 ## Steps left to recover, when hit or launched.
 var status_steps := 0
@@ -65,6 +66,7 @@ func copy() -> FighterState:
 	other.tap_direction = tap_direction
 	other.tap_steps = tap_steps
 	other.health = health
+	other.rounds_won = rounds_won
 	other.status = status
 	other.status_steps = status_steps
 	other.attack = attack
@@ -97,6 +99,7 @@ func to_array() -> Array:
 		tap_direction,
 		tap_steps,
 		health,
+		rounds_won,
 		status,
 		status_steps,
 		attack,

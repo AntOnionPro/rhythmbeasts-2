@@ -39,14 +39,17 @@ const LAUNCH_STEPS := 24
 
 var _judge: BeatJudge
 var _attacks: Array[AttackData]
+var _rules: MatchRules
 
 
 ## Attacks without data are judged, but do nothing.
-func _init(judge: BeatJudge, attacks: Array[AttackData]) -> void:
+func _init(judge: BeatJudge, attacks: Array[AttackData], rules: MatchRules) -> void:
 	_judge = judge
 	_attacks = attacks
+	_rules = rules
 
 
+## Returns a state for training. [MatchRules] creates the ones with rounds.
 static func create_state() -> FightState:
 	var state := FightState.new()
 	for side: int in [-1, 1]:
@@ -80,6 +83,9 @@ static func get_attack_rect(fighter: FighterState, data: AttackData) -> Rect2i:
 func advance(state: FightState, commands: Array[FighterCommand]) -> Array[FightEvent]:
 	var events: Array[FightEvent] = []
 	state.step += 1
+	var fighting := state.is_fighting()
+	if not fighting:
+		commands = [FighterCommand.new(), FighterCommand.new()]
 	for i in state.fighters.size():
 		_update_timers(state.fighters[i])
 		if commands[i].attack:
@@ -87,7 +93,9 @@ func advance(state: FightState, commands: Array[FighterCommand]) -> Array[FightE
 		_apply_command(state.fighters[i], commands[i])
 	_move(state.fighters[0], state.fighters[1], commands)
 	_face_each_other(state.fighters[0], state.fighters[1])
-	_resolve_attacks(state.fighters, events)
+	if fighting:
+		_resolve_attacks(state.fighters, events)
+	events.append_array(_rules.advance(state))
 	return events
 
 

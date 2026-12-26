@@ -133,6 +133,10 @@ stateDiagram-v2
     FinDePartida --> [*]
 ```
 
+`MatchRules` lleva las fases dentro de la simulación, medidas en pasos. La entrada dura 4 beats y nadie puede actuar. Cuando empieza un round, la simulación emite un evento y la escena hace saltar la canción 4 beats antes del momento definido en `SongData`, para que la pelea y el drop empiecen juntos.
+
+En el prototipo no hay muerte súbita: un empate repite el round.
+
 En muerte súbita la vida deja de importar: pierde el próximo que reciba daño. Si ambos lo reciben en el mismo paso, continúa.
 
 ## 4. Ritmo
@@ -218,8 +222,9 @@ Son recursos de Godot (`.tres`) con clases propias que extienden `Resource`:
 
 | Recurso | Contenido |
 |---|---|
-| `SongData` | Audio, BPM, inicio del primer beat, género, patrones en medios beats y audio del choque |
+| `SongData` | Audio, BPM, inicio del primer beat, beat en que empieza la pelea en el primer round y en los siguientes, género, patrones en medios beats y audio del choque |
 | `AttackData` | Daño base, pasos de cada fase del golpe, alcance y tiempo de espera |
+| `CpuData` | Agresividad, defensa y error de ritmo de la CPU |
 | `CharacterData` | Nombre, velocidad, salto, sus tres `AttackData` y su escena visual |
 | `StageData` | Nombre, género, canciones, rectángulos de pisos y paredes, y escena visual |
 
@@ -235,9 +240,9 @@ El código y las escenas se agrupan por función. Los archivos actuales se mueve
 assets/          fuentes, música e imágenes
 data/            recursos .tres: canciones, golpes, personajes y escenarios
 src/
-  simulation/    FightSimulation, FightState, BeatJudge, PatternTracker, ComboTracker,
+  simulation/    FightSimulation, FightState, MatchRules, BeatJudge, PatternTracker, ComboTracker,
                  DamageCalculator
-  input/         FighterCommand, PlayerController, CpuController
+  input/         FighterCommand, PlayerController, CpuController, TrainingController
   rhythm/        Conductor, SongClock, BeatClock
   fight/         escena de combate y sus vistas
   characters/    vista de cada personaje

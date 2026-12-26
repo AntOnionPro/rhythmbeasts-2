@@ -11,6 +11,10 @@ enum Type {
 	BLOCK,
 	## The attack that was blocked broke the guard of the rival.
 	GUARD_BREAK,
+	## A round other than the first one started. Nobody caused it.
+	ROUND_START,
+	## The fighter won the match.
+	MATCH_END,
 }
 
 var type: Type

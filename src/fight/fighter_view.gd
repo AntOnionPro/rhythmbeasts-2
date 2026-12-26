@@ -39,6 +39,9 @@ func _draw() -> void:
 	if not _fighter:
 		return
 	var body := _to_local_rect(FightSimulation.get_body_rect(_fighter))
+	if _fighter.status == FighterState.Status.KO:
+		_draw_knocked_out(body.size)
+		return
 	if _attack:
 		_draw_attack(_to_local_rect(FightSimulation.get_attack_rect(_fighter, _attack)))
 	draw_rect(body, _get_body_color())
@@ -54,6 +57,13 @@ func _draw() -> void:
 		var locked := FightSimulation.LAUNCH_STEPS + FightSimulation.GUARD_LOCK_STEPS
 		var width := body.size.x * _fighter.guard_lock_steps / locked
 		draw_rect(Rect2(-width / 2, body.position.y - 24, width, 10), NO_GUARD_COLOR)
+
+
+## Lies on the floor.
+func _draw_knocked_out(size: Vector2) -> void:
+	var body := Rect2(-size.y / 2, -size.x, size.y, size.x)
+	draw_rect(body, color.darkened(0.4))
+	draw_rect(body, Color.BLACK, false, 6.0)
 
 
 ## The area is filled only while it can hit.
