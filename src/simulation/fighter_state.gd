@@ -4,7 +4,7 @@ extends RefCounted
 ## Distances are in hundredths of a pixel and times in steps.
 
 ## Being in the air is being free without touching the floor.
-enum Status { FREE, ATTACKING, BLOCKING, HIT, LAUNCHED, KO }
+enum Status { FREE, ATTACKING, BLOCKING, HIT, LAUNCHED, KO, SPECIAL }
 enum Contact { NONE, HIT, BLOCKED }
 
 const MAX_HEALTH := 300
@@ -58,6 +58,25 @@ var burn_steps := 0
 ## Whether the next hit does nothing.
 var has_hay := false
 
+## What it has to spend in the special move, up to [constant SpecialMove.FULL].
+var meter := 0
+## Part of it that comes from the lava.
+var hot_meter := 0
+## Last key of the special move, and steps left to press the other one.
+var special_key := 0
+var special_gap := 0
+## Steps left until the next swipe, and whether it has been pressed.
+var special_wait := 0
+var special_pending := false
+## Swipes done, and steps since the last one.
+var special_swipes := 0
+var special_step := 0
+var special_contact := Contact.NONE
+## Steps left to be free after the move.
+var special_rest := 0
+## Speed at which the special move of the rival takes it.
+var drag_speed := 0
+
 
 func copy() -> FighterState:
 	var other := FighterState.new()
@@ -90,6 +109,17 @@ func copy() -> FighterState:
 	other.guard_lock_steps = guard_lock_steps
 	other.burn_steps = burn_steps
 	other.has_hay = has_hay
+	other.meter = meter
+	other.hot_meter = hot_meter
+	other.special_key = special_key
+	other.special_gap = special_gap
+	other.special_wait = special_wait
+	other.special_pending = special_pending
+	other.special_swipes = special_swipes
+	other.special_step = special_step
+	other.special_contact = special_contact
+	other.special_rest = special_rest
+	other.drag_speed = drag_speed
 	return other
 
 
@@ -125,4 +155,15 @@ func to_array() -> Array:
 		guard_lock_steps,
 		burn_steps,
 		has_hay,
+		meter,
+		hot_meter,
+		special_key,
+		special_gap,
+		special_wait,
+		special_pending,
+		special_swipes,
+		special_step,
+		special_contact,
+		special_rest,
+		drag_speed,
 	]

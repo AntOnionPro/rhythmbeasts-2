@@ -31,11 +31,22 @@ func test_moves_the_player_and_not_the_rival() -> void:
 
 
 func test_shows_the_timing_of_each_attack() -> void:
-	for i in 3:
+	for i in 2:
 		_sender.action_down("attack_%d" % (i + 1))
 		await wait_physics_frames(3)
 		assert_string_starts_with(_scene.get_node("%HitLabel").text, "GOLPE %d" % (i + 1))
-	assert_eq(_scene.get_node("%TimingMeter").get_hit_count(), 3)
+	assert_eq(_scene.get_node("%TimingMeter").get_hit_count(), 2)
+
+
+func test_two_keys_in_turns_do_the_special_move() -> void:
+	var player: FighterState = _scene._state.fighters[0]
+	player.meter = SpecialMove.FULL
+	for action: String in ["attack_3", "attack_3_other", "attack_3"]:
+		await _press(action)
+		await wait_physics_frames(8)
+	assert_eq(player.status, FighterState.Status.SPECIAL)
+	assert_gt(player.special_swipes, 1)
+	assert_eq(_scene.get_node("%TimingMeter").get_hit_count(), 0, "it does not follow the beat")
 
 
 func test_calibration_changes_the_measure() -> void:

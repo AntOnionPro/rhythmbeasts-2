@@ -59,10 +59,10 @@ Dentro de la simulación:
 
 Una orden (`FighterCommand`) es un dato pequeño con:
 
-- botones presionados: moverse, saltar, bloquear y golpes 1, 2 y 3;
+- botones presionados: moverse, saltar, bloquear, golpes 1 y 2, y la mano del golpe especial;
 - **la posición de la canción, en milisegundos, en que se presionó el golpe**.
 
-Los controles usan acciones de Godot (`move_left`, `move_right`, `jump`, `attack_1`, `attack_2`, `attack_3`, `block`), nunca teclas fijas, para poder reasignarlas.
+Los controles usan acciones de Godot (`move_left`, `move_right`, `jump`, `attack_1`, `attack_2`, `attack_3`, `attack_3_other`, `block`), nunca teclas fijas, para poder reasignarlas.
 
 ### 3.4 Estados del personaje
 
@@ -81,6 +81,9 @@ stateDiagram-v2
     Libre --> Golpeado: recibe daño
     Aire --> Golpeado: recibe daño
     Atacando --> Golpeado: recibe daño
+    Libre --> Especial: teclas alternadas
+    Especial --> Libre: termina
+    Especial --> Golpeado: recibe daño
     Golpeado --> Libre: se recupera
     Golpeado --> KO: vida en 0
     Bloqueando --> KO: vida en 0
@@ -114,6 +117,12 @@ daño = daño base × porcentaje / 100           (/ 3 si el rival bloquea)
 | Combo | 1 | 2 | 3 | 4 | 5 | ... | 12 o más |
 |---|---|---|---|---|---|---|---|
 | Multiplicador | x1 | x1 | x1.1 | x1.2 | x1.3 | ... | x2 |
+
+**Barra de ritmo y golpe especial:** `SpecialMove` tiene las reglas y `SpecialData` los valores de cada personaje. La barra va de 0 a 1200 en `FighterState.meter`; `hot_meter` es la parte ganada con lava, que se gasta al final.
+
+- Cada tecla alternada deja un arañazo pendiente, que sale cuando pasó el tiempo mínimo desde el anterior. Así la velocidad de las teclas manda, pero con un tope igual para todos.
+- El rival atrapado se mueve con `drag_speed`, la misma velocidad que el atacante, y no puede caer de una orilla antes que él.
+- Los arañazos usan los eventos `HIT` y `BLOCK` con el golpe 3.
 
 ### 3.6 Partida
 
@@ -188,7 +197,7 @@ Como el momento viaja dentro de la orden, ambos equipos obtienen el mismo result
 
 Sin la regla 2, machacar botones contaría casi siempre como "a tiempo", porque a 140 BPM solo hay 214 ms entre un beat y su mitad.
 
-Para llegar al medio beat, un golpe 1 o 2 que conecta permite que el siguiente interrumpa su recuperación. El golpe 3 es más lento y queda para notas sobre el beat.
+Para llegar al medio beat, un golpe 1 o 2 que conecta permite que el siguiente interrumpa su recuperación. El golpe 3 no sigue el beat (3.5).
 
 ### 4.4 Calibración
 
@@ -228,16 +237,17 @@ Son recursos de Godot (`.tres`) con clases propias que extienden `Resource`:
 |---|---|
 | `SongData` | Audio, BPM, inicio del primer beat, beat en que empieza la pelea de cada round, partes intensas en beats, género, patrones en medios beats y audio del choque |
 | `AttackData` | Daño base, pasos de cada fase del golpe, alcance y tiempo de espera |
-| `CpuData` | Agresividad, defensa y error de ritmo de la CPU |
+| `SpecialData` | Golpes para llenar la barra, lo que da la lava, y duración, daño, alcance, velocidad y pausas del golpe especial |
+| `CpuData` | Agresividad, defensa y error de ritmo de la CPU, y cuánto y qué tan rápido usa el golpe especial |
 | `DifficultyData` | Nombre, color, ventana del jugador y `CpuData` |
-| `CharacterData` | Nombre, velocidad, salto, sus tres `AttackData`, su escena visual, sus frases y sus dibujos de cómic |
+| `CharacterData` | Nombre, velocidad, salto, sus `AttackData`, su `SpecialData`, su escena visual, sus frases y sus dibujos de cómic |
 | `SoundData` | Archivo, volumen, variación de tono y voces de un efecto |
 | `StageData` | Nombre, género, consejo, escena visual y rectángulos de pisos, cascadas de lava, impulsos para saltar, tambor o campana, lodo y paja |
 
 - El menú elige al azar una de las canciones de su lista, y sus luces siguen las partes intensas de cada una. Para agregar otra basta con crear su `SongData` y añadirla a la lista en `main_menu.tscn`.
 - Las canciones deben tener **BPM constante**, y no más de 180 para que el pulso no pase de 3 destellos por segundo. Si una generada con Suno varía, se corrige o se descarta.
 - Los recursos no cambian durante la partida: todo lo que cambia vive en `FightState`.
-- La ventaja de escenario es una regla propia de cada personaje, así que no se modela como dato hasta programar la primera.
+- La ventaja de escenario es una regla propia de cada personaje. La del Lobo es un valor de su `SpecialData`: cuánta barra le da quemarse.
 
 ## 7. Organización de carpetas
 
@@ -248,7 +258,7 @@ assets/          fuentes, música, sonidos e imágenes
 data/            recursos .tres: canciones, sonidos, golpes, personajes y escenarios
 src/
   simulation/    FightSimulation, FightState, MatchRules, BeatJudge, PatternTracker, ComboTracker,
-                 DamageCalculator
+                 DamageCalculator, SpecialMove
   input/         FighterCommand, PlayerController, CpuController, TrainingController
   rhythm/        Conductor, SongClock, BeatClock
   audio/         efectos de sonido
@@ -323,6 +333,7 @@ La dificultad también vive en `Settings`: se cambia al elegir rival, y la pelea
 | **Volver atrás** | GUT: restaurar un estado y repetir los pasos da el mismo resultado |
 | Sincronía entre audio e imagen | A mano, con una escena que muestre el desfase de cada golpe |
 | Efectos de cómic | GUT: frases completas, orden, saltos y que la pelea no avance |
+| Barra y golpe especial | GUT: cómo sube, defensa, orillas, lava, CPU y copiar el estado a la mitad |
 | Pausa, golpe final y resultados | GUT: no cambian la pelea y vuelven a su estado normal |
 | Diversión y balance | Jugando |
 

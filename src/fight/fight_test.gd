@@ -33,6 +33,7 @@ const BURN_FLASH := Color("ff8a2a")
 
 ## Both fighters have the same ones until there are more characters.
 var attacks: Array[AttackData] = []
+var special: SpecialData
 
 var _simulation: FightSimulation
 var _rules: MatchRules
@@ -84,10 +85,12 @@ func _ready() -> void:
 		attacks,
 		_rules,
 		stage,
-		_create_judge(Settings.DIFFICULTIES[Settings.NORMAL])
+		_create_judge(Settings.DIFFICULTIES[Settings.NORMAL]),
+		special
 	)
 	_cpu.data = difficulty.cpu
 	_cpu.attacks = attacks
+	_cpu.special = special
 	_cpu.stage = stage
 	_meter.window_ms = difficulty.window_ms
 	_meter.range_ms = beat_length * 1000.0 / 2.0
@@ -123,6 +126,9 @@ func _prepare_match() -> void:
 	var player := MatchSetup.player if MatchSetup.player else character
 	var rival := MatchSetup.rival if MatchSetup.rival else character
 	attacks = player.attacks
+	special = player.special
+	for view in _views:
+		view.special = special
 	_comic.set_characters([player, rival])
 	_views[0].set_character(player, false)
 	_views[1].set_character(rival, player == rival)
@@ -412,16 +418,18 @@ func _calibrate(change_ms: int) -> void:
 
 func _show_event(event: FightEvent) -> void:
 	var victim := _views[1 - maxi(event.fighter, 0)]
+	var is_special := event.attack == SpecialMove.ATTACK
+	var time := FighterView.SHORT_FLASH_TIME if is_special else FighterView.FLASH_TIME
 	match event.type:
 		FightEvent.Type.PRESS:
 			if event.fighter == 0:
 				_show_press(event)
 		FightEvent.Type.HIT:
 			_huds[event.fighter].show_damage(event.damage)
-			victim.flash(HIT_FLASH)
+			victim.flash(HIT_FLASH, time)
 		FightEvent.Type.BLOCK:
 			_huds[event.fighter].show_damage(event.damage)
-			victim.flash(BLOCK_FLASH)
+			victim.flash(BLOCK_FLASH, time)
 		FightEvent.Type.HAY:
 			victim.flash(HAY_FLASH)
 		FightEvent.Type.GUARD_BREAK:
@@ -444,7 +452,8 @@ func _show_event(event: FightEvent) -> void:
 ## Only for the hit that wins the match. Someone burned or without time was not hit.
 func _open_comic_finish(event: FightEvent) -> void:
 	var winner := 1 - event.fighter
-	if _finish.is_final and _state.fighters[winner].attack:
+	var fighter := _state.fighters[winner]
+	if _finish.is_final and (fighter.attack or SpecialMove.is_active(fighter)):
 		_comic.open_finish(winner)
 
 

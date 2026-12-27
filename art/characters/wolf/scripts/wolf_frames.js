@@ -80,3 +80,11 @@ anim('launched',[{x:-3,y:-6,t:-42,h:10,c:24,nh:[42,30],ns:1,fh:[60,24],nf:[49,54
 // KO: sale volando y da vueltas hacia atrás. Es una sola pose girada en ocho pasos.
 var KO={x:0,y:-4,t:-34,h:6,c:26,nh:[24,20],ns:1,fh:[60,24],nf:[50,50,-36],ff:[56,42,-52],face:'ko'};
 anim('ko',[0,1,2,3,4,5,6,7].map(function(k){return {spin:k}}));
+// Golpe especial: se prepara, araña con el brazo lejano, con el cercano, y termina cansado.
+var RUSH={x:8,y:2,t:15,h:-11,face:'shout'};
+anim('special',[{x:-3,y:3,t:4,h:-2,c:-8,nh:[12,24],ns:1,fh:[52,16],nf:[23,57],nl:1,ff:[46,57],face:'shout'},
+ mix(RUSH,{c:-20,fh:[66,17],nh:[22,36],nf:[24,55,26],ff:[56,57]}),
+ mix(RUSH,{x:9,c:-15,fh:[70,43],nh:[24,20],ns:1,nf:[28,53,20],ff:[55,57]}),
+ mix(RUSH,{x:9,c:-20,nh:[62,14],ns:1,fh:[58,38],nf:[52,57],ff:[34,54,24]}),
+ mix(RUSH,{x:10,c:-15,nh:[67,45],ns:1,fh:[60,20],nf:[51,57],ff:[38,52,18]}),
+ {x:3,y:4,t:15,h:-2,hy:1,c:6,nh:[37,53],fh:[54,51],nf:[25,57,6],ff:[50,57]}]);

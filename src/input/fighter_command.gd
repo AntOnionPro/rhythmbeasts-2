@@ -10,5 +10,7 @@ var drop := false
 var block := false
 ## 1, 2 or 3 if an attack was pressed, 0 if not.
 var attack := 0
+## [enum SpecialMove.Hand] that was pressed, if any.
+var special := SpecialMove.Hand.NONE
 ## Moment of the song, in milliseconds, in which the attack was pressed.
 var attack_song_ms := 0

@@ -1,7 +1,7 @@
 class_name FighterHud
 extends Control
-## Face, name, health, won rounds and combo of a fighter. The one of the rival is drawn as in
-## a mirror.
+## Face, name, health, rhythm, won rounds and combo of a fighter. The one of the rival is drawn
+## as in a mirror.
 
 ## Size of the pixels of the drawing.
 const PIXEL := 3.0
@@ -17,6 +17,14 @@ const HEALTH_COLORS: Array[Color] = [Color("54dc64"), Color("f7cc42"), Color("f0
 const HEALTH_LIMITS: Array[float] = [0.5, 0.25, 0.0]
 const FACE_RECT := Rect2(0, 0, 120, 120)
 const BAR_RECT := Rect2(126, 54, 514, 39)
+## Bar of the special move, under the health.
+const METER_RECT := Rect2(126, 99, 330, 21)
+const METER_COLOR := Color("4ab8f0")
+const METER_FULL_COLOR := Color("f08cff")
+const METER_HOT_COLOR := Color("ff7a2a")
+## Part of the bar that it goes up in a second, and flashes per second when it is full.
+const METER_SPEED := 1.2
+const METER_BLINKS := 4.0
 const PAW_PIXEL := 6.0
 const PAW_GAP := 42.0
 ## The health that was just lost stays for a moment and then leaves.
@@ -33,6 +41,10 @@ const COMBO_POP_TIME := 0.15
 var _health := 1.0
 var _shown_health := 1.0
 var _wait := 0.0
+var _meter := 0.0
+var _shown_meter := 0.0
+var _hot_meter := 0.0
+var _full_time := 0.0
 var _rounds_won := 0
 var _combo := 0
 var _tween: Tween
@@ -63,6 +75,15 @@ func _process(delta: float) -> void:
 		if _wait <= 0.0:
 			_shown_health = maxf(_shown_health - LOST_SPEED * delta, _health)
 			queue_redraw()
+	if _shown_meter != _meter:
+		# It is spent at once, as it is used.
+		_shown_meter = minf(_shown_meter + METER_SPEED * delta, _meter)
+		queue_redraw()
+	if _shown_meter >= 1.0:
+		_full_time += delta
+		queue_redraw()
+	else:
+		_full_time = 0.0
 
 
 func set_character(character: CharacterData, is_alternate: bool) -> void:
@@ -81,6 +102,8 @@ func show_state(fighter: FighterState) -> void:
 		_health = health
 		_rounds_won = fighter.rounds_won
 		queue_redraw()
+	_meter = float(fighter.meter) / SpecialMove.FULL
+	_hot_meter = float(fighter.hot_meter) / SpecialMove.FULL
 	if fighter.combo != _combo:
 		_show_combo(fighter.combo)
 
@@ -111,8 +134,9 @@ func _draw() -> void:
 	_draw_box(FACE_RECT, color.darkened(0.55), color)
 	_draw_box(BAR_RECT, EMPTY_COLOR, GOLD)
 	var inside := BAR_RECT.grow(-PIXEL * 2.0)
-	_draw_health(inside, _shown_health, LOST_COLOR)
-	_draw_health(inside, _health, _get_health_color())
+	_draw_fill(inside, _shown_health, LOST_COLOR)
+	_draw_fill(inside, _health, _get_health_color())
+	_draw_meter()
 	for i in MatchRules.ROUNDS_TO_WIN:
 		var corner := Vector2(BAR_RECT.end.x - PAW_GAP * (i + 1) + 6.0, 9.0)
 		var paw := _mirror(Rect2(corner, Paw.SIZE * PAW_PIXEL)).position
@@ -132,15 +156,26 @@ func _draw_box(rect: Rect2, background: Color, frame: Color) -> void:
 	draw_rect(box.grow(-PIXEL * 2.0), background)
 
 
+## It flashes when it is full. The heat of the lava is the last to be spent.
+func _draw_meter() -> void:
+	var is_lit := _full_time > 0.0 and fmod(_full_time * METER_BLINKS, 1.0) < 0.5
+	_draw_box(METER_RECT, EMPTY_COLOR, Color.WHITE if is_lit else GOLD)
+	var inside := METER_RECT.grow(-PIXEL * 2.0)
+	var fill := METER_FULL_COLOR if _full_time > 0.0 else METER_COLOR
+	_draw_fill(inside, _shown_meter, fill.lightened(0.4) if is_lit else fill)
+	_draw_fill(inside, minf(_hot_meter, _shown_meter), METER_HOT_COLOR)
+
+
 ## It empties towards the face, with a light over it and a shadow under it.
-func _draw_health(inside: Rect2, part: float, fill: Color) -> void:
+func _draw_fill(inside: Rect2, part: float, fill: Color) -> void:
 	var width := ceilf(inside.size.x * part / PIXEL) * PIXEL
 	if width <= 0.0:
 		return
 	var rect := Rect2(inside.position, Vector2(minf(width, inside.size.x), inside.size.y))
 	draw_rect(_mirror(rect), fill)
-	draw_rect(_mirror(Rect2(rect.position, Vector2(rect.size.x, 6))), fill.lightened(0.45))
-	var shadow := Rect2(rect.position.x, rect.end.y - 6, rect.size.x, 6)
+	var edge := minf(PIXEL * 2.0, inside.size.y / 3.0)
+	draw_rect(_mirror(Rect2(rect.position, Vector2(rect.size.x, edge))), fill.lightened(0.45))
+	var shadow := Rect2(rect.position.x, rect.end.y - edge, rect.size.x, edge)
 	draw_rect(_mirror(shadow), fill.darkened(0.3))
 
 

@@ -111,6 +111,12 @@ SOUNDS = {
         (fade(square(sweep(180, 50, 0.1, 2)), 28), 0.35, 0),
         (fade(noise(sweep(7000, 1500, 0.15)), 26), 0.75, 0),
     ),
+    # El golpe especial: muy cortos, porque se oyen unos diez por segundo.
+    "special_swing": lambda: swell(noise(sweep(6000, 12000, 0.07)), 0.25),
+    "special_hit": lambda: mix(
+        (fade(triangle(sweep(420, 130, 0.07, 3)), 40), 0.8, 0),
+        (fade(noise(sweep(11000, 4500, 0.07)), 55), 1.0, 0),
+    ),
     "block": lambda: mix(
         (fade(square(sweep(640, 600, 0.12), 0.25), 32), 0.6, 0),
         (fade(square(sweep(985, 940, 0.1), 0.25), 40), 0.5, 0),

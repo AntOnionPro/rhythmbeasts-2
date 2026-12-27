@@ -2,7 +2,7 @@ class_name FightSounds
 extends SoundPlayer
 ## Chooses the sounds of each step of the fight. It only reads the fight.
 
-## One for each attack.
+## One for each attack. The last one is of each swipe of the special move.
 @export var swings: Array[SoundData] = []
 @export var hits: Array[SoundData] = []
 ## Over the swing of an attack on the beat. It is heard when the attack starts, because when it
@@ -58,6 +58,8 @@ func _add_fighter(
 		_add(found, _get_of_attack(swings, after.attack))
 		if after.attack_on_time and index == listener:
 			_add(found, on_time)
+	if after.special_swipes > before.special_swipes:
+		_add(found, _get_of_attack(swings, SpecialMove.ATTACK))
 	if after.has_hay and not before.has_hay:
 		_add(found, hay_take)
 

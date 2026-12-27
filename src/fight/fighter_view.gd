@@ -3,6 +3,8 @@ extends Node2D
 ## Shows a fighter with its art, or as a box if it does not have any yet.
 
 const FLASH_TIME := 0.15
+## For hits that come one right after the other.
+const SHORT_FLASH_TIME := 0.04
 const FACE_SIZE := Vector2(26, 26)
 const HIT_AREA_COLOR := Color("ffdc4a")
 const SHIELD_COLOR := Color("8fd8ff")
@@ -17,6 +19,8 @@ const NO_GUARD_COLOR := Color("ff5a5a")
 var skin: WolfSkin
 ## Shows the box and the hit area even if there is art.
 var shows_boxes := false
+## Only to show its hit area.
+var special: SpecialData
 var beat := 0.0
 
 var _fighter: FighterState
@@ -46,9 +50,9 @@ func show_state(
 	queue_redraw()
 
 
-func flash(flash_color: Color) -> void:
+func flash(flash_color: Color, time := FLASH_TIME) -> void:
 	_set_flash(flash_color)
-	await get_tree().create_timer(FLASH_TIME).timeout
+	await get_tree().create_timer(time).timeout
 	_set_flash(Color.TRANSPARENT)
 
 
@@ -79,6 +83,9 @@ func _draw_boxes(body: Rect2) -> void:
 		return
 	if _attack:
 		_draw_attack(_to_local_rect(FightSimulation.get_attack_rect(_fighter, _attack)))
+	if special and SpecialMove.is_active(_fighter):
+		var area := _to_local_rect(SpecialMove.get_area(_fighter, special))
+		draw_rect(area, Color(HIT_AREA_COLOR, 0.35), false, 3.0)
 	draw_rect(body, _get_body_color())
 	draw_rect(body, Color.BLACK, false, 6.0)
 	# A square on the side it is looking at.

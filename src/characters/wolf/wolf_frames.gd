@@ -20,6 +20,7 @@ const BLOCK := 40
 const HIT := 42
 const LAUNCHED := 44
 const KNOCKED_OUT := 46
+const SPECIAL := 54
 
 const IDLE_COUNT := 4
 const SPIN_COUNT := 8
@@ -35,6 +36,8 @@ const GESTURE_TIME := 2.2
 const GESTURE_FADE := 0.25
 ## Speed, compared to the one of the jump, under which it is at the top of it.
 const TOP_SPEED := 0.3
+## Steps in which an arm goes down in each swipe of the special move.
+const SWIPE_STEPS := 3
 
 
 ## [param speed] is how far it moves forward per step of the simulation, in pixels, and
@@ -48,12 +51,12 @@ static func get_frame(
 				return _get_attack_frame(fighter, attack)
 		FighterState.Status.BLOCKING:
 			return BLOCK + posmod(floori(beat * 2.0), 2)
-		FighterState.Status.HIT:
-			return HIT if fighter.status_steps > 5 else HIT + 1
-		FighterState.Status.LAUNCHED:
-			return LAUNCHED + posmod(floori(fighter.status_steps / 5.0), 2)
+		FighterState.Status.HIT, FighterState.Status.LAUNCHED:
+			return _get_hurt_frame(fighter)
 		FighterState.Status.KO:
 			return _get_spin_frame(fighter)
+		FighterState.Status.SPECIAL:
+			return _get_special_frame(fighter)
 	return _get_free_frame(fighter, beat, speed, distance)
 
 
@@ -66,6 +69,12 @@ static func get_gesture_frame(gesture: Gesture, time: float) -> int:
 		Gesture.SCRATCH:
 			return SCRATCH + posmod(floori(time / SCRATCH_TIME), 2)
 	return LOOK + posmod(floori(time * 2.0), 2)
+
+
+static func _get_hurt_frame(fighter: FighterState) -> int:
+	if fighter.status == FighterState.Status.LAUNCHED:
+		return LAUNCHED + posmod(floori(fighter.status_steps / 5.0), 2)
+	return HIT if fighter.status_steps > 5 else HIT + 1
 
 
 ## Turns backwards while it flies away.
@@ -90,6 +99,21 @@ static func _get_free_frame(
 	var first := RUN if fighter.running else WALK
 	var cycle := RUN_CYCLE if fighter.running else WALK_CYCLE
 	return first + posmod(floori(distance / cycle * STEP_COUNT), STEP_COUNT)
+
+
+## One arm in each swipe. It is prepared before the first one and tired at the end.
+static func _get_special_frame(fighter: FighterState) -> int:
+	if fighter.special_rest:
+		return SPECIAL + 5
+	if not fighter.special_swipes:
+		return SPECIAL
+	var first := SPECIAL + 1 + 2 * get_arm(fighter)
+	return first if fighter.special_step < SWIPE_STEPS else first + 1
+
+
+## Returns 0 if the last swipe was with the far arm and 1 if it was with the near one.
+static func get_arm(fighter: FighterState) -> int:
+	return posmod(fighter.special_swipes - 1, 2)
 
 
 ## The fist is at its farthest in the first step in which the attack can connect.

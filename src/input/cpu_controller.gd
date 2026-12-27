@@ -3,7 +3,7 @@ extends Node
 ## Plays like a person: chooses what to do on each beat and presses buttons, sometimes
 ## off the beat. It does not see what the rival has pressed.
 
-enum Plan { WAIT, ATTACK, BLOCK, RETREAT, JUMP }
+enum Plan { WAIT, ATTACK, BLOCK, RETREAT, JUMP, SPECIAL }
 
 const RUN_GAP := 400 * FightSimulation.UNITS_PER_PIXEL
 const HEAVY_ATTACK_CHANCE := 0.4
@@ -24,10 +24,14 @@ const AVOID_BEATS := 12
 ## How close it has to be to the place from which it jumps or drops.
 const START_MARGIN := 12 * FightSimulation.UNITS_PER_PIXEL
 const LAVA_MARGIN := 60 * FightSimulation.UNITS_PER_PIXEL
+## It saves the bar until it has this much.
+@warning_ignore("integer_division") const SPECIAL_METER := SpecialMove.FULL / 2
 
 @export var conductor: Conductor
 @export var data: CpuData
 @export var attacks: Array[AttackData] = []
+## It may be empty.
+@export var special: SpecialData
 @export var stage := StageData.new():
 	set(value):
 		stage = value
@@ -54,12 +58,18 @@ var _failed: Dictionary[FloorMap.Link, int] = {}
 func take_command(state: FightState) -> FighterCommand:
 	var me := state.fighters[fighter_index]
 	var rival := state.fighters[1 - fighter_index]
+	if special and SpecialMove.is_active(me):
+		_plan = Plan.WAIT
+		return _continue_special(me)
 	var beat := conductor.get_beat_position()
 	# Halfway between two beats it chooses what to do on the next one.
 	if roundi(beat) != _target_beat:
 		_target_beat = roundi(beat)
 		_can_climb = true
-		_choose_plan(me)
+		if _wants_special(me, rival):
+			_plan = Plan.SPECIAL
+		else:
+			_choose_plan(me)
 
 	var command := FighterCommand.new()
 	command.move = _get_move(me, rival)
@@ -74,8 +84,33 @@ func take_command(state: FightState) -> FighterCommand:
 		Plan.JUMP:
 			_plan = Plan.WAIT
 			command.jump = true
+		Plan.SPECIAL:
+			if _can_scratch(me, rival, special.reach):
+				command.special = SpecialMove.Hand.FIRST
 	_change_floor(command, me, rival)
 	command.move = _avoid_lava(command.move, me, state)
+	return command
+
+
+## Decides with the rival a bit farther than its claws reach, since it gets closer meanwhile.
+func _wants_special(me: FighterState, rival: FighterState) -> bool:
+	if not special or me.meter < SPECIAL_METER or me.status == FighterState.Status.HIT:
+		return false
+	return _can_scratch(me, rival, special.reach * 2) and random.randf() < data.special_chance
+
+
+func _can_scratch(me: FighterState, rival: FighterState, reach: int) -> bool:
+	var is_close := _get_gap(me, rival) <= reach * FightSimulation.UNITS_PER_PIXEL
+	return is_close and me.on_floor and absi(rival.y - me.y) < FLOOR_GAP
+
+
+## Presses the other key at its own speed. It does not waste the bar on the air nor on a guard.
+func _continue_special(me: FighterState) -> FighterCommand:
+	var command := FighterCommand.new()
+	var is_useful := not me.special_swipes or me.special_contact == FighterState.Contact.HIT
+	if is_useful and me.special_gap <= special.max_gap_steps - data.special_press_steps:
+		var is_first := me.special_key == SpecialMove.Hand.FIRST
+		command.special = SpecialMove.Hand.SECOND if is_first else SpecialMove.Hand.FIRST
 	return command
 
 
