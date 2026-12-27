@@ -16,6 +16,7 @@ const RESTING_TINT := Color(0.55, 0.55, 0.66)
 @onready var _springs: Array[Sprite2D] = [%LeftSpring, %RightSpring]
 @onready var _drum: Sprite2D = %Drum
 @onready var _wave: DrumWave = %Wave
+@onready var _hints: CherryHints = %Hints
 
 
 func show_state(state: FightState, beat: float) -> void:
@@ -32,6 +33,7 @@ func show_state(state: FightState, beat: float) -> void:
 	elif is_ready and fposmod(beat, 1.0) < BOUNCE:
 		_drum.frame = Membrane.BOUNCING
 	_wave.show_state(state)
+	_hints.show_state(is_ready and not state.wave_steps, beat)
 
 
 func _get_spring_frame(steps_left: int) -> Spring:

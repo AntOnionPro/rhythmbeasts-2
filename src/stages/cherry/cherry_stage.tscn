@@ -6,6 +6,7 @@
 [ext_resource type="Shader" path="res://src/stages/living.gdshader" id="living"]
 [ext_resource type="Texture2D" path="res://assets/stages/cherry/stage.png" id="base"]
 [ext_resource type="Script" path="res://src/stages/drum_wave.gd" id="wave"]
+[ext_resource type="Script" path="res://src/stages/cherry/cherry_hints.gd" id="hints"]
 [ext_resource type="Texture2D" path="res://assets/stages/cherry/spring.png" id="spring"]
 [ext_resource type="Texture2D" path="res://assets/stages/cherry/drum.png" id="drum"]
 
@@ -23,6 +24,7 @@ blend_mode = 1
 texture_filter = 1
 scale = Vector2(3.75, 3.75)
 script = ExtResource("stage")
+beat_glow = 0.0
 
 [node name="Base" type="Sprite2D" parent="."]
 unique_name_in_owner = true
@@ -60,8 +62,15 @@ unique_name_in_owner = true
 z_index = -3
 material = SubResource("add")
 script = ExtResource("lights")
-lights = Array[Vector3i]([Vector3i(145, 166, 16), Vector3i(246, 166, 16), Vector3i(404, 166, 16), Vector3i(505, 166, 16), Vector3i(460, 80, 14), Vector3i(214, 91, 9), Vector3i(438, 91, 9)])
+lights = Array[Vector3i]([Vector3i(145, 169, 16), Vector3i(246, 169, 16), Vector3i(404, 169, 16), Vector3i(505, 169, 16), Vector3i(189, 84, 14), Vector3i(457, 84, 14), Vector3i(212, 90, 9), Vector3i(434, 90, 9), Vector3i(64, 295, 9), Vector3i(576, 295, 9)])
 color = Color(1, 0.7, 0.28, 1)
+
+[node name="Hints" type="Node2D" parent="."]
+unique_name_in_owner = true
+z_index = -3
+script = ExtResource("hints")
+arrows = Array[Vector2i]([Vector2i(110, 302), Vector2i(530, 302)])
+drum = Vector2i(320, 314)
 
 [node name="Wave" type="Node2D" parent="."]
 unique_name_in_owner = true

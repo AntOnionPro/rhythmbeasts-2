@@ -13,7 +13,6 @@ piece(){ python3 -I template_frames.py $T/$2.ase $3 $4 $5 "" $2; { cat lib.js; e
 python3 -I template_frames.py $T/bell.ase 48 44 3 "" bell
 stage farm granja-concepto.png 96 1.0 1.1 7 1.35
 stage sky cielo-concepto.png 80 1.0 1.12 7 1.35
-stage cherry cerezos-concepto.png 88 1.0 1.05 6 1.1
 sheet $A/sky/bell.ase $OUT/sky/bell.png 144
 piece farm wheel 84 84 4
 piece farm mud 104 16 4

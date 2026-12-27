@@ -12,6 +12,12 @@ bool is_alive(vec3 color) {
 	return dot(color, weights) > limit;
 }
 
+// Past the sides, the art repeats as in a mirror.
+float fold(float x, float width) {
+	x = x < 0.0 ? -1.0 - x : x;
+	return x < width ? x : 2.0 * width - 1.0 - x;
+}
+
 void fragment() {
 	vec2 size = 1.0 / TEXTURE_PIXEL_SIZE;
 	vec2 corner;
@@ -19,7 +25,8 @@ void fragment() {
 	find_corner(UV * size, corner, part);
 	vec4 near[4];
 	for (int i = 0; i < 4; i++) {
-		vec2 pixel = clamp(corner - vec2(float(1 - i % 2), float(1 - i / 2)), vec2(0.0), size - 1.0);
+		vec2 pixel = corner - vec2(float(1 - i % 2), float(1 - i / 2));
+		pixel = vec2(fold(pixel.x, size.x), clamp(pixel.y, 0.0, size.y - 1.0));
 		vec4 color = texelFetch(TEXTURE, ivec2(pixel), 0);
 		if (is_alive(color.rgb)) {
 			float shift = round(sin(pixel.y * 0.45 + TIME * speed) * 1.3
