@@ -190,7 +190,9 @@ Para llegar al medio beat, un golpe 1 o 2 que conecta permite que el siguiente i
 
 ### 4.4 Calibración
 
-La latencia que informa el sistema no siempre incluye la de auriculares Bluetooth o televisores. El jugador podrá ajustar un desfase en milisegundos, que se guarda en su configuración.
+La latencia que informa el sistema no siempre incluye la de auriculares Bluetooth o televisores. El jugador ajusta un desfase en milisegundos, que se guarda en su configuración y se resta a cada golpe (4.2).
+
+`CalibrationScreen` lo mide: toca un pulso con otro `Conductor`, el mismo reloj de la pelea, y `CalibrationTest` calcula el valor central de los desfases. Así unos pocos golpes muy lejanos no lo alteran. Si no hay un ritmo claro, pide repetir. Nada se mueve con el pulso, para que se siga solo de oído.
 
 ### 4.5 Audio del choque
 
@@ -226,6 +228,7 @@ Son recursos de Godot (`.tres`) con clases propias que extienden `Resource`:
 | `AttackData` | Daño base, pasos de cada fase del golpe, alcance y tiempo de espera |
 | `CpuData` | Agresividad, defensa y error de ritmo de la CPU |
 | `CharacterData` | Nombre, velocidad, salto, sus tres `AttackData` y su escena visual |
+| `SoundData` | Archivo, volumen, variación de tono y voces de un efecto |
 | `StageData` | Nombre, género, consejo, escena visual y rectángulos de pisos, cascadas de lava, impulsos para saltar, tambor o campana, lodo y paja |
 
 - El menú elige al azar una de las canciones de su lista, y sus luces siguen las partes intensas de cada una. Para agregar otra basta con crear su `SongData` y añadirla a la lista en `main_menu.tscn`.
@@ -238,23 +241,24 @@ Son recursos de Godot (`.tres`) con clases propias que extienden `Resource`:
 El código y las escenas se agrupan por función. Los archivos actuales se mueven cuando se trabaje en ellos, no en un cambio aparte.
 
 ```text
-assets/          fuentes, música e imágenes
-data/            recursos .tres: canciones, golpes, personajes y escenarios
+assets/          fuentes, música, sonidos e imágenes
+data/            recursos .tres: canciones, sonidos, golpes, personajes y escenarios
 src/
   simulation/    FightSimulation, FightState, MatchRules, BeatJudge, PatternTracker, ComboTracker,
                  DamageCalculator
   input/         FighterCommand, PlayerController, CpuController, TrainingController
   rhythm/        Conductor, SongClock, BeatClock
+  audio/         efectos de sonido
   fight/         escena de combate, vistas, HUD, pausa, golpe final y resultados
   characters/    vista de cada personaje
   stages/        vista de cada escenario
-  ui/            menú, elección de peleador y escenario, transiciones y piezas comunes
+  ui/            menú, elección de peleador y escenario, transiciones, configuración y piezas comunes
 test/unit/       pruebas
 ```
 
 `simulation/` no puede depender de las carpetas de presentación.
 
-**Autoloads:** `Transition`, para cambiar de pantalla (8.1), y a futuro `Settings`, para la configuración guardada en `user://`. Se agrega otro únicamente si varias escenas lo necesitan de verdad.
+**Autoloads:** `Transition`, para cambiar de pantalla (8.1), `UiSounds`, para los sonidos de los menús (8.5), y `Settings`, para la configuración guardada en `user://` (8.6). Se agrega otro únicamente si varias escenas lo necesitan de verdad.
 
 **Nombres:** código y comentarios en inglés, documentación en español.
 
@@ -281,6 +285,19 @@ Nada de esta sección cambia la simulación: solo decide qué se muestra y cuán
 - `RoundFinish` da la cámara lenta: la escena avanza la simulación menos veces por segundo. Los pasos son los mismos, así que el resultado no cambia. **En línea** ambos equipos deberán frenar a la vez.
 - `MatchStats` cuenta las estadísticas leyendo cada paso y sus eventos. Con rollback solo deberá contar pasos confirmados.
 - `MatchResults` las muestra al terminar la partida.
+
+### 8.5 Sonidos
+
+- Cada efecto es un `SoundData` en `data/sounds/`: archivo, volumen, variación de tono y cuántas veces puede sonar a la vez. **Para cambiar uno no se toca código.**
+- `SoundPlayer` los reproduce por el bus `Effects`. La música va por `Music`.
+- `FightSounds` elige los de la pelea leyendo cada paso y sus eventos, y se detiene con la pausa. En línea, una corrección no debe repetir los que ya sonaron.
+- `UiSounds` es un autoload, porque los menús también suenan en la pausa y entre dos escenas.
+- Un golpe tarda en conectar, así que el sonido de "a tiempo" suena al empezarlo, no al conectar.
+- `art/sounds/generate.py` los crea.
+
+### 8.6 Configuración
+
+`Settings` aplica y guarda cada cambio en `user://settings.json`. Lo que falte o esté dañado usa su valor inicial. Las pruebas usan otro archivo.
 
 ## 9. Pruebas
 

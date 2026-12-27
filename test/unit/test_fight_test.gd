@@ -39,13 +39,14 @@ func test_shows_the_timing_of_each_attack() -> void:
 
 
 func test_calibration_changes_the_measure() -> void:
+	Settings.set_calibration(0)
 	_sender.action_down("calibration_up")
 	await wait_process_frames(2)
-	assert_eq(_scene.get_node("%Player").calibration_ms, 5)
+	assert_eq(Settings.calibration_ms, 5)
 	for i in 2:
 		_sender.action_down("calibration_down").action_up("calibration_down")
 		await wait_process_frames(2)
-	assert_eq(_scene.get_node("%Player").calibration_ms, -5)
+	assert_eq(Settings.calibration_ms, -5)
 
 
 func test_changes_what_the_rival_does() -> void:

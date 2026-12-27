@@ -358,7 +358,7 @@ func _open_selection() -> void:
 
 
 func _calibrate(change_ms: int) -> void:
-	_player.calibration_ms += change_ms
+	Settings.set_calibration(Settings.calibration_ms + change_ms)
 	# The previous hits were measured with another calibration.
 	_meter.clear()
 	_update_calibration_label()
@@ -412,5 +412,5 @@ func _update_rival_label() -> void:
 func _update_calibration_label() -> void:
 	_calibration_label.text = (
 		"CALIBRACIÓN: %+d MS (F1 / F2)    PROMEDIO: %+d MS"
-		% [_player.calibration_ms, _meter.get_average_ms()]
+		% [Settings.calibration_ms, _meter.get_average_ms()]
 	)

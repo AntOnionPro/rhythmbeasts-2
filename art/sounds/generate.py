@@ -169,6 +169,14 @@ SOUNDS = {
         (fade(noise(sweep(4000, 1200, 0.05)), 70), 0.6, 0),
     ),
     "bell": bell,
+    # 16 pulsos a 100 BPM, el primero a los 0.6 s. Si se cambia, también CalibrationTest.
+    "calibration": lambda: mix(
+        *[
+            (fade(square(sweep(f, f, 0.08), 0.25), 40), 1.0, 0.6 * (i + 1))
+            for i, f in enumerate([1318.5, 988, 988, 988] * 4)
+        ],
+        (np.zeros(int(RATE * 0.6)), 0, 9.9),
+    ),
     "ui_move": lambda: fade(square(sweep(988, 988, 0.04), 0.25), 45),
     "ui_choose": lambda: notes([(659.3, 0.05), (988, 0.12)], 16),
     "ui_back": lambda: notes([(659.3, 0.05), (440, 0.11)], 18),

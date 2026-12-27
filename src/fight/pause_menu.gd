@@ -38,12 +38,16 @@ var _number_tween: Tween
 @onready var _options: OptionList = %PauseOptions
 @onready var _practice: MenuOption = %PracticeOption
 @onready var _number: Label = %Number
+@onready var _settings_option: MenuOption = %SettingsOption
+@onready var _settings: SettingsMenu = %SettingsMenu
 
 
 func _ready() -> void:
 	(%ContinueOption as Button).pressed.connect(resume)
 	(%RestartOption as Button).pressed.connect(_leave.bind(restart_requested))
 	_practice.pressed.connect(_leave.bind(practice_requested))
+	_settings_option.pressed.connect(_open_settings)
+	_settings.closed.connect(_close_settings)
 	(%SelectOption as Button).pressed.connect(selection_requested.emit)
 	(%MenuOption as Button).pressed.connect(menu_requested.emit)
 	_show_amount(0.0)
@@ -64,6 +68,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## [param beat] is where the music is, and [param is_practice] what is being played.
 func open(beat: float, beat_length: float, is_practice: bool) -> void:
+	# Leaving the window must not close the settings.
+	if _settings.visible:
+		return
 	if step == Step.CLOSED:
 		_beat_part = fposmod(beat, 1.0)
 		_beat_length = beat_length
@@ -89,6 +96,16 @@ func resume() -> void:
 	_move_tween = create_tween()
 	_move_tween.tween_interval(wait)
 	_move_tween.tween_method(_show_amount, _get_amount(), 0.0, MOVE_TIME)
+
+
+func _open_settings() -> void:
+	_menu.hide()
+	_settings.open()
+
+
+func _close_settings() -> void:
+	_menu.show()
+	_settings_option.grab_focus_quietly()
 
 
 func _open_options() -> void:

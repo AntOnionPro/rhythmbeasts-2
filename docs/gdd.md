@@ -336,7 +336,13 @@ En la parte superior: cara, nombre, vida y rounds ganados de cada jugador (P1 y 
 
 **Opciones:**
 
-Configuración gráfica disponible, idioma, teclas pueden configurarse, reiniciar combate, salir al menú, Configurar lo siguiente:
+La configuración se abre desde el menú principal y desde la pausa, y se guarda al momento:
+
+- Volumen general, de la música y de los efectos
+- Pantalla completa o ventana
+- Calibración: el juego toca un pulso, el jugador lo sigue de oído y se propone el ajuste. También se cambia a mano
+
+Pendiente: calidad gráfica, idioma y lo siguiente:
 
 - Accesibilidad
 - Destellos y fotosensibilidad
@@ -354,7 +360,10 @@ Configuración gráfica disponible, idioma, teclas pueden configurarse, reinicia
 
 ## 12. Audio
 
-- **Autor o herramienta:** Suno
+- **Autor o herramienta:** Suno para la música. Los efectos se generan con código propio.
+- **Estilo de los efectos:** retro, cortos y sin tapar la música.
+- **Golpe a tiempo:** suena un toque agudo al empezar el golpe, solo con los del jugador, para saber de oído que va al ritmo.
+- **Golpes, defensa y escenario:** cada golpe, el bloqueo, la guardia rota, el K.O. y cada objeto de los escenarios tienen su sonido. El golpe que gana la partida suena más fuerte.
 
 ## 13. Requisitos técnicos
 
