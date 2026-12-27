@@ -35,7 +35,7 @@ var _timeline: MenuTimeline
 
 
 func _ready() -> void:
-	_versus_option.pressed.connect(get_tree().change_scene_to_file.bind(SELECT_SCENE))
+	_versus_option.pressed.connect(Transition.change_scene.bind(SELECT_SCENE, _music))
 	_quit_option.pressed.connect(get_tree().quit)
 	_arrange_options()
 	_music.finished.connect(_play_another_song)

@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="StageData" format=3]
 
 [ext_resource type="Script" path="res://src/simulation/stage_data.gd" id="1_stage"]
-[ext_resource type="Texture2D" path="res://assets/select/stage_sky.png" id="2_preview"]
 [ext_resource type="PackedScene" path="res://src/stages/sky/sky_stage.tscn" id="3_scene"]
 
 [resource]
@@ -9,7 +8,7 @@ script = ExtResource("1_stage")
 title = "CIELO Y MONTAÑAS"
 genre = "AMBIENTAL Y COROS"
 is_available = true
-preview = ExtResource("2_preview")
+tip = "SALTA FRENTE AL FUEGO PARA LLEGAR MUY ALTO"
 scene = ExtResource("3_scene")
 width = 2400
 floor_y = 1245

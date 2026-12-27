@@ -18,7 +18,12 @@
 [ext_resource type="Resource" path="res://data/stages/sky.tres" id="s_sky"]
 [ext_resource type="Texture2D" path="res://assets/select/hall.png" id="t_hall"]
 [ext_resource type="Texture2D" path="res://assets/select/portraits.png" id="t_portraits"]
-[ext_resource type="Texture2D" path="res://assets/select/silhouettes.png" id="t_silhouettes"]
+[ext_resource type="Texture2D" path="res://assets/select/unknown.png" id="t_unknown"]
+[ext_resource type="Texture2D" path="res://assets/select/random.png" id="t_random"]
+[ext_resource type="Texture2D" path="res://assets/select/frame.png" id="t_frame"]
+[ext_resource type="Script" path="res://src/ui/select/stage_showcase.gd" id="showcase"]
+[ext_resource type="Script" path="res://src/ui/transitions/cinema_bars.gd" id="bars"]
+[ext_resource type="Script" path="res://src/ui/transitions/loading_paws.gd" id="paws"]
 [ext_resource type="Texture2D" path="res://assets/select/stages.png" id="t_stages"]
 
 [sub_resource type="Gradient" id="gradient"]
@@ -43,45 +48,82 @@ stages = Array[ExtResource("stage")]([ExtResource("s_lava"), ExtResource("s_cher
 [node name="CharactersPanel" type="Control" parent="."]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
+anchor_left = 0.5
+anchor_right = 0.5
 anchor_bottom = 1.0
+offset_left = -960.0
+offset_right = 960.0
 mouse_filter = 2
 
 [node name="Hall" type="TextureRect" parent="CharactersPanel"]
 unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
+layout_mode = 0
+offset_left = -330.0
+offset_right = 2250.0
+offset_bottom = 1200.0
 mouse_filter = 2
 texture = ExtResource("t_hall")
 expand_mode = 1
-stretch_mode = 6
 
 [node name="PlayerFigure" type="Node2D" parent="CharactersPanel"]
 unique_name_in_owner = true
 position = Vector2(330, 954)
 script = ExtResource("figure")
 facing = 1
-silhouettes = ExtResource("t_silhouettes")
+unknown = ExtResource("t_unknown")
+random = ExtResource("t_random")
 
-[node name="Silhouette" type="Sprite2D" parent="CharactersPanel/PlayerFigure"]
+[node name="Sign" type="Sprite2D" parent="CharactersPanel/PlayerFigure"]
 visible = false
-region_enabled = true
-offset = Vector2(0, -26)
+scale = Vector2(6, 6)
+offset = Vector2(0, -36)
+
+[node name="Dust" type="CPUParticles2D" parent="CharactersPanel/PlayerFigure"]
+emitting = false
+amount = 26
+lifetime = 0.5
+one_shot = true
+explosiveness = 0.85
+emission_shape = 3
+emission_rect_extents = Vector2(120, 6)
+direction = Vector2(0, -1)
+spread = 75.0
+gravity = Vector2(0, 260)
+initial_velocity_min = 60.0
+initial_velocity_max = 260.0
+scale_amount_min = 6.0
+scale_amount_max = 15.0
+color = Color(0.72, 0.64, 0.74, 0.8)
 
 [node name="RivalFigure" type="Node2D" parent="CharactersPanel"]
 unique_name_in_owner = true
 position = Vector2(1590, 954)
 script = ExtResource("figure")
 facing = -1
-silhouettes = ExtResource("t_silhouettes")
+unknown = ExtResource("t_unknown")
+random = ExtResource("t_random")
 
-[node name="Silhouette" type="Sprite2D" parent="CharactersPanel/RivalFigure"]
+[node name="Sign" type="Sprite2D" parent="CharactersPanel/RivalFigure"]
 visible = false
-region_enabled = true
-offset = Vector2(0, -26)
+scale = Vector2(6, 6)
+offset = Vector2(0, -36)
+
+[node name="Dust" type="CPUParticles2D" parent="CharactersPanel/RivalFigure"]
+emitting = false
+amount = 26
+lifetime = 0.5
+one_shot = true
+explosiveness = 0.85
+emission_shape = 3
+emission_rect_extents = Vector2(120, 6)
+direction = Vector2(0, -1)
+spread = 75.0
+gravity = Vector2(0, 260)
+initial_velocity_min = 60.0
+initial_velocity_max = 260.0
+scale_amount_min = 6.0
+scale_amount_max = 15.0
+color = Color(0.72, 0.64, 0.74, 0.8)
 
 [node name="PlayerName" type="Label" parent="CharactersPanel"]
 unique_name_in_owner = true
@@ -139,16 +181,32 @@ theme_override_font_sizes/font_size = 14
 text = "CPU"
 horizontal_alignment = 1
 
-[node name="CharactersRow" type="Control" parent="CharactersPanel"]
+[node name="Board" type="Control" parent="CharactersPanel"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 582
+mouse_filter = 2
+
+[node name="Frame" type="TextureRect" parent="CharactersPanel/Board"]
+layout_mode = 0
+offset_left = 486.0
+offset_top = 708.0
+offset_right = 1434.0
+offset_bottom = 978.0
+mouse_filter = 2
+texture = ExtResource("t_frame")
+expand_mode = 1
+
+[node name="CharactersRow" type="Control" parent="CharactersPanel/Board"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 540
 offset_top = 786
-offset_right = 1338
+offset_right = 1380
 offset_bottom = 942
 mouse_filter = 0
 script = ExtResource("row")
 atlas = ExtResource("t_portraits")
+gap = 12.0
 
 [node name="Info" type="Control" parent="CharactersPanel"]
 unique_name_in_owner = true
@@ -173,19 +231,17 @@ theme_override_font_sizes/font_size = 14
 text = ""
 horizontal_alignment = 1
 
-[node name="Locked" type="Label" parent="CharactersPanel/Info"]
+[node name="Luck" type="Label" parent="CharactersPanel/Info"]
 unique_name_in_owner = true
 modulate = Color(1, 0.82, 0.35, 1)
 layout_mode = 0
-offset_left = 0.0
-offset_top = 268
+offset_top = 316.0
 offset_right = 320.0
-offset_bottom = 288
+offset_bottom = 336.0
 scale = Vector2(2, 2)
 theme_override_constants/line_spacing = 0
 theme_override_fonts/font = ExtResource("font")
 theme_override_font_sizes/font_size = 14
-text = ""
 horizontal_alignment = 1
 
 [node name="StyleTitle" type="Label" parent="CharactersPanel/Info"]
@@ -308,9 +364,9 @@ autowrap_mode = 3
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 610.0
-offset_top = 250.0
+offset_top = 110.0
 offset_right = 1310.0
-offset_bottom = 550.0
+offset_bottom = 410.0
 pivot_offset = Vector2(350, 150)
 mouse_filter = 2
 
@@ -333,17 +389,19 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="Preview" type="TextureRect" parent="StagesPanel"]
+[node name="Showcase" type="Node2D" parent="StagesPanel"]
+unique_name_in_owner = true
+script = ExtResource("showcase")
+
+[node name="StageTexts" type="Control" parent="StagesPanel"]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-expand_mode = 1
-stretch_mode = 6
 
-[node name="Shade" type="TextureRect" parent="StagesPanel"]
+[node name="Shade" type="TextureRect" parent="StagesPanel/StageTexts"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -353,7 +411,16 @@ texture_filter = 2
 texture = SubResource("shade")
 expand_mode = 1
 
-[node name="StageName" type="Label" parent="StagesPanel"]
+[node name="Middle" type="Control" parent="StagesPanel/StageTexts"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -960.0
+offset_right = 960.0
+mouse_filter = 2
+
+[node name="StageName" type="Label" parent="StagesPanel/StageTexts/Middle"]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 60.0
@@ -367,7 +434,7 @@ theme_override_font_sizes/font_size = 14
 text = ""
 horizontal_alignment = 1
 
-[node name="StageInfo" type="Label" parent="StagesPanel"]
+[node name="StageInfo" type="Label" parent="StagesPanel/StageTexts/Middle"]
 unique_name_in_owner = true
 modulate = Color(1, 0.82, 0.35, 1)
 layout_mode = 0
@@ -382,7 +449,7 @@ theme_override_font_sizes/font_size = 14
 text = ""
 horizontal_alignment = 1
 
-[node name="StagesRow" type="Control" parent="StagesPanel"]
+[node name="StagesRow" type="Control" parent="StagesPanel/StageTexts/Middle"]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 60
@@ -393,9 +460,77 @@ mouse_filter = 0
 script = ExtResource("row")
 atlas = ExtResource("t_stages")
 picture_size = Vector2(112, 63)
-gap = 36.0
+gap = 24.0
 
-[node name="Title" type="Label" parent="."]
+[node name="Bars" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("bars")
+
+[node name="Loading" type="Control" parent="."]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -960.0
+offset_right = 960.0
+mouse_filter = 2
+
+[node name="LoadingTitle" type="Label" parent="Loading"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_top = 30.0
+offset_right = 480.0
+offset_bottom = 50.0
+scale = Vector2(4, 4)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+
+[node name="Tip" type="Label" parent="Loading"]
+unique_name_in_owner = true
+modulate = Color(1, 0.82, 0.35, 1)
+layout_mode = 1
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -78.0
+offset_right = 960.0
+offset_bottom = -58.0
+scale = Vector2(2, 2)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+
+[node name="Paws" type="Control" parent="Loading"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 1690.0
+offset_top = -76.0
+offset_right = 1860.0
+offset_bottom = -40.0
+mouse_filter = 2
+script = ExtResource("paws")
+
+[node name="Middle" type="Control" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -960.0
+offset_right = 960.0
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Middle"]
 unique_name_in_owner = true
 modulate = Color(1, 0.82, 0.35, 1)
 layout_mode = 0
@@ -410,7 +545,8 @@ theme_override_font_sizes/font_size = 14
 text = ""
 horizontal_alignment = 1
 
-[node name="Hint" type="Label" parent="."]
+[node name="Hint" type="Label" parent="Middle"]
+unique_name_in_owner = true
 layout_mode = 0
 offset_left = 640
 offset_top = 1030
@@ -423,14 +559,14 @@ theme_override_font_sizes/font_size = 24
 text = "A D: mover     Enter o J: elegir     Esc: volver"
 horizontal_alignment = 1
 
-[node name="Fade" type="ColorRect" parent="."]
+[node name="Flash" type="ColorRect" parent="."]
 unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0, 0, 0, 1)
 
 [node name="Music" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true

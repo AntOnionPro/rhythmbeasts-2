@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c5uk6o486uxa7"
-path="res://.godot/imported/stage_cherry.png-a4c040909cbbaed2a25e3e8e041e249c.ctex"
+uid="uid://b1ljr5nlwwfen"
+path="res://.godot/imported/unknown.png-a1dc4ad56d71d205916abf075adc4fb6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/select/stage_cherry.png"
-dest_files=["res://.godot/imported/stage_cherry.png-a4c040909cbbaed2a25e3e8e041e249c.ctex"]
+source_file="res://assets/select/unknown.png"
+dest_files=["res://.godot/imported/unknown.png-a1dc4ad56d71d205916abf075adc4fb6.ctex"]
 
 [params]
 

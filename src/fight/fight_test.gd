@@ -45,6 +45,8 @@ var _state: FightState
 var _previous: FightState
 var _stage_view: StageView
 var _shake := 0.0
+## Only when coming from the selection, until the first round starts.
+var _entrance: MatchEntrance
 
 @onready var _music: Conductor = %Music
 @onready var _player: PlayerController = %Player
@@ -54,6 +56,8 @@ var _shake := 0.0
 @onready var _views: Array[FighterView] = [%PlayerView, %RivalView]
 @onready var _huds: Array[FighterHud] = [%PlayerHud, %RivalHud]
 @onready var _bursts: Array[KnockoutBurst] = [%PlayerBurst, %RivalBurst]
+@onready var _hud: Control = %Hud
+@onready var _bars: CinemaBars = %Bars
 @onready var _match_hud: MatchHud = %MatchHud
 @onready var _meter: TimingMeter = %TimingMeter
 @onready var _hit_label: Label = %HitLabel
@@ -78,7 +82,12 @@ func _ready() -> void:
 	_match_hud.menu_requested.connect(_open_menu)
 	_match_hud.selection_requested.connect(_open_selection)
 	_update_calibration_label()
-	_start_match()
+	if _entrance:
+		_set_state(_rules.create_match())
+	else:
+		_start_match()
+	_show_entrance()
+	_shake_world(0.0)
 	_show_state()
 
 
@@ -90,11 +99,17 @@ func _prepare_match() -> void:
 	attacks = player.attacks
 	_views[0].set_character(player, false)
 	_views[1].set_character(rival, player == rival)
-	_stage_view = stage.scene.instantiate()
+	_stage_view = MatchSetup.take_stage_view()
+	if _stage_view:
+		_entrance = MatchEntrance.new()
+	else:
+		_stage_view = stage.scene.instantiate()
 	_world.add_child(_stage_view)
 
 
 func _physics_process(_delta: float) -> void:
+	if _entrance:
+		return
 	_previous = _state.copy()
 	var rival := _trainer.take_command() if _is_training() else _cpu.take_command(_state)
 	var commands: Array[FighterCommand] = [_player.take_command(), rival]
@@ -104,8 +119,10 @@ func _physics_process(_delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if _entrance:
+		_advance_entrance(delta)
 	_shake_world(delta)
-	_meter.beat = _music.get_beat_position()
+	_meter.beat = _entrance.get_beat(song.bpm) if _entrance else _music.get_beat_position()
 	_show_state()
 
 
@@ -113,6 +130,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
 		_open_menu()
+	elif _entrance:
+		return
 	elif event.is_action_pressed(&"calibration_down", true):
 		_calibrate(-CALIBRATION_STEP_MS)
 	elif event.is_action_pressed(&"calibration_up", true):
@@ -140,7 +159,11 @@ func _show_state() -> void:
 		var fighter := _state.fighters[i]
 		var attack := attacks[fighter.attack - 1] if fighter.attack else null
 		_views[i].beat = _meter.beat
-		_views[i].show_state(_previous.fighters[i], fighter, weight, attack)
+		if _entrance:
+			var before := _entrance.get_previous_fighter(fighter)
+			_views[i].show_state(before, _entrance.get_fighter(fighter), 1.0, null)
+		else:
+			_views[i].show_state(_previous.fighters[i], fighter, weight, attack)
 		_bursts[i].show_state(fighter, stage)
 		_huds[i].show_state(fighter)
 
@@ -150,7 +173,21 @@ func _shake_world(delta: float) -> void:
 	_shake = maxf(_shake - delta / SHAKE_TIME, 0.0)
 	var reach := _shake * _shake * SHAKE_DISTANCE
 	var offset := Vector2(randf_range(-reach, reach), randf_range(-reach, reach))
-	_world.position = offset.snappedf(3.0)
+	StageCamera.place(_world, _entrance.get_zoom() if _entrance else 1.0, offset.snappedf(3.0))
+
+
+func _advance_entrance(delta: float) -> void:
+	_entrance.advance(delta)
+	if _entrance.is_finished():
+		_entrance = null
+		_start_match()
+	_show_entrance()
+
+
+func _show_entrance() -> void:
+	var amount := _entrance.get_texts_amount() if _entrance else 1.0
+	_hud.modulate.a = amount
+	_bars.amount = 1.0 - amount
 
 
 func _start_match() -> void:
@@ -199,11 +236,11 @@ func _change_rival() -> void:
 
 
 func _open_menu() -> void:
-	get_tree().change_scene_to_file(MENU_SCENE)
+	Transition.change_scene(MENU_SCENE, _music)
 
 
 func _open_selection() -> void:
-	get_tree().change_scene_to_file(SELECT_SCENE)
+	Transition.change_scene(SELECT_SCENE, _music)
 
 
 func _calibrate(change_ms: int) -> void:

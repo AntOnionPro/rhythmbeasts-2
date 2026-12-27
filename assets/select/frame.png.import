@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cxufqhbetsgm5"
-path="res://.godot/imported/stage_sky.png-42db5e685c0d4901c0ebe4dd39d8b465.ctex"
+uid="uid://cwpm2bgjyaltn"
+path="res://.godot/imported/frame.png-fc959caefcf8d3e32ddbc667ebfc3629.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/select/stage_sky.png"
-dest_files=["res://.godot/imported/stage_sky.png-42db5e685c0d4901c0ebe4dd39d8b465.ctex"]
+source_file="res://assets/select/frame.png"
+dest_files=["res://.godot/imported/frame.png-fc959caefcf8d3e32ddbc667ebfc3629.ctex"]
 
 [params]
 

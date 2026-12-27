@@ -6,7 +6,8 @@ extends Resource
 @export var genre := ""
 ## Whether it can be chosen. The others are shown locked.
 @export var is_available := false
-@export var preview: Texture2D
+## Advice shown while the fight is loaded.
+@export var tip := ""
 ## Art of the stage, that must be a [StageView].
 @export var scene: PackedScene
 
