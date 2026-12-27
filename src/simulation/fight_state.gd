@@ -6,6 +6,7 @@ extends RefCounted
 enum Phase { TRAINING, INTRO, FIGHT, ROUND_END, MATCH_END }
 
 const NOBODY := -1
+const NO_BEAT := -1
 
 var step := 0
 var phase := Phase.TRAINING
@@ -16,10 +17,35 @@ var round_number := 1
 var round_winner := NOBODY
 var fighters: Array[FighterState] = []
 
+## Last beat of the song and steps since it started.
+var beat := NO_BEAT
+var beat_steps := 0
+## Beats left of each lava fall, counting its wait and its warning.
+var fall_beats: Array[int] = []
+## Beats left until the drum can sound again.
+var drum_beats := 0
+## Steps since the drum sounded, or 0 if its wave has ended, and who hit it.
+var wave_steps := 0
+var wave_owner := NOBODY
+var wave_has_pushed := false
+## Steps left of the movement of each spring.
+var spring_steps: Array[int] = []
+## Beats left until each pile of hay can be taken again.
+var hay_beats: Array[int] = []
+## The same seed always gives the same luck.
+var random_seed := 1
+
 
 ## Returns whether the fighters can act.
 func is_fighting() -> bool:
 	return phase == Phase.TRAINING or phase == Phase.FIGHT
+
+
+## Returns a number from 0 to [param limit], without including it.
+func next_random(limit: int) -> int:
+	random_seed = (random_seed * 1_103_515_245 + 12_345) & 0x7fffffff
+	# The lowest bits repeat too soon.
+	return (random_seed >> 8) % limit
 
 
 func copy() -> FightState:
@@ -29,6 +55,16 @@ func copy() -> FightState:
 	other.phase_steps = phase_steps
 	other.round_number = round_number
 	other.round_winner = round_winner
+	other.beat = beat
+	other.beat_steps = beat_steps
+	other.fall_beats = fall_beats.duplicate()
+	other.drum_beats = drum_beats
+	other.wave_steps = wave_steps
+	other.wave_owner = wave_owner
+	other.wave_has_pushed = wave_has_pushed
+	other.spring_steps = spring_steps.duplicate()
+	other.hay_beats = hay_beats.duplicate()
+	other.random_seed = random_seed
 	for fighter in fighters:
 		other.fighters.append(fighter.copy())
 	return other
@@ -37,6 +73,10 @@ func copy() -> FightState:
 ## Returns every value, to compare or send states.
 func to_array() -> Array:
 	var values: Array = [step, phase, phase_steps, round_number, round_winner]
+	values.append_array([beat, beat_steps, fall_beats.duplicate(), random_seed])
+	values.append_array([drum_beats, wave_steps, wave_owner, wave_has_pushed])
+	values.append(spring_steps.duplicate())
+	values.append(hay_beats.duplicate())
 	for fighter in fighters:
 		values.append(fighter.to_array())
 	return values

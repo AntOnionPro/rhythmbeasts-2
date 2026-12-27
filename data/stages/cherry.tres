@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://src/simulation/stage_data.gd" id="1_stage"]
+[ext_resource type="PackedScene" path="res://src/stages/cherry/cherry_stage.tscn" id="3_scene"]
+
+[resource]
+script = ExtResource("1_stage")
+title = "CEREZOS Y BAMBÚ"
+genre = "FUTURE FUNK Y JPOP"
+is_available = true
+tip = "GOLPEA EL TAMBOR A RITMO PARA EMPUJAR A TU RIVAL"
+scene = ExtResource("3_scene")
+width = 2400
+floor_y = 1245
+start_distance = 330
+springs = Array[Rect2i]([Rect2i(353, 1166, 120, 79), Rect2i(1928, 1166, 120, 79)])
+drum = Rect2i(1136, 1110, 128, 135)
+platforms = Array[Rect2i]([Rect2i(694, 952, 161, 40), Rect2i(1628, 949, 60, 40), Rect2i(262, 806, 1920, 40), Rect2i(476, 544, 488, 40), Rect2i(1478, 544, 483, 40), Rect2i(581, 491, 1283, 40)])

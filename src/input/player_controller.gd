@@ -18,6 +18,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(&"jump"):
 		_next.jump = true
+	if event.is_action_pressed(&"move_down"):
+		_next.drop = true
 	for i in ATTACKS.size():
 		if event.is_action_pressed(ATTACKS[i]) and not _next.attack:
 			_next.attack = i + 1

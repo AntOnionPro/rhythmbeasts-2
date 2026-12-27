@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://src/simulation/stage_data.gd" id="1_stage"]
+[ext_resource type="PackedScene" path="res://src/stages/farm/farm_stage.tscn" id="3_scene"]
+
+[resource]
+script = ExtResource("1_stage")
+title = "GRANJA"
+genre = "8-BIT"
+is_available = true
+tip = "LA PAJA TE PROTEGE DE UN GOLPE"
+scene = ExtResource("3_scene")
+width = 2400
+floor_y = 1245
+mud = Array[Rect2i]([Rect2i(150, 1205, 240, 40), Rect2i(2025, 1205, 240, 40)])
+hay = Array[Rect2i]([Rect2i(400, 1165, 112, 80), Rect2i(1890, 1165, 112, 80)])
+platforms = Array[Rect2i]([Rect2i(581, 1084, 199, 40), Rect2i(840, 1024, 124, 40), Rect2i(1590, 975, 172, 40), Rect2i(232, 802, 518, 40), Rect2i(859, 832, 686, 40), Rect2i(1654, 878, 521, 40), Rect2i(968, 585, 464, 40), Rect2i(1838, 630, 262, 40), Rect2i(412, 446, 473, 40), Rect2i(885, 412, 637, 40), Rect2i(1522, 446, 578, 40)])

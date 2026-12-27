@@ -8,15 +8,22 @@ extends RefCounted
 const STEPS_PER_SECOND := 60
 const UNITS_PER_PIXEL := 100
 
-const ARENA_WIDTH := 1920 * UNITS_PER_PIXEL
-const FLOOR_Y := 860 * UNITS_PER_PIXEL
 const BODY_WIDTH := 110 * UNITS_PER_PIXEL
 const BODY_HEIGHT := 220 * UNITS_PER_PIXEL
+## How far from the edge of a floor it can still stand.
+const FEET_MARGIN := 25 * UNITS_PER_PIXEL
+
+## Difference of height between two floors that is climbed by walking.
+const STEP_HEIGHT := 40 * UNITS_PER_PIXEL
 
 const WALK_SPEED := 720
+const MUD_SPEED := 360
 const RUN_SPEED := 1440
 const JUMP_SPEED := 2800
 const GRAVITY := 130
+## Jump from a spring, enough to go up two floors.
+const SPRING_SPEED := 3800
+const SPRING_STEPS := 24
 ## Steps to tap a direction again and run.
 const DOUBLE_TAP_STEPS := 15
 
@@ -37,26 +44,46 @@ const LAUNCH_STEPS := 24
 ## Enough to be back on the floor when the launch ends.
 @warning_ignore("integer_division") const LAUNCH_JUMP_SPEED := GRAVITY * LAUNCH_STEPS / 2
 
+## Beats that the hay takes to be back.
+const HAY_BEATS := 24
+
+## The loser of a round flies away from the stage. First they stop to feel the impact.
+const KO_STOP_STEPS := 12
+const KO_SPEED := 2600
+const KO_JUMP_SPEED := 2700
+const KO_GRAVITY := 55
+## How far out of the stage nobody can be seen.
+const KO_MARGIN := 350 * UNITS_PER_PIXEL
+
 var _judge: BeatJudge
 var _attacks: Array[AttackData]
 var _rules: MatchRules
+var _stage: StageData
 
 
 ## Attacks without data are judged, but do nothing.
-func _init(judge: BeatJudge, attacks: Array[AttackData], rules: MatchRules) -> void:
+func _init(
+	judge: BeatJudge, attacks: Array[AttackData], rules: MatchRules, stage := StageData.new()
+) -> void:
 	_judge = judge
 	_attacks = attacks
 	_rules = rules
+	_stage = stage
 
 
 ## Returns a state for training. [MatchRules] creates the ones with rounds.
-static func create_state() -> FightState:
+static func create_state(stage := StageData.new()) -> FightState:
 	var state := FightState.new()
+	var width := stage.width * UNITS_PER_PIXEL
 	for side: int in [-1, 1]:
 		var fighter := FighterState.new()
 		@warning_ignore("integer_division")
-		fighter.x = ARENA_WIDTH / 2 + side * ARENA_WIDTH / 5
-		fighter.y = FLOOR_Y
+		var distance := width / 5
+		if stage.start_distance:
+			distance = stage.start_distance * UNITS_PER_PIXEL
+		@warning_ignore("integer_division")
+		fighter.x = width / 2 + side * distance
+		fighter.y = stage.floor_y * UNITS_PER_PIXEL
 		fighter.facing = -side
 		state.fighters.append(fighter)
 	return state
@@ -66,6 +93,19 @@ static func get_body_rect(fighter: FighterState) -> Rect2i:
 	@warning_ignore("integer_division")
 	var left := fighter.x - BODY_WIDTH / 2
 	return Rect2i(left, fighter.y - BODY_HEIGHT, BODY_WIDTH, BODY_HEIGHT)
+
+
+## Sends the fighter flying in the direction of the last push, or backwards.
+static func knock_out(fighter: FighterState) -> void:
+	var side := signi(fighter.push_speed) if fighter.push_steps else -fighter.facing
+	fighter.status = FighterState.Status.KO
+	fighter.status_steps = KO_STOP_STEPS
+	fighter.attack = 0
+	fighter.attack_step = 0
+	fighter.on_floor = false
+	fighter.push_speed = side * KO_SPEED
+	fighter.push_steps = 0
+	fighter.velocity_y = -KO_JUMP_SPEED
 
 
 ## Returns the area that an attack can reach. It starts in the middle of the body.
@@ -79,22 +119,36 @@ static func get_attack_rect(fighter: FighterState, data: AttackData) -> Rect2i:
 	return Rect2i(left, top, width, height)
 
 
-## Advances the fight one step. There must be one command per fighter.
-func advance(state: FightState, commands: Array[FighterCommand]) -> Array[FightEvent]:
+## Advances the fight one step. There must be one command per fighter. [param beat] is the
+## one of the song that is being heard.
+func advance(
+	state: FightState, commands: Array[FighterCommand], beat := FightState.NO_BEAT
+) -> Array[FightEvent]:
 	var events: Array[FightEvent] = []
 	state.step += 1
 	var fighting := state.is_fighting()
 	if not fighting:
 		commands = [FighterCommand.new(), FighterCommand.new()]
+	for i in state.spring_steps.size():
+		state.spring_steps[i] = maxi(state.spring_steps[i] - 1, 0)
 	for i in state.fighters.size():
 		_update_timers(state.fighters[i])
 		if commands[i].attack:
 			events.append(_press_attack(i, state.fighters[i], commands[i]))
 		_apply_command(state.fighters[i], commands[i])
+		_use_spring(state, state.fighters[i])
 	_move(state.fighters[0], state.fighters[1], commands)
 	_face_each_other(state.fighters[0], state.fighters[1])
 	if fighting:
+		if beat != state.beat:
+			state.drum_beats = maxi(state.drum_beats - 1, 0)
+			for i in state.hay_beats.size():
+				state.hay_beats[i] = maxi(state.hay_beats[i] - 1, 0)
+		LavaFalls.advance_beat(state, _stage.lava_falls.size(), beat)
+		_take_hay(state)
+		_play_drum(state, events)
 		_resolve_attacks(state.fighters, events)
+		_burn_fighters(state, events)
 	events.append_array(_rules.advance(state))
 	return events
 
@@ -104,10 +158,13 @@ func _update_timers(fighter: FighterState) -> void:
 	fighter.buffer_steps = maxi(fighter.buffer_steps - 1, 0)
 	fighter.guard_lock_steps = maxi(fighter.guard_lock_steps - 1, 0)
 	fighter.guard_memory_steps = maxi(fighter.guard_memory_steps - 1, 0)
+	fighter.burn_steps = maxi(fighter.burn_steps - 1, 0)
 	if not fighter.guard_memory_steps:
 		fighter.guard_hits = 0
 
 	match fighter.status:
+		FighterState.Status.KO:
+			fighter.status_steps = maxi(fighter.status_steps - 1, 0)
 		FighterState.Status.HIT, FighterState.Status.LAUNCHED:
 			if fighter.status_steps:
 				fighter.status_steps -= 1
@@ -154,6 +211,8 @@ func _apply_command(fighter: FighterState, command: FighterCommand) -> void:
 			fighter.tap_steps = DOUBLE_TAP_STEPS
 	fighter.last_move = command.move
 
+	if fighter.status == FighterState.Status.KO:
+		return
 	fighter.velocity_y += GRAVITY
 	if fighter.status == FighterState.Status.BLOCKING and not command.block:
 		fighter.status = FighterState.Status.FREE
@@ -164,6 +223,18 @@ func _apply_command(fighter: FighterState, command: FighterCommand) -> void:
 			fighter.velocity_y = -JUMP_SPEED
 	if fighter.buffer_steps and _can_attack(fighter):
 		_start_attack(fighter)
+
+
+## Makes higher a jump that has just started over a spring.
+func _use_spring(state: FightState, fighter: FighterState) -> void:
+	if not fighter.on_floor or fighter.velocity_y != -JUMP_SPEED:
+		return
+	var spring := _stage.find_spring(fighter.x, fighter.y)
+	if spring < 0:
+		return
+	fighter.velocity_y = -SPRING_SPEED
+	state.spring_steps.resize(_stage.springs.size())
+	state.spring_steps[spring] = SPRING_STEPS
 
 
 func _can_attack(fighter: FighterState) -> bool:
@@ -207,6 +278,9 @@ func _resolve_attacks(fighters: Array[FighterState], events: Array[FightEvent]) 
 		var victim := fighters[1 - hit.fighter]
 		var data := _attacks[hit.attack - 1]
 		events.append(hit)
+		if hit.type == FightEvent.Type.HAY:
+			victim.has_hay = false
+			continue
 		victim.health = maxi(victim.health - hit.damage, 0)
 		if hit.type == FightEvent.Type.HIT:
 			_stun(attacker, victim, data)
@@ -225,7 +299,8 @@ func _reaches(attacker: FighterState, victim: FighterState, data: AttackData) ->
 func _connect_attack(
 	index: int, attacker: FighterState, victim: FighterState, data: AttackData
 ) -> FightEvent:
-	var blocked := victim.status == FighterState.Status.BLOCKING
+	var is_hay := victim.has_hay
+	var blocked := is_hay or victim.status == FighterState.Status.BLOCKING
 	attacker.attack_contact = (
 		FighterState.Contact.BLOCKED if blocked else FighterState.Contact.HIT
 	)
@@ -233,13 +308,78 @@ func _connect_attack(
 	var hit := FightEvent.new(FightEvent.Type.BLOCK if blocked else FightEvent.Type.HIT, index)
 	hit.attack = attacker.attack
 	hit.damage = DamageCalculator.get_damage(data.damage, attacker.combo, blocked)
+	if is_hay:
+		hit.type = FightEvent.Type.HAY
+		hit.damage = 0
 	return hit
 
 
+func _take_hay(state: FightState) -> void:
+	if _stage.hay.is_empty():
+		return
+	state.hay_beats.resize(_stage.hay.size())
+	for fighter in state.fighters:
+		var pile := _stage.find_hay(fighter.x, fighter.y)
+		if pile >= 0 and fighter.on_floor and not fighter.has_hay and not state.hay_beats[pile]:
+			fighter.has_hay = true
+			state.hay_beats[pile] = HAY_BEATS
+
+
+## Only sounds with attacks on the beat. Its wave moves the rival away, without damage.
+func _play_drum(state: FightState, events: Array[FightEvent]) -> void:
+	for i in state.fighters.size():
+		var fighter := state.fighters[i]
+		if not Drum.can_sound(state, _stage) or not fighter.attack or not fighter.attack_on_time:
+			continue
+		var data := _attacks[fighter.attack - 1]
+		if not data.is_active(fighter.attack_step):
+			continue
+		if get_attack_rect(fighter, data).intersects(Drum.get_area(_stage)):
+			Drum.sound(state, i)
+			events.append(FightEvent.new(FightEvent.Type.DRUM, i))
+	if not state.wave_steps:
+		return
+	var rival := state.fighters[1 - state.wave_owner]
+	if Drum.advance_wave(state, _stage, get_body_rect(rival).get_center()):
+		if rival.status != FighterState.Status.LAUNCHED:
+			var side := signi(rival.x - Drum.get_area(_stage).get_center().x)
+			_push(rival, (side if side else -rival.facing) * Drum.PUSH_DISTANCE, Drum.PUSH_STEPS)
+
+
+## The lava cannot be blocked and throws them out of it.
+func _burn_fighters(state: FightState, events: Array[FightEvent]) -> void:
+	for i in _stage.lava_falls.size():
+		if not LavaFalls.is_burning(state, i):
+			continue
+		var area := LavaFalls.get_area(_stage, i)
+		for j in state.fighters.size():
+			var fighter := state.fighters[j]
+			if fighter.burn_steps or fighter.status == FighterState.Status.LAUNCHED:
+				continue
+			if not area.intersects(get_body_rect(fighter)):
+				continue
+			var event := FightEvent.new(FightEvent.Type.BURN, j)
+			event.damage = LavaFalls.DAMAGE
+			events.append(event)
+			fighter.health = maxi(fighter.health - LavaFalls.DAMAGE, 0)
+			fighter.burn_steps = LavaFalls.IMMUNE_STEPS
+			_interrupt(fighter, LavaFalls.STUN_STEPS)
+			var side := signi(fighter.x - area.get_center().x)
+			_push(
+				fighter,
+				(side if side else -fighter.facing) * LavaFalls.PUSH_DISTANCE,
+				LavaFalls.PUSH_STEPS
+			)
+
+
+func _interrupt(fighter: FighterState, steps: int) -> void:
+	_end_attack(fighter, FighterState.Status.HIT)
+	fighter.status_steps = steps
+	fighter.combo = 0
+
+
 func _stun(attacker: FighterState, victim: FighterState, data: AttackData) -> void:
-	_end_attack(victim, FighterState.Status.HIT)
-	victim.status_steps = data.stun_steps
-	victim.combo = 0
+	_interrupt(victim, data.stun_steps)
 	_push(victim, attacker.facing * data.knockback * UNITS_PER_PIXEL, PUSH_STEPS)
 
 
@@ -272,23 +412,46 @@ func _push(fighter: FighterState, distance: int, steps: int) -> void:
 
 ## Moves both fighters at once, so that neither of them has priority over the other.
 func _move(a: FighterState, b: FighterState, commands: Array[FighterCommand]) -> void:
+	for fighter: FighterState in [a, b]:
+		if fighter.status == FighterState.Status.KO:
+			_fly_away(fighter)
+	# Nobody stops a fighter who flies away.
+	var are_solid := a.status != FighterState.Status.KO and b.status != FighterState.Status.KO
+
 	# Horizontal: only matters if they are at the same height.
 	var moves := [_get_move_x(a, commands[0]), _get_move_x(b, commands[1])]
-	if absi(a.y - b.y) < BODY_HEIGHT:
+	if are_solid and absi(a.y - b.y) < BODY_HEIGHT:
 		moves = _keep_apart(a.x, b.x, moves, BODY_WIDTH)
 	a.x += moves[0]
 	b.x += moves[1]
 
 	# Vertical: a fighter can land on the other one or hit it from below.
-	var falls := [_get_move_y(a), _get_move_y(b)]
+	var falls := [_get_move_y(a, commands[0]), _get_move_y(b, commands[1])]
 	var free_falls := falls
-	if absi(a.x - b.x) < BODY_WIDTH:
+	if are_solid and absi(a.x - b.x) < BODY_WIDTH:
 		falls = _keep_apart(a.y, b.y, falls, BODY_HEIGHT)
 	_finish_fall(a, falls[0], free_falls[0])
 	_finish_fall(b, falls[1], free_falls[1])
 
 
+## Crosses the floors and the walls until it cannot be seen.
+func _fly_away(fighter: FighterState) -> void:
+	if fighter.status_steps or is_out(fighter):
+		return
+	fighter.x += fighter.push_speed
+	fighter.y += fighter.velocity_y
+	fighter.velocity_y += KO_GRAVITY
+
+
+func is_out(fighter: FighterState) -> bool:
+	var right := _stage.width * UNITS_PER_PIXEL + KO_MARGIN
+	var bottom := _stage.floor_y * UNITS_PER_PIXEL + KO_MARGIN
+	return fighter.x < -KO_MARGIN or fighter.x > right or fighter.y > bottom
+
+
 func _get_move_x(fighter: FighterState, command: FighterCommand) -> int:
+	if fighter.status == FighterState.Status.KO:
+		return 0
 	var move := command.move * _get_speed(fighter)
 	if fighter.push_steps:
 		fighter.push_steps -= 1
@@ -299,6 +462,8 @@ func _get_move_x(fighter: FighterState, command: FighterCommand) -> int:
 func _get_speed(fighter: FighterState) -> int:
 	match fighter.status:
 		FighterState.Status.FREE:
+			if fighter.on_floor and _stage.is_mud(fighter.x, fighter.y):
+				return MUD_SPEED
 			return RUN_SPEED if fighter.running else WALK_SPEED
 		FighterState.Status.ATTACKING:
 			return ATTACK_SPEED if fighter.on_floor else WALK_SPEED
@@ -308,14 +473,28 @@ func _get_speed(fighter: FighterState) -> int:
 func _clamp_to_arena(x: int) -> int:
 	@warning_ignore("integer_division")
 	var margin := BODY_WIDTH / 2
-	return clampi(x, margin, ARENA_WIDTH - margin)
+	return clampi(x, margin, _stage.width * UNITS_PER_PIXEL - margin)
 
 
-func _get_move_y(fighter: FighterState) -> int:
-	return mini(fighter.y + fighter.velocity_y, FLOOR_Y) - fighter.y
+func _get_move_y(fighter: FighterState, command: FighterCommand) -> int:
+	if fighter.status == FighterState.Status.KO:
+		return 0
+	if fighter.velocity_y < 0:
+		return fighter.velocity_y
+	# To go down, the floor that is being stepped on stops counting.
+	var drops := command.drop and fighter.on_floor and fighter.status == FighterState.Status.FREE
+	if fighter.on_floor and not drops:
+		var step_y := _stage.get_step_y(fighter.x, fighter.y)
+		if step_y < fighter.y:
+			return step_y - fighter.y
+	var feet := fighter.y + 1 if drops else fighter.y
+	var closest := _stage.get_floor_y(fighter.x, feet)
+	return mini(fighter.y + fighter.velocity_y, closest) - fighter.y
 
 
 func _finish_fall(fighter: FighterState, fall: int, free_fall: int) -> void:
+	if fighter.status == FighterState.Status.KO:
+		return
 	var stopped := fall != fighter.velocity_y or fall != free_fall
 	fighter.on_floor = stopped and fighter.velocity_y >= 0
 	fighter.y += fall
@@ -348,7 +527,7 @@ func _keep_apart(a: int, b: int, moves: Array, distance: int) -> Array:
 func _face_each_other(a: FighterState, b: FighterState) -> void:
 	if a.x == b.x:
 		return
-	if not a.attack:
+	if not a.attack and a.status != FighterState.Status.KO:
 		a.facing = signi(b.x - a.x)
-	if not b.attack:
+	if not b.attack and b.status != FighterState.Status.KO:
 		b.facing = signi(a.x - b.x)

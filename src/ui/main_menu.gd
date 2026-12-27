@@ -6,7 +6,7 @@ extends Control
 const OPTION_SPACING := 78.0
 ## How far the middle of the curve is from the ends.
 const CURVE_DEPTH := 150.0
-const FIGHT_SCENE := "res://src/fight/fight_test.tscn"
+const SELECT_SCENE := "res://src/ui/select/select_screen.tscn"
 const TITLE_PULSE := 0.04
 const BEAT_BOOST := 0.05
 const FLASH_BOOST := 0.45
@@ -35,7 +35,7 @@ var _timeline: MenuTimeline
 
 
 func _ready() -> void:
-	_versus_option.pressed.connect(get_tree().change_scene_to_file.bind(FIGHT_SCENE))
+	_versus_option.pressed.connect(Transition.change_scene.bind(SELECT_SCENE, _music))
 	_quit_option.pressed.connect(get_tree().quit)
 	_arrange_options()
 	_music.finished.connect(_play_another_song)

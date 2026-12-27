@@ -5,6 +5,8 @@ extends RefCounted
 ## -1 left, 0 still, 1 right.
 var move := 0
 var jump := false
+## Goes down to the floor below.
+var drop := false
 var block := false
 ## 1, 2 or 3 if an attack was pressed, 0 if not.
 var attack := 0

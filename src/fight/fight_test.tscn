@@ -6,44 +6,73 @@
 [ext_resource type="Script" path="res://src/input/player_controller.gd" id="4_player"]
 [ext_resource type="Script" path="res://src/fight/fighter_view.gd" id="5_view"]
 [ext_resource type="Script" path="res://src/fight/timing_meter.gd" id="6_meter"]
-[ext_resource type="Script" path="res://src/simulation/attack_data.gd" id="7_data"]
-[ext_resource type="Resource" path="res://data/attacks/wolf_attack_1.tres" id="8_attack"]
-[ext_resource type="Resource" path="res://data/attacks/wolf_attack_2.tres" id="9_attack"]
 [ext_resource type="PackedScene" path="res://src/fight/fighter_hud.tscn" id="10_hud"]
 [ext_resource type="Script" path="res://src/input/training_controller.gd" id="11_training"]
 [ext_resource type="Script" path="res://src/fight/match_hud.gd" id="12_match"]
 [ext_resource type="Script" path="res://src/input/cpu_controller.gd" id="13_cpu"]
 [ext_resource type="Resource" path="res://data/cpu/normal.tres" id="14_cpu"]
+[ext_resource type="Script" path="res://src/fight/knockout_burst.gd" id="19_burst"]
+[ext_resource type="Texture2D" path="res://assets/effects/knockout_burst.png" id="20_burst"]
+[ext_resource type="Resource" path="res://data/characters/wolf.tres" id="18_wolf"]
+[ext_resource type="Resource" path="res://data/stages/lava.tres" id="17_stage"]
+[ext_resource type="Script" path="res://src/ui/transitions/cinema_bars.gd" id="21_bars"]
 
 [node name="FightTest" type="Node2D"]
 script = ExtResource("1_fight")
 song = ExtResource("3_song")
-attacks = Array[ExtResource("7_data")]([ExtResource("8_attack"), ExtResource("9_attack")])
+stage = ExtResource("17_stage")
+character = ExtResource("18_wolf")
 
-[node name="Background" type="ColorRect" parent="."]
-offset_right = 1920.0
-offset_bottom = 860.0
-mouse_filter = 2
-color = Color(0.16, 0.17, 0.24, 1)
-
-[node name="Floor" type="ColorRect" parent="."]
-offset_top = 860.0
+[node name="Backdrop" type="ColorRect" parent="."]
+z_index = -10
 offset_right = 1920.0
 offset_bottom = 1080.0
 mouse_filter = 2
-color = Color(0.36, 0.33, 0.42, 1)
+color = Color(0.09, 0.07, 0.17, 1)
 
-[node name="RivalView" type="Node2D" parent="."]
+[node name="World" type="Node2D" parent="."]
 unique_name_in_owner = true
+scale = Vector2(0.8, 0.8)
+
+[node name="RivalView" type="Node2D" parent="World"]
+unique_name_in_owner = true
+z_index = -2
 script = ExtResource("5_view")
 color = Color(0.85, 0.35, 0.4, 1)
 
-[node name="PlayerView" type="Node2D" parent="."]
+[node name="PlayerView" type="Node2D" parent="World"]
 unique_name_in_owner = true
+z_index = -2
 script = ExtResource("5_view")
 color = Color(0.45, 0.7, 0.75, 1)
 
-[node name="PlayerHud" parent="." instance=ExtResource("10_hud")]
+[node name="PlayerBurst" type="Sprite2D" parent="World"]
+unique_name_in_owner = true
+visible = false
+z_index = -1
+texture_filter = 1
+scale = Vector2(7.5, 7.5)
+texture = ExtResource("20_burst")
+hframes = 8
+script = ExtResource("19_burst")
+
+[node name="RivalBurst" type="Sprite2D" parent="World"]
+unique_name_in_owner = true
+visible = false
+z_index = -1
+texture_filter = 1
+scale = Vector2(7.5, 7.5)
+texture = ExtResource("20_burst")
+hframes = 8
+script = ExtResource("19_burst")
+
+[node name="Hud" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="PlayerHud" parent="Hud" instance=ExtResource("10_hud")]
 unique_name_in_owner = true
 offset_left = 60.0
 offset_top = 40.0
@@ -51,7 +80,7 @@ offset_right = 480.0
 offset_bottom = 250.0
 title = "JUGADOR"
 
-[node name="RivalHud" parent="." instance=ExtResource("10_hud")]
+[node name="RivalHud" parent="Hud" instance=ExtResource("10_hud")]
 unique_name_in_owner = true
 offset_left = 1440.0
 offset_top = 40.0
@@ -59,52 +88,60 @@ offset_right = 1860.0
 offset_bottom = 250.0
 title = "RIVAL"
 
-[node name="TimingMeter" type="Control" parent="."]
+[node name="TimingMeter" type="Control" parent="Hud"]
 unique_name_in_owner = true
 layout_mode = 3
 anchors_preset = 0
 offset_left = 510.0
-offset_top = 100.0
+offset_top = 78.0
 offset_right = 1410.0
-offset_bottom = 230.0
+offset_bottom = 188.0
 mouse_filter = 2
 script = ExtResource("6_meter")
 
-[node name="HitLabel" type="Label" parent="."]
+[node name="HitLabel" type="Label" parent="Hud"]
 unique_name_in_owner = true
-offset_left = 510.0
-offset_top = 240.0
-offset_right = 1410.0
-offset_bottom = 310.0
+offset_left = 60.0
+offset_top = 262.0
+offset_right = 1000.0
+offset_bottom = 322.0
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.14, 1)
+theme_override_constants/outline_size = 10
 theme_override_font_sizes/font_size = 44
 text = "Golpea al ritmo con J o I"
 horizontal_alignment = 1
 
-[node name="CalibrationLabel" type="Label" parent="."]
+[node name="CalibrationLabel" type="Label" parent="Hud"]
 unique_name_in_owner = true
-offset_left = 460.0
-offset_top = 312.0
-offset_right = 1460.0
-offset_bottom = 360.0
+offset_left = 60.0
+offset_top = 326.0
+offset_right = 1000.0
+offset_bottom = 366.0
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.14, 1)
+theme_override_constants/outline_size = 10
 theme_override_font_sizes/font_size = 24
 horizontal_alignment = 1
 
-[node name="RivalLabel" type="Label" parent="."]
+[node name="RivalLabel" type="Label" parent="Hud"]
 unique_name_in_owner = true
 offset_left = 60.0
-offset_top = 930.0
-offset_right = 1860.0
-offset_bottom = 980.0
-theme_override_font_sizes/font_size = 28
-horizontal_alignment = 1
-
-[node name="ControlsLabel" type="Label" parent="."]
-offset_left = 60.0
-offset_top = 990.0
+offset_top = 1004.0
 offset_right = 1860.0
 offset_bottom = 1040.0
-theme_override_font_sizes/font_size = 28
-text = "Moverse: A D o flechas (dos toques para correr)     Saltar: W, arriba o espacio     Golpes: J I     Bloquear: P     Menú: Esc"
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.14, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+
+[node name="ControlsLabel" type="Label" parent="Hud"]
+offset_left = 60.0
+offset_top = 1038.0
+offset_right = 1860.0
+offset_bottom = 1074.0
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.14, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 24
+text = "Moverse: A D o flechas (dos toques para correr)     Saltar: W, arriba o espacio     Bajar: S o abajo     Golpes: J I     Bloquear: P     Menú: Esc"
 horizontal_alignment = 1
 
 [node name="Music" type="AudioStreamPlayer" parent="."]
@@ -128,7 +165,7 @@ script = ExtResource("13_cpu")
 conductor = NodePath("../Music")
 data = ExtResource("14_cpu")
 
-[node name="MatchHud" type="Control" parent="."]
+[node name="MatchHud" type="Control" parent="Hud"]
 unique_name_in_owner = true
 layout_mode = 3
 anchors_preset = 0
@@ -137,17 +174,19 @@ offset_bottom = 1080.0
 mouse_filter = 2
 script = ExtResource("12_match")
 
-[node name="TimeLabel" type="Label" parent="MatchHud"]
+[node name="TimeLabel" type="Label" parent="Hud/MatchHud"]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 760.0
-offset_top = 14.0
+offset_top = 4.0
 offset_right = 1160.0
-offset_bottom = 90.0
+offset_bottom = 74.0
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.14, 1)
+theme_override_constants/outline_size = 10
 theme_override_font_sizes/font_size = 54
 horizontal_alignment = 1
 
-[node name="Banner" type="Label" parent="MatchHud"]
+[node name="Banner" type="Label" parent="Hud/MatchHud"]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 260.0
@@ -159,7 +198,7 @@ theme_override_constants/outline_size = 20
 theme_override_font_sizes/font_size = 84
 horizontal_alignment = 1
 
-[node name="EndMenu" type="VBoxContainer" parent="MatchHud"]
+[node name="EndMenu" type="VBoxContainer" parent="Hud/MatchHud"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 0
@@ -169,14 +208,31 @@ offset_right = 1160.0
 offset_bottom = 680.0
 theme_override_constants/separation = 16
 
-[node name="RematchButton" type="Button" parent="MatchHud/EndMenu"]
+[node name="RematchButton" type="Button" parent="Hud/MatchHud/EndMenu"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 40
 text = "REVANCHA"
 
-[node name="MenuButton" type="Button" parent="MatchHud/EndMenu"]
+[node name="SelectButton" type="Button" parent="Hud/MatchHud/EndMenu"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "ELEGIR PELEADOR"
+
+[node name="MenuButton" type="Button" parent="Hud/MatchHud/EndMenu"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 40
 text = "MENÚ"
+
+[node name="Entrance" type="CanvasLayer" parent="."]
+
+[node name="Bars" type="Control" parent="Entrance"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("21_bars")

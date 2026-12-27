@@ -53,6 +53,11 @@ var guard_memory_steps := 0
 ## Steps left without being able to block.
 var guard_lock_steps := 0
 
+## Steps left without being burnt again by the lava.
+var burn_steps := 0
+## Whether the next hit does nothing.
+var has_hay := false
+
 
 func copy() -> FighterState:
 	var other := FighterState.new()
@@ -83,6 +88,8 @@ func copy() -> FighterState:
 	other.guard_hits = guard_hits
 	other.guard_memory_steps = guard_memory_steps
 	other.guard_lock_steps = guard_lock_steps
+	other.burn_steps = burn_steps
+	other.has_hay = has_hay
 	return other
 
 
@@ -116,4 +123,6 @@ func to_array() -> Array:
 		guard_hits,
 		guard_memory_steps,
 		guard_lock_steps,
+		burn_steps,
+		has_hay,
 	]

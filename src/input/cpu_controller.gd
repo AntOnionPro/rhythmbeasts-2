@@ -14,10 +14,24 @@ const BLOCK_BEFORE := 0.25
 const BLOCK_AFTER := 0.4
 ## It never misses the beat by more than this, or it would hit on the next one.
 const MAX_ERROR_BEATS := 0.45
+const NEAR_DISTANCE := 400 * FightSimulation.UNITS_PER_PIXEL
+## Difference of height in which its hits do not reach.
+const FLOOR_GAP := 60 * FightSimulation.UNITS_PER_PIXEL
+## Distance to the rival to jump next to it.
+const SIDE_DISTANCE := FightSimulation.BODY_WIDTH + 15 * FightSimulation.UNITS_PER_PIXEL
+## Beats in which it does not repeat a jump that has failed.
+const AVOID_BEATS := 12
+## How close it has to be to the place from which it jumps or drops.
+const START_MARGIN := 12 * FightSimulation.UNITS_PER_PIXEL
+const LAVA_MARGIN := 60 * FightSimulation.UNITS_PER_PIXEL
 
 @export var conductor: Conductor
 @export var data: CpuData
 @export var attacks: Array[AttackData] = []
+@export var stage := StageData.new():
+	set(value):
+		stage = value
+		_map = FloorMap.new(stage)
 ## Which fighter of the state it controls.
 @export var fighter_index := 1
 
@@ -27,6 +41,14 @@ var _plan := Plan.WAIT
 var _target_beat := 0
 var _press_beat := 0.0
 var _attack := 1
+## Whether it can still change floors on this beat.
+var _can_climb := false
+## Step to another floor that it is doing, kept while it is in the air.
+var _link: FloorMap.Link
+var _map := FloorMap.new(stage)
+var _has_jumped := false
+## Jumps that did not reach their floor, and the beat in which each one can be repeated.
+var _failed: Dictionary[FloorMap.Link, int] = {}
 
 
 func take_command(state: FightState) -> FighterCommand:
@@ -36,6 +58,7 @@ func take_command(state: FightState) -> FighterCommand:
 	# Halfway between two beats it chooses what to do on the next one.
 	if roundi(beat) != _target_beat:
 		_target_beat = roundi(beat)
+		_can_climb = true
 		_choose_plan(me)
 
 	var command := FighterCommand.new()
@@ -44,13 +67,15 @@ func take_command(state: FightState) -> FighterCommand:
 		Plan.ATTACK:
 			if beat >= _press_beat:
 				_plan = Plan.WAIT
-				_press_attack(command, me, rival)
+				_press_attack(command, state)
 		Plan.BLOCK:
 			var from_target := beat - _target_beat
 			command.block = from_target > -BLOCK_BEFORE and from_target < BLOCK_AFTER
 		Plan.JUMP:
 			_plan = Plan.WAIT
 			command.jump = true
+	_change_floor(command, me, rival)
+	command.move = _avoid_lava(command.move, me, state)
 	return command
 
 
@@ -74,12 +99,25 @@ func _choose_plan(me: FighterState) -> void:
 		_plan = Plan.WAIT
 
 
-func _press_attack(command: FighterCommand, me: FighterState, rival: FighterState) -> void:
+func _press_attack(command: FighterCommand, state: FightState) -> void:
+	var me := state.fighters[fighter_index]
+	var rival := state.fighters[1 - fighter_index]
 	var reach := attacks[_attack - 1].reach * FightSimulation.UNITS_PER_PIXEL
-	if _get_gap(me, rival) > reach:
+	var is_far := _get_gap(me, rival) > reach or absi(rival.y - me.y) >= FightSimulation.BODY_HEIGHT
+	if is_far and not _can_use_drum(state, me, rival):
 		return
 	command.attack = _attack
 	command.attack_song_ms = roundi(conductor.get_song_position() * 1000.0)
+
+
+func _can_use_drum(state: FightState, me: FighterState, rival: FighterState) -> bool:
+	if not Drum.can_sound(state, stage):
+		return false
+	var attack_area := FightSimulation.get_attack_rect(me, attacks[_attack - 1])
+	return (
+		attack_area.intersects(Drum.get_area(stage))
+		and Drum.can_reach(stage, FightSimulation.get_body_rect(rival).get_center())
+	)
 
 
 func _get_move(me: FighterState, rival: FighterState) -> int:
@@ -98,3 +136,135 @@ func _get_move(me: FighterState, rival: FighterState) -> int:
 
 func _get_gap(me: FighterState, rival: FighterState) -> int:
 	return absi(rival.x - me.x) - FightSimulation.BODY_WIDTH
+
+
+## Follows the rival to another floor. It jumps and drops once per beat at most.
+func _change_floor(command: FighterCommand, me: FighterState, rival: FighterState) -> void:
+	if me.on_floor and (rival.on_floor or not _link):
+		var from := _map.find_floor(me)
+		var to := _map.find_floor(rival)
+		_check_jump(from)
+		_link = null
+		if from >= 0 and to >= 0 and from != to:
+			if not _is_beside_small_floor(to, me, rival):
+				_link = _find_free_link(from, to, rival)
+			if not _link:
+				_approach(command, me, rival)
+	if not _link:
+		return
+	if not me.on_floor:
+		_go_to(command, me, _get_landing_x(me, rival) if _link.kind != FloorMap.Kind.DROP else me.x)
+		return
+	var start := _choose_start(me, rival)
+	_go_to(command, me, start)
+	if absi(start - me.x) > START_MARGIN or not _can_climb or _link.kind == FloorMap.Kind.WALK:
+		return
+	_can_climb = false
+	command.block = false
+	command.jump = _link.kind == FloorMap.Kind.JUMP
+	_has_jumped = command.jump
+	command.drop = _link.kind == FloorMap.Kind.DROP
+
+
+## Returns whether the rival is close, on a floor without room for both.
+func _is_beside_small_floor(floor_index: int, me: FighterState, rival: FighterState) -> bool:
+	for side: int in [-1, 1]:
+		var beside := rival.x + side * SIDE_DISTANCE
+		if absi(_map.get_landing_x(floor_index, beside) - beside) <= FloorMap.LANDING_MARGIN:
+			return false
+	return absi(me.x - rival.x) <= NEAR_DISTANCE and absi(me.y - rival.y) <= FloorMap.JUMP_HEIGHT
+
+
+## Skips the ways down in which the rival leaves no room.
+func _find_free_link(from: int, to: int, rival: FighterState) -> FloorMap.Link:
+	while true:
+		var link := _map.find_link(from, to, _failed.keys())
+		if not link or link.kind != FloorMap.Kind.DROP:
+			return link
+		for start in link.starts:
+			if absi(start - rival.x) >= SIDE_DISTANCE:
+				return link
+		_failed[link] = _target_beat + AVOID_BEATS
+	return null
+
+
+## Without a way to its floor, it goes up or down beside the rival to hit in the air.
+func _approach(command: FighterCommand, me: FighterState, rival: FighterState) -> void:
+	if not _can_climb or absi(me.y - rival.y) < FLOOR_GAP:
+		return
+	if rival.y > me.y:
+		# First it moves aside, or it would fall over the rival.
+		var side := 1 if me.x >= rival.x else -1
+		if absi(me.x - rival.x) < SIDE_DISTANCE:
+			command.move = side
+			return
+		if absi(me.x - rival.x) > SIDE_DISTANCE * 2:
+			command.move = -side
+			return
+		_can_climb = false
+		command.drop = true
+	elif absi(me.x - rival.x) <= 2 * SIDE_DISTANCE:
+		_can_climb = false
+		command.block = false
+		command.jump = true
+
+
+## Remembers the jumps that end where they started, like when the rival is in the way.
+func _check_jump(from: int) -> void:
+	for link: FloorMap.Link in _failed.keys():
+		if _target_beat >= _failed[link]:
+			_failed.erase(link)
+	if _has_jumped and _link and from >= 0:
+		if from != _link.to:
+			_failed[_link] = _target_beat + AVOID_BEATS
+	_has_jumped = false
+
+
+func _go_to(command: FighterCommand, me: FighterState, x: int) -> void:
+	command.move = signi(x - me.x) if absi(x - me.x) > FightSimulation.WALK_SPEED else 0
+
+
+## Returns the closest place to leave the floor, better if it does not end over the rival.
+func _choose_start(me: FighterState, rival: FighterState) -> int:
+	var best := me.x
+	var best_distance := -1
+	for start in _link.starts:
+		var distance := absi(start - me.x)
+		if _link.kind == FloorMap.Kind.DROP and absi(start - rival.x) < SIDE_DISTANCE:
+			distance += stage.width * FightSimulation.UNITS_PER_PIXEL
+		if best_distance < 0 or distance < best_distance:
+			best = start
+			best_distance = distance
+	return best
+
+
+## Returns where to land. The rival cannot be right over it, or it would stop the jump.
+func _get_landing_x(me: FighterState, rival: FighterState) -> int:
+	var target := _map.floors[_link.to]
+	var landing := _map.get_landing_x(_link.to, me.x)
+	if rival.y != target.position.y * FightSimulation.UNITS_PER_PIXEL:
+		return landing
+	if absi(landing - rival.x) >= SIDE_DISTANCE:
+		return landing
+	var side := 1 if landing >= rival.x else -1
+	var beside := rival.x + side * SIDE_DISTANCE
+	if _map.get_landing_x(_link.to, beside) != beside:
+		# There is more room on the side of the middle of the floor.
+		side = 1 if rival.x < target.get_center().x * FightSimulation.UNITS_PER_PIXEL else -1
+	return rival.x + side * SIDE_DISTANCE
+
+
+## Does not enter where the lava falls or is about to, and leaves if it is there.
+func _avoid_lava(move: int, me: FighterState, state: FightState) -> int:
+	for i in stage.lava_falls.size():
+		if LavaFalls.get_phase(state, i) == LavaFalls.Phase.WAITING:
+			continue
+		var body := FightSimulation.get_body_rect(me)
+		var area := LavaFalls.get_area(stage, i)
+		if body.end.y <= area.position.y or body.position.y >= area.end.y:
+			continue
+		if area.grow(LAVA_MARGIN / 2).intersects(body):
+			return 1 if me.x >= area.get_center().x else -1
+		if move and area.grow(LAVA_MARGIN).intersects(body):
+			return 0 if signi(area.get_center().x - me.x) == move else move
+	return move

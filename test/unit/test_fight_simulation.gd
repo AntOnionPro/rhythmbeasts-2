@@ -1,5 +1,7 @@
 extends GutTest
 
+const ARENA_WIDTH := 1920 * FightSimulation.UNITS_PER_PIXEL
+const FLOOR_Y := 860 * FightSimulation.UNITS_PER_PIXEL
 const STEPS := 1200
 const ATTACKS: Array[AttackData] = [
 	preload("res://data/attacks/wolf_attack_1.tres"),
@@ -43,13 +45,13 @@ func test_jumps_only_from_the_floor_and_lands() -> void:
 	assert_eq(_state.fighters[0].velocity_y, velocity + FightSimulation.GRAVITY, "no air jump")
 	_advance(60, 0)
 	assert_true(_state.fighters[0].on_floor)
-	assert_eq(_state.fighters[0].y, FightSimulation.FLOOR_Y)
+	assert_eq(_state.fighters[0].y, FLOOR_Y)
 
 
 func test_stays_inside_the_arena() -> void:
 	_advance(400, -1, 1)
 	assert_eq(_state.fighters[0].x, FightSimulation.BODY_WIDTH / 2)
-	assert_eq(_state.fighters[1].x, FightSimulation.ARENA_WIDTH - FightSimulation.BODY_WIDTH / 2)
+	assert_eq(_state.fighters[1].x, ARENA_WIDTH - FightSimulation.BODY_WIDTH / 2)
 
 
 func test_does_not_push_a_still_rival() -> void:
@@ -61,7 +63,7 @@ func test_does_not_push_a_still_rival() -> void:
 
 func test_nobody_has_priority_when_they_meet() -> void:
 	_advance(200, 1, -1)
-	var middle := FightSimulation.ARENA_WIDTH / 2
+	var middle := ARENA_WIDTH / 2
 	assert_eq(middle - _state.fighters[0].x, _state.fighters[1].x - middle)
 
 
@@ -98,7 +100,7 @@ func test_bodies_never_overlap() -> void:
 		if not (apart_x or absi(a.y - b.y) >= FightSimulation.BODY_HEIGHT):
 			fail_test("overlap in step %d" % _state.step)
 			return
-		if maxi(a.y, b.y) > FightSimulation.FLOOR_Y:
+		if maxi(a.y, b.y) > FLOOR_Y:
 			fail_test("below the floor in step %d" % _state.step)
 			return
 	pass_test("no overlap")

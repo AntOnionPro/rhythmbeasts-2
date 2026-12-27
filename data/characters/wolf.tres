@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://src/simulation/character_data.gd" id="1_character"]
+[ext_resource type="Script" path="res://src/simulation/attack_data.gd" id="2_data"]
+[ext_resource type="Resource" path="res://data/attacks/wolf_attack_1.tres" id="3_attack"]
+[ext_resource type="Resource" path="res://data/attacks/wolf_attack_2.tres" id="4_attack"]
+[ext_resource type="PackedScene" path="res://src/characters/wolf/wolf_skin.tscn" id="5_skin"]
+
+[resource]
+script = ExtResource("1_character")
+title = "LOBO"
+is_available = true
+attacks = Array[ExtResource("2_data")]([ExtResource("3_attack"), ExtResource("4_attack")])
+skin = ExtResource("5_skin")
+style = "A GARRA LIMPIA"
+strength = "RÁPIDO Y ÁGIL"
+weakness = "NO SALTA MUY ALTO"
+music = "DUBSTEP"

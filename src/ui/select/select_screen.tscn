@@ -1,0 +1,574 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/select/select_screen.gd" id="screen"]
+[ext_resource type="Script" path="res://src/ui/select/select_row.gd" id="row"]
+[ext_resource type="Script" path="res://src/ui/select/select_figure.gd" id="figure"]
+[ext_resource type="Script" path="res://src/rhythm/conductor.gd" id="conductor"]
+[ext_resource type="Script" path="res://src/simulation/character_data.gd" id="character"]
+[ext_resource type="Script" path="res://src/simulation/stage_data.gd" id="stage"]
+[ext_resource type="Resource" path="res://data/songs/rapid_response.tres" id="song"]
+[ext_resource type="FontFile" path="res://assets/fonts/menu/menu_font.fnt" id="font"]
+[ext_resource type="Resource" path="res://data/characters/wolf.tres" id="c_wolf"]
+[ext_resource type="Resource" path="res://data/characters/panda.tres" id="c_panda"]
+[ext_resource type="Resource" path="res://data/characters/pig.tres" id="c_pig"]
+[ext_resource type="Resource" path="res://data/characters/eagle.tres" id="c_eagle"]
+[ext_resource type="Resource" path="res://data/stages/lava.tres" id="s_lava"]
+[ext_resource type="Resource" path="res://data/stages/cherry.tres" id="s_cherry"]
+[ext_resource type="Resource" path="res://data/stages/farm.tres" id="s_farm"]
+[ext_resource type="Resource" path="res://data/stages/sky.tres" id="s_sky"]
+[ext_resource type="Texture2D" path="res://assets/select/hall.png" id="t_hall"]
+[ext_resource type="Texture2D" path="res://assets/select/portraits.png" id="t_portraits"]
+[ext_resource type="Texture2D" path="res://assets/select/unknown.png" id="t_unknown"]
+[ext_resource type="Texture2D" path="res://assets/select/random.png" id="t_random"]
+[ext_resource type="Texture2D" path="res://assets/select/frame.png" id="t_frame"]
+[ext_resource type="Script" path="res://src/ui/select/stage_showcase.gd" id="showcase"]
+[ext_resource type="Script" path="res://src/ui/transitions/cinema_bars.gd" id="bars"]
+[ext_resource type="Script" path="res://src/ui/transitions/loading_paws.gd" id="paws"]
+[ext_resource type="Texture2D" path="res://assets/select/stages.png" id="t_stages"]
+
+[sub_resource type="Gradient" id="gradient"]
+offsets = PackedFloat32Array(0, 0.22, 0.55, 0.8, 1)
+colors = PackedColorArray(0.04, 0.03, 0.09, 0.85, 0.04, 0.03, 0.09, 0, 0.04, 0.03, 0.09, 0, 0.04, 0.03, 0.09, 0.8, 0.04, 0.03, 0.09, 0.95)
+
+[sub_resource type="GradientTexture2D" id="shade"]
+gradient = SubResource("gradient")
+fill_to = Vector2(0, 1)
+
+[node name="SelectScreen" type="Control"]
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("screen")
+song = ExtResource("song")
+characters = Array[ExtResource("character")]([ExtResource("c_wolf"), ExtResource("c_panda"), ExtResource("c_pig"), ExtResource("c_eagle")])
+stages = Array[ExtResource("stage")]([ExtResource("s_lava"), ExtResource("s_cherry"), ExtResource("s_farm"), ExtResource("s_sky")])
+
+[node name="CharactersPanel" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -960.0
+offset_right = 960.0
+mouse_filter = 2
+
+[node name="Hall" type="TextureRect" parent="CharactersPanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = -330.0
+offset_right = 2250.0
+offset_bottom = 1200.0
+mouse_filter = 2
+texture = ExtResource("t_hall")
+expand_mode = 1
+
+[node name="PlayerFigure" type="Node2D" parent="CharactersPanel"]
+unique_name_in_owner = true
+position = Vector2(330, 954)
+script = ExtResource("figure")
+facing = 1
+unknown = ExtResource("t_unknown")
+random = ExtResource("t_random")
+
+[node name="Sign" type="Sprite2D" parent="CharactersPanel/PlayerFigure"]
+visible = false
+scale = Vector2(6, 6)
+offset = Vector2(0, -36)
+
+[node name="Dust" type="CPUParticles2D" parent="CharactersPanel/PlayerFigure"]
+emitting = false
+amount = 26
+lifetime = 0.5
+one_shot = true
+explosiveness = 0.85
+emission_shape = 3
+emission_rect_extents = Vector2(120, 6)
+direction = Vector2(0, -1)
+spread = 75.0
+gravity = Vector2(0, 260)
+initial_velocity_min = 60.0
+initial_velocity_max = 260.0
+scale_amount_min = 6.0
+scale_amount_max = 15.0
+color = Color(0.72, 0.64, 0.74, 0.8)
+
+[node name="RivalFigure" type="Node2D" parent="CharactersPanel"]
+unique_name_in_owner = true
+position = Vector2(1590, 954)
+script = ExtResource("figure")
+facing = -1
+unknown = ExtResource("t_unknown")
+random = ExtResource("t_random")
+
+[node name="Sign" type="Sprite2D" parent="CharactersPanel/RivalFigure"]
+visible = false
+scale = Vector2(6, 6)
+offset = Vector2(0, -36)
+
+[node name="Dust" type="CPUParticles2D" parent="CharactersPanel/RivalFigure"]
+emitting = false
+amount = 26
+lifetime = 0.5
+one_shot = true
+explosiveness = 0.85
+emission_shape = 3
+emission_rect_extents = Vector2(120, 6)
+direction = Vector2(0, -1)
+spread = 75.0
+gravity = Vector2(0, 260)
+initial_velocity_min = 60.0
+initial_velocity_max = 260.0
+scale_amount_min = 6.0
+scale_amount_max = 15.0
+color = Color(0.72, 0.64, 0.74, 0.8)
+
+[node name="PlayerName" type="Label" parent="CharactersPanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 30.0
+offset_top = 966
+offset_right = 180.0
+offset_bottom = 986
+scale = Vector2(4, 4)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+text = ""
+horizontal_alignment = 1
+
+[node name="RivalName" type="Label" parent="CharactersPanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1290.0
+offset_top = 966
+offset_right = 1440.0
+offset_bottom = 986
+scale = Vector2(4, 4)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+text = ""
+horizontal_alignment = 1
+
+[node name="PlayerTag" type="Label" parent="CharactersPanel"]
+modulate = Color(1, 0.45, 0.38, 1)
+layout_mode = 0
+offset_left = 30.0
+offset_top = 1036
+offset_right = 330.0
+offset_bottom = 1056
+scale = Vector2(2, 2)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+text = "JUGADOR"
+horizontal_alignment = 1
+
+[node name="RivalTag" type="Label" parent="CharactersPanel"]
+modulate = Color(0.5, 0.8, 1, 1)
+layout_mode = 0
+offset_left = 1290.0
+offset_top = 1036
+offset_right = 1590.0
+offset_bottom = 1056
+scale = Vector2(2, 2)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+text = "CPU"
+horizontal_alignment = 1
+
+[node name="Board" type="Control" parent="CharactersPanel"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Frame" type="TextureRect" parent="CharactersPanel/Board"]
+layout_mode = 0
+offset_left = 486.0
+offset_top = 708.0
+offset_right = 1434.0
+offset_bottom = 978.0
+mouse_filter = 2
+texture = ExtResource("t_frame")
+expand_mode = 1
+
+[node name="CharactersRow" type="Control" parent="CharactersPanel/Board"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 540
+offset_top = 786
+offset_right = 1380
+offset_bottom = 942
+mouse_filter = 0
+script = ExtResource("row")
+atlas = ExtResource("t_portraits")
+gap = 12.0
+
+[node name="Info" type="Control" parent="CharactersPanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 640
+offset_top = 0
+offset_right = 1280
+offset_bottom = 760
+mouse_filter = 2
+
+[node name="InfoName" type="Label" parent="CharactersPanel/Info"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 0.0
+offset_top = 170
+offset_right = 128.0
+offset_bottom = 190
+scale = Vector2(5, 5)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+text = ""
+horizontal_alignment = 1
+
+[node name="Luck" type="Label" parent="CharactersPanel/Info"]
+unique_name_in_owner = true
+modulate = Color(1, 0.82, 0.35, 1)
+layout_mode = 0
+offset_top = 316.0
+offset_right = 320.0
+offset_bottom = 336.0
+scale = Vector2(2, 2)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+
+[node name="StyleTitle" type="Label" parent="CharactersPanel/Info"]
+modulate = Color(1, 0.82, 0.35, 1)
+layout_mode = 0
+offset_left = 20.0
+offset_top = 316
+offset_right = 320.0
+offset_bottom = 336
+scale = Vector2(2, 2)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+text = "ESTILO"
+horizontal_alignment = 1
+
+[node name="Style" type="Label" parent="CharactersPanel/Info"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 20.0
+offset_top = 350
+offset_right = 320.0
+offset_bottom = 370
+scale = Vector2(2, 2)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+text = ""
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="StrengthTitle" type="Label" parent="CharactersPanel/Info"]
+modulate = Color(1, 0.82, 0.35, 1)
+layout_mode = 0
+offset_left = 20.0
+offset_top = 414
+offset_right = 320.0
+offset_bottom = 434
+scale = Vector2(2, 2)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+text = "FUERTE"
+horizontal_alignment = 1
+
+[node name="Strength" type="Label" parent="CharactersPanel/Info"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 20.0
+offset_top = 448
+offset_right = 320.0
+offset_bottom = 468
+scale = Vector2(2, 2)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+text = ""
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="WeaknessTitle" type="Label" parent="CharactersPanel/Info"]
+modulate = Color(1, 0.82, 0.35, 1)
+layout_mode = 0
+offset_left = 20.0
+offset_top = 512
+offset_right = 320.0
+offset_bottom = 532
+scale = Vector2(2, 2)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+text = "DÉBIL"
+horizontal_alignment = 1
+
+[node name="Weakness" type="Label" parent="CharactersPanel/Info"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 20.0
+offset_top = 546
+offset_right = 320.0
+offset_bottom = 566
+scale = Vector2(2, 2)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+text = ""
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="GenreTitle" type="Label" parent="CharactersPanel/Info"]
+modulate = Color(1, 0.82, 0.35, 1)
+layout_mode = 0
+offset_left = 20.0
+offset_top = 610
+offset_right = 320.0
+offset_bottom = 630
+scale = Vector2(2, 2)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+text = "MÚSICA"
+horizontal_alignment = 1
+
+[node name="Genre" type="Label" parent="CharactersPanel/Info"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 20.0
+offset_top = 644
+offset_right = 320.0
+offset_bottom = 664
+scale = Vector2(2, 2)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+text = ""
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Versus" type="Control" parent="CharactersPanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 610.0
+offset_top = 110.0
+offset_right = 1310.0
+offset_bottom = 410.0
+pivot_offset = Vector2(350, 150)
+mouse_filter = 2
+
+[node name="Text" type="Label" parent="CharactersPanel/Versus"]
+modulate = Color(1, 0.82, 0.35, 1)
+layout_mode = 0
+offset_right = 50.0
+offset_bottom = 20.0
+scale = Vector2(14, 14)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+text = "VS"
+horizontal_alignment = 1
+
+[node name="StagesPanel" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Showcase" type="Node2D" parent="StagesPanel"]
+unique_name_in_owner = true
+script = ExtResource("showcase")
+
+[node name="StageTexts" type="Control" parent="StagesPanel"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Shade" type="TextureRect" parent="StagesPanel/StageTexts"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture_filter = 2
+texture = SubResource("shade")
+expand_mode = 1
+
+[node name="Middle" type="Control" parent="StagesPanel/StageTexts"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -960.0
+offset_right = 960.0
+mouse_filter = 2
+
+[node name="StageName" type="Label" parent="StagesPanel/StageTexts/Middle"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 60.0
+offset_top = 640
+offset_right = 420.0
+offset_bottom = 660
+scale = Vector2(5, 5)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+text = ""
+horizontal_alignment = 1
+
+[node name="StageInfo" type="Label" parent="StagesPanel/StageTexts/Middle"]
+unique_name_in_owner = true
+modulate = Color(1, 0.82, 0.35, 1)
+layout_mode = 0
+offset_left = 60.0
+offset_top = 736
+offset_right = 960.0
+offset_bottom = 756
+scale = Vector2(2, 2)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+text = ""
+horizontal_alignment = 1
+
+[node name="StagesRow" type="Control" parent="StagesPanel/StageTexts/Middle"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 60
+offset_top = 800
+offset_right = 1860
+offset_bottom = 989
+mouse_filter = 0
+script = ExtResource("row")
+atlas = ExtResource("t_stages")
+picture_size = Vector2(112, 63)
+gap = 24.0
+
+[node name="Bars" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("bars")
+
+[node name="Loading" type="Control" parent="."]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -960.0
+offset_right = 960.0
+mouse_filter = 2
+
+[node name="LoadingTitle" type="Label" parent="Loading"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_top = 30.0
+offset_right = 480.0
+offset_bottom = 50.0
+scale = Vector2(4, 4)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+
+[node name="Tip" type="Label" parent="Loading"]
+unique_name_in_owner = true
+modulate = Color(1, 0.82, 0.35, 1)
+layout_mode = 1
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -78.0
+offset_right = 960.0
+offset_bottom = -58.0
+scale = Vector2(2, 2)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+
+[node name="Paws" type="Control" parent="Loading"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 1690.0
+offset_top = -76.0
+offset_right = 1860.0
+offset_bottom = -40.0
+mouse_filter = 2
+script = ExtResource("paws")
+
+[node name="Middle" type="Control" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -960.0
+offset_right = 960.0
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Middle"]
+unique_name_in_owner = true
+modulate = Color(1, 0.82, 0.35, 1)
+layout_mode = 0
+offset_left = 10.0
+offset_top = 24
+offset_right = 485.0
+offset_bottom = 44
+scale = Vector2(4, 4)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+text = ""
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="Middle"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 640
+offset_top = 1030
+offset_right = 1280
+offset_bottom = 1066
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0.05, 0.03, 0.1, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 24
+text = "A D: mover     Enter o J: elegir     Esc: volver"
+horizontal_alignment = 1
+
+[node name="Flash" type="ColorRect" parent="."]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+volume_db = -6.0
+script = ExtResource("conductor")

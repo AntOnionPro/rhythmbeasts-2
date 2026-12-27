@@ -3,6 +3,7 @@ extends Control
 ## Shows the time, the announcements of each round and the menu of the end of the match.
 
 signal rematch_requested
+signal selection_requested
 signal menu_requested
 
 const NAMES: Array[String] = ["JUGADOR", "RIVAL"]
@@ -17,6 +18,7 @@ const START_STEPS := 45
 
 func _ready() -> void:
 	_rematch_button.pressed.connect(rematch_requested.emit)
+	(%SelectButton as Button).pressed.connect(selection_requested.emit)
 	(%MenuButton as Button).pressed.connect(menu_requested.emit)
 
 
