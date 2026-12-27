@@ -133,6 +133,19 @@ Cada combo consiste en haber golpeado al ritmo de la música debida. No pide tec
 - **Combos de la canción:** cada canción tiene 2 o 3 patrones rítmicos propios, definidos a mano (por ejemplo "ta, ta, ta-ta, ta"). Completar uno da daño extra y una reacción fuerte del escenario. El jugador los descubre jugando y después aparecen en la ayuda visual.
 - **Golpes entre beats:** un golpe a medio beat solo cuenta a tiempo si es la siguiente nota de un patrón de la canción que el jugador ya viene siguiendo. En otro caso, está fuera de ritmo.
 - **Inicio y abandono de un patrón:** puede empezar en cualquier beat. Dejarlo a medias y seguir sobre el beat no rompe el combo.
+- **Encadenar golpes:** si un golpe 1 o 2 conecta, el siguiente puede interrumpir su final para alcanzar el medio beat.
+- **Variedad:** alternar los golpes 1, 2 y 3 da una pequeña bonificación, repetir siempre el mismo no.
+
+**Combos de cada canción:**
+
+| Combo | Canción y escenario | Ritmo | Momento de cada golpe | Premio |
+|---|---|---|---|---|
+| Erupción | Steel Resolve, volcanes y lava | ta, ta, ta, ta-ta, ta | beats 1, 2, 3, 4, 4 y medio, 1 siguiente | 20 de daño extra: una explosión de lava, con su nube, lanza al rival hacia arriba y el volcán hace erupción |
+
+- Lo puede hacer cualquier personaje, solo en ese escenario.
+- El rival puede cubrirse entre los golpes. Si bloquea uno, el combo no se completa.
+- **Ayuda visual:** abajo a la izquierda, con una huella por golpe, separadas como suenan. Aparece al descubrirlo y se recuerda para siempre. En la práctica se ve desde el inicio. Las notas a medio beat llegan en naranja al medidor del ritmo.
+- La CPU todavía no los hace.
 
 ### 4.5 Barra de ritmo y golpe especial
 
@@ -156,10 +169,8 @@ Todos los personajes tienen la barra; cada uno la usa con su propio movimiento.
 - **Si falla:** el Lobo sigue de largo y queda expuesto medio segundo.
 - **Orillas:** en la del escenario se detiene y sigue arañando. En la de una plataforma, ambos caen y termina.
 - **Choque:** si dos Lobos se arañan a la vez, los dos golpes se cortan.
-- **Encadenar golpes:** si un golpe 1 o 2 conecta, el siguiente puede interrumpir su final para alcanzar el medio beat.
-- **Variedad:** alternar los golpes 1, 2 y 3 da una pequeña bonificación, repetir siempre el mismo no.
 
-### 4.5 Victoria
+### 4.6 Victoria
 
 - **Vida:** 300 puntos por jugador
 - **Duración y rondas:** al mejor de 3 rondas, cada una durando 120 segundos a lo mucho.

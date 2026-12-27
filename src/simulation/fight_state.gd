@@ -32,6 +32,11 @@ var wave_has_pushed := false
 var spring_steps: Array[int] = []
 ## Beats left until each pile of hay can be taken again.
 var hay_beats: Array[int] = []
+## Steps since the stage burst with a combo of the song, or 0, and where, in units of the
+## simulation.
+var burst_steps := 0
+var burst_x := 0
+var burst_y := 0
 ## The same seed always gives the same luck.
 var random_seed := 1
 
@@ -64,6 +69,9 @@ func copy() -> FightState:
 	other.wave_has_pushed = wave_has_pushed
 	other.spring_steps = spring_steps.duplicate()
 	other.hay_beats = hay_beats.duplicate()
+	other.burst_steps = burst_steps
+	other.burst_x = burst_x
+	other.burst_y = burst_y
 	other.random_seed = random_seed
 	for fighter in fighters:
 		other.fighters.append(fighter.copy())
@@ -77,6 +85,7 @@ func to_array() -> Array:
 	values.append_array([drum_beats, wave_steps, wave_owner, wave_has_pushed])
 	values.append(spring_steps.duplicate())
 	values.append(hay_beats.duplicate())
+	values.append_array([burst_steps, burst_x, burst_y])
 	for fighter in fighters:
 		values.append(fighter.to_array())
 	return values

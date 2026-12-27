@@ -144,6 +144,8 @@ func advance(
 	var fighting := state.is_fighting()
 	if not fighting:
 		commands = [FighterCommand.new(), FighterCommand.new()]
+	if state.burst_steps:
+		state.burst_steps = (state.burst_steps + 1) % (PatternTracker.BURST_STEPS + 1)
 	for i in state.spring_steps.size():
 		state.spring_steps[i] = maxi(state.spring_steps[i] - 1, 0)
 	for i in state.fighters.size():
@@ -166,7 +168,7 @@ func advance(
 		LavaFalls.advance_beat(state, _stage.lava_falls.size(), beat)
 		_take_hay(state)
 		_play_drum(state, events)
-		_resolve_attacks(state.fighters, events)
+		_resolve_attacks(state, events)
 		_resolve_specials(state.fighters, events)
 		_burn_fighters(state, events)
 	events.append_array(_rules.advance(state))
@@ -201,6 +203,8 @@ func _update_timers(fighter: FighterState) -> void:
 
 
 func _update_combo(fighter: FighterState) -> void:
+	if not fighter.combo:
+		fighter.pattern_hits.clear()
 	if fighter.attack or not fighter.combo:
 		fighter.combo_idle_steps = 0
 		return
@@ -214,11 +218,18 @@ func _update_combo(fighter: FighterState) -> void:
 func _press_attack(index: int, fighter: FighterState, command: FighterCommand) -> FightEvent:
 	var event := FightEvent.new(FightEvent.Type.PRESS, index)
 	event.attack = command.attack
-	event.timing = _judges[index].judge(command.attack_song_ms)
-	event.offset_ms = _judges[index].get_offset_ms(command.attack_song_ms)
+	var judge := _judges[index]
+	var half_beat := judge.get_half_beat(command.attack_song_ms)
+	var on_half := PatternTracker.expects(fighter, half_beat, _stage.patterns)
+	on_half = on_half and posmod(half_beat, 2) == 1
+	if not on_half:
+		half_beat = judge.get_beat(command.attack_song_ms) * 2
+	event.timing = judge.judge(command.attack_song_ms, on_half)
+	event.offset_ms = judge.get_offset_ms(command.attack_song_ms, on_half)
 	if command.attack <= _attacks.size():
 		fighter.buffered_attack = command.attack
 		fighter.buffered_on_time = event.timing == BeatJudge.Timing.ON_TIME
+		fighter.buffered_half_beat = half_beat
 		fighter.buffer_steps = BUFFER_STEPS
 	return event
 
@@ -279,6 +290,7 @@ func _start_attack(fighter: FighterState) -> void:
 	fighter.attack = fighter.buffered_attack
 	fighter.attack_step = 1
 	fighter.attack_on_time = fighter.buffered_on_time
+	fighter.attack_half_beat = fighter.buffered_half_beat
 	fighter.attack_contact = FighterState.Contact.NONE
 	fighter.buffer_steps = 0
 	fighter.combo = ComboTracker.after_start(fighter.combo, fighter.attack_on_time)
@@ -291,7 +303,8 @@ func _end_attack(fighter: FighterState, status: FighterState.Status) -> void:
 
 
 ## Finds every contact before applying any, so that both fighters can hit each other.
-func _resolve_attacks(fighters: Array[FighterState], events: Array[FightEvent]) -> void:
+func _resolve_attacks(state: FightState, events: Array[FightEvent]) -> void:
+	var fighters := state.fighters
 	var hits: Array[FightEvent] = []
 	for i in fighters.size():
 		var attacker := fighters[i]
@@ -315,6 +328,8 @@ func _resolve_attacks(fighters: Array[FighterState], events: Array[FightEvent]) 
 		victim.health = maxi(victim.health - hit.damage, 0)
 		if hit.type == FightEvent.Type.HIT:
 			_stun(attacker, victim, data)
+			if hit.pattern != PatternTracker.NONE:
+				events.append(_burst(state, hit))
 		elif _wear_guard(attacker, victim, data):
 			events.append(FightEvent.new(FightEvent.Type.GUARD_BREAK, hit.fighter))
 
@@ -337,8 +352,10 @@ func _connect_attack(
 	)
 	attacker.combo = ComboTracker.after_contact(attacker.combo, attacker.attack_on_time, blocked)
 	var hit := FightEvent.new(FightEvent.Type.BLOCK if blocked else FightEvent.Type.HIT, index)
-	if _special and not blocked and attacker.attack_on_time:
-		SpecialMove.add_hit(attacker, _special)
+	if not blocked and attacker.attack_on_time:
+		hit.pattern = PatternTracker.add_hit(attacker, _stage.patterns)
+		if _special:
+			SpecialMove.add_hit(attacker, _special)
 	hit.attack = attacker.attack
 	hit.damage = DamageCalculator.get_damage(data.damage, attacker.combo, blocked)
 	if is_hay:
@@ -426,6 +443,22 @@ func _stop_specials(fighters: Array[FighterState]) -> void:
 		fighter.drag_speed = 0
 		if SpecialMove.is_active(fighter):
 			SpecialMove.stop(fighter, _special)
+
+
+## The stage throws the rival up. Its damage is not multiplied.
+func _burst(state: FightState, hit: FightEvent) -> FightEvent:
+	var victim := state.fighters[1 - hit.fighter]
+	var event := FightEvent.new(FightEvent.Type.SONG_COMBO, hit.fighter)
+	event.pattern = hit.pattern
+	event.damage = _stage.patterns[hit.pattern].bonus_damage
+	victim.health = maxi(victim.health - event.damage, 0)
+	victim.status_steps = PatternTracker.BURST_STUN_STEPS
+	victim.velocity_y = -PatternTracker.BURST_LIFT
+	state.burst_steps = 1
+	# The hit is pushing them: it comes out where they will be.
+	state.burst_x = _clamp_to_arena(victim.x + victim.push_speed * victim.push_steps)
+	state.burst_y = _stage.get_floor_y(state.burst_x, victim.y)
+	return event
 
 
 func _take_hay(state: FightState) -> void:

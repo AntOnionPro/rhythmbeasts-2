@@ -182,7 +182,7 @@ Como el momento viaja dentro de la orden, ambos equipos obtienen el mismo result
 
 ### 4.3 Patrones de la canción
 
-`PatternTracker` sigue los patrones de cada jugador dentro de la simulación. En `SongData`, un patrón es una lista de posiciones en **medios beats** desde su primera nota. "Ta, ta, ta-ta, ta" es `[0, 2, 4, 5, 6]`:
+`PatternTracker` sigue los patrones de cada jugador dentro de la simulación. Un patrón es un `SongPattern`: nombre, daño extra y una lista de posiciones en **medios beats** desde su primera nota. "Ta, ta, ta-ta, ta" es `[0, 2, 4, 5, 6]`:
 
 | Golpe | ta | ta | ta | ta | ta |
 |---|---|---|---|---|---|
@@ -193,7 +193,10 @@ Como el momento viaja dentro de la orden, ambos equipos obtienen el mismo result
 2. Los golpes sobre el beat valen siempre. Uno a medio beat vale solo si algún patrón en curso lo espera ahí; si no, está fuera de tiempo.
 3. Si el siguiente golpe no coincide con un patrón, ese patrón se descarta. El combo sigue mientras el golpe sea válido.
 4. Cuando un patrón espera un medio beat, la ventana entre esa nota y sus beats vecinos es `min(ventana de la dificultad, 1/4 de beat)`. A 140 BPM, como máximo ±107 ms.
-5. Un golpe del patrón debe sumar al combo para avanzar. Al completarlo se aplica el daño extra y se emite un evento para el escenario.
+5. Un golpe del patrón debe sumar al combo para avanzar. Al completarlo se aplica el daño extra, el rival sale hacia arriba y se emite `SONG_COMBO` para el escenario.
+6. El golpe que aún no conecta también cuenta para saber qué nota sigue, porque la siguiente se puede presionar antes.
+
+Los patrones están en `StageData`, porque cada escenario tiene su canción. `FighterState.pattern_hits` guarda los medios beats de los últimos golpes: con ellos se siguen todos los patrones a la vez.
 
 Sin la regla 2, machacar botones contaría casi siempre como "a tiempo", porque a 140 BPM solo hay 214 ms entre un beat y su mitad.
 
@@ -235,14 +238,15 @@ Son recursos de Godot (`.tres`) con clases propias que extienden `Resource`:
 
 | Recurso | Contenido |
 |---|---|
-| `SongData` | Audio, BPM, inicio del primer beat, beat en que empieza la pelea de cada round, partes intensas en beats, género, patrones en medios beats y audio del choque |
+| `SongData` | Audio, BPM, inicio del primer beat, beat en que empieza la pelea de cada round, partes intensas en beats, género y audio del choque |
+| `SongPattern` | Nombre, momento de cada golpe en medios beats y daño extra de un combo de la canción |
 | `AttackData` | Daño base, pasos de cada fase del golpe, alcance y tiempo de espera |
 | `SpecialData` | Golpes para llenar la barra, lo que da la lava, y duración, daño, alcance, velocidad y pausas del golpe especial |
 | `CpuData` | Agresividad, defensa y error de ritmo de la CPU, y cuánto y qué tan rápido usa el golpe especial |
 | `DifficultyData` | Nombre, color, ventana del jugador y `CpuData` |
 | `CharacterData` | Nombre, velocidad, salto, sus `AttackData`, su `SpecialData`, su escena visual, sus frases y sus dibujos de cómic |
 | `SoundData` | Archivo, volumen, variación de tono y voces de un efecto |
-| `StageData` | Nombre, género, consejo, escena visual y rectángulos de pisos, cascadas de lava, impulsos para saltar, tambor o campana, lodo y paja |
+| `StageData` | Nombre, género, consejo, escena visual, combos de su canción y rectángulos de pisos, cascadas de lava, impulsos para saltar, tambor o campana, lodo y paja |
 
 - El menú elige al azar una de las canciones de su lista, y sus luces siguen las partes intensas de cada una. Para agregar otra basta con crear su `SongData` y añadirla a la lista en `main_menu.tscn`.
 - Las canciones deben tener **BPM constante**, y no más de 180 para que el pulso no pase de 3 destellos por segundo. Si una generada con Suno varía, se corrige o se descarta.
@@ -333,6 +337,7 @@ La dificultad también vive en `Settings`: se cambia al elegir rival, y la pelea
 | **Volver atrás** | GUT: restaurar un estado y repetir los pasos da el mismo resultado |
 | Sincronía entre audio e imagen | A mano, con una escena que muestre el desfase de cada golpe |
 | Efectos de cómic | GUT: frases completas, orden, saltos y que la pelea no avance |
+| Combos de la canción | GUT: con cada ventana, desde cualquier beat, con golpes bloqueados y sin premiar machacar |
 | Barra y golpe especial | GUT: cómo sube, defensa, orillas, lava, CPU y copiar el estado a la mitad |
 | Pausa, golpe final y resultados | GUT: no cambian la pelea y vuelven a su estado normal |
 | Diversión y balance | Jugando |

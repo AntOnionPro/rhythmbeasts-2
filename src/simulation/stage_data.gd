@@ -18,6 +18,8 @@ extends Resource
 ## Floors over the main one. Only their top can be stepped on, and it is crossed when
 ## jumping from below.
 @export var platforms: Array[Rect2i] = []
+## Combos of the song that is heard here.
+@export var patterns: Array[SongPattern] = []
 ## Areas in which lava falls from time to time.
 @export var lava_falls: Array[Rect2i] = []
 ## Bent bamboos: jumping from them goes higher.

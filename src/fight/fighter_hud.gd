@@ -47,6 +47,7 @@ var _hot_meter := 0.0
 var _full_time := 0.0
 var _rounds_won := 0
 var _combo := 0
+var _damage := 0
 var _tween: Tween
 
 @onready var _face: TextureRect = %Face
@@ -109,7 +110,13 @@ func show_state(fighter: FighterState) -> void:
 
 
 func show_damage(damage: int) -> void:
+	_damage = damage
 	_damage_label.text = "DAÑO: %d" % damage
+
+
+## For the damage that comes with the last hit.
+func add_damage(damage: int) -> void:
+	show_damage(_damage + damage)
 
 
 ## Only the practice needs the numbers.

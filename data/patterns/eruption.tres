@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="SongPattern" format=3]
+
+[ext_resource type="Script" path="res://src/simulation/song_pattern.gd" id="1_pattern"]
+
+[resource]
+script = ExtResource("1_pattern")
+title = "ERUPCIÓN"
+notes = Array[int]([0, 2, 4, 6, 7, 8])
+bonus_damage = 20
