@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ComicFont" format=3]
+
+[ext_resource type="Script" path="res://src/comic/comic_font.gd" id="1_font"]
+[ext_resource type="Texture2D" path="res://assets/comic/font_big.png" id="2_texture"]
+
+[resource]
+script = ExtResource("1_font")
+texture = ExtResource("2_texture")
+characters = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZÁÉÍÓÚÜ0123456789¡!¿?.,':-"
+advances = PackedInt32Array(52, 46, 46, 47, 44, 43, 48, 47, 18, 40, 47, 42, 54, 47, 47, 48, 47, 48, 48, 46, 47, 47, 48, 59, 48, 48, 48, 52, 44, 18, 48, 47, 47, 45, 27, 44, 43, 46, 43, 44, 43, 44, 44, 18, 18, 42, 42, 18, 19, 18, 18, 35)
+cell = Vector2i(97, 116)
+columns = 12
+origin = Vector2i(14, 36)
+height = 48
+space = 20

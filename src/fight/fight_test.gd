@@ -62,6 +62,7 @@ var _stats := MatchStats.new()
 @onready var _bars: CinemaBars = %Bars
 @onready var _match_hud: MatchHud = %MatchHud
 @onready var _results: MatchResults = %Results
+@onready var _comic: ComicEffects = %Comic
 @onready var _meter: TimingMeter = %TimingMeter
 @onready var _pause: PauseMenu = %PauseMenu
 @onready var _practice: Control = %Practice
@@ -93,6 +94,7 @@ func _ready() -> void:
 	_results.rematch_requested.connect(Transition.cover.bind(_start_match))
 	_results.menu_requested.connect(_open_menu)
 	_results.selection_requested.connect(_open_selection)
+	_comic.taunts_finished.connect(_end_entrance)
 	_pause.restart_requested.connect(_reset)
 	_pause.practice_requested.connect(_switch_practice)
 	_pause.menu_requested.connect(_open_menu)
@@ -121,6 +123,7 @@ func _prepare_match() -> void:
 	var player := MatchSetup.player if MatchSetup.player else character
 	var rival := MatchSetup.rival if MatchSetup.rival else character
 	attacks = player.attacks
+	_comic.set_characters([player, rival])
 	_views[0].set_character(player, false)
 	_views[1].set_character(rival, player == rival)
 	_huds[0].set_character(player, false)
@@ -134,7 +137,7 @@ func _prepare_match() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if _entrance or (_finish and not _finish.take_step()):
+	if _entrance or _comic.is_finish_open() or (_finish and not _finish.take_step()):
 		return
 	_previous = _state.copy()
 	var rival := _trainer.take_command() if _is_training() else _cpu.take_command(_state)
@@ -150,11 +153,12 @@ func _physics_process(_delta: float) -> void:
 func _process(delta: float) -> void:
 	if _entrance:
 		_advance_entrance(delta)
-	if _finish:
+	if _finish and not _comic.is_finish_open():
 		_advance_finish(delta)
 	if _state.phase == FightState.Phase.MATCH_END:
 		_show_results()
-	_match_hud.set_announcements_visible(not _finish or not _finish.is_slow())
+	var is_slow := _finish and _finish.is_slow()
+	_match_hud.set_announcements_visible(not is_slow and not _comic.is_taunting())
 	_shake_world(delta)
 	_meter.beat = _entrance.get_beat(song.bpm) if _entrance else _music.get_beat_position()
 	_show_state()
@@ -168,7 +172,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			_open_pause()
 	elif _entrance:
-		return
+		if _comic.is_taunting() and event.is_pressed() and not event.is_echo():
+			_comic.skip_taunts()
 	elif event.is_action_pressed(&"calibration_down", true):
 		_calibrate(-CALIBRATION_STEP_MS)
 	elif event.is_action_pressed(&"calibration_up", true):
@@ -184,6 +189,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _show_state() -> void:
 	_match_hud.show_state(_state)
+	_comic.show_state(_state)
 	_stage_view.show_state(_state, _meter.beat)
 	var is_covered := _state.fighters.any(
 		func(fighter: FighterState) -> bool:
@@ -257,6 +263,7 @@ func _show_finish() -> void:
 func _show_results() -> void:
 	if not _results.is_open():
 		_results.open(_state, _stats)
+		_comic.open_winner(_state.round_winner)
 	_show_gray(_results.amount)
 
 
@@ -270,10 +277,25 @@ func _show_gray(amount: float) -> void:
 
 func _advance_entrance(delta: float) -> void:
 	_entrance.advance(delta)
-	if _entrance.is_finished():
-		_entrance = null
-		_start()
+	if _entrance.is_finished() and not _comic.is_taunting():
+		if MatchSetup.is_practice:
+			_end_entrance()
+		else:
+			_open_taunts()
 	_show_entrance()
+
+
+func _open_taunts() -> void:
+	var feet: Array[Vector2] = []
+	for view in _views:
+		feet.append(_world.transform * view.position)
+	_comic.open_taunts(feet)
+
+
+func _end_entrance() -> void:
+	_entrance = null
+	_show_entrance()
+	_start()
 
 
 func _show_entrance() -> void:
@@ -303,6 +325,7 @@ func _start_training(mode: TrainingController.Mode) -> void:
 
 
 func _set_state(state: FightState) -> void:
+	_comic.clear()
 	if _finish:
 		_finish = null
 		_show_finish()
@@ -412,9 +435,17 @@ func _show_event(event: FightEvent) -> void:
 			_views[event.fighter].flash(HIT_FLASH)
 			if not _finish:
 				_finish = RoundFinish.new(_state, get_viewport_rect().size.x)
+				_open_comic_finish(event)
 		FightEvent.Type.ROUND_START:
 			_previous = _state
 			_play_round_music()
+
+
+## Only for the hit that wins the match. Someone burned or without time was not hit.
+func _open_comic_finish(event: FightEvent) -> void:
+	var winner := 1 - event.fighter
+	if _finish.is_final and _state.fighters[winner].attack:
+		_comic.open_finish(winner)
 
 
 func _show_press(event: FightEvent) -> void:

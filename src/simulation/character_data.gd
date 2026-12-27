@@ -11,6 +11,15 @@ extends Resource
 ## Face shown during the fight.
 @export var portrait: Texture2D
 
+@export_group("Comic")
+## Its hit, being hit and winning, one after the other.
+@export var comic: Texture2D
+## Challenges before the fight. They need to be two at least, to fight against itself. The lines
+## that start with an asterisk are bigger.
+@export var intro_phrases: Array[String] = []
+@export_multiline var finish_phrase := ""
+@export_multiline var win_phrase := ""
+
 @export_group("Description")
 @export var style := ""
 @export var strength := ""
