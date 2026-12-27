@@ -18,6 +18,9 @@ const FRONT_SHADE := Color(0.24, 0.24, 0.26)
 
 ## How much the pixels that move, like the lava, light up with the beat.
 @export var beat_glow := 0.16
+## What is heard when jumping higher and when hitting the drum, if the stage has them.
+@export var spring_sound: SoundData
+@export var drum_sound: SoundData
 
 @onready var _lights: BeatLights = %Lights
 @onready var _base: Sprite2D = %Base

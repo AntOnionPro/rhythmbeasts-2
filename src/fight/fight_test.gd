@@ -50,6 +50,7 @@ var _finish: RoundFinish
 var _stats := MatchStats.new()
 
 @onready var _music: Conductor = %Music
+@onready var _sounds: FightSounds = %Sounds
 @onready var _player: PlayerController = %Player
 @onready var _cpu: CpuController = %Cpu
 @onready var _trainer: TrainingController = %Trainer
@@ -129,6 +130,7 @@ func _physics_process(_delta: float) -> void:
 	var beat := floori(_music.get_beat_position())
 	var events := _simulation.advance(_state, commands, beat)
 	_stats.add_step(_previous, _state, events)
+	_sounds.play_step(_previous, _state, events, _stage_view)
 	for event in events:
 		_show_event(event)
 

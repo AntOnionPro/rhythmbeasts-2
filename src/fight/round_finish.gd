@@ -32,9 +32,7 @@ var _steps := 0.0
 
 ## [param view_width] is the one of the screen.
 func _init(state: FightState, view_width: float) -> void:
-	is_final = state.fighters.any(
-		func(fighter: FighterState) -> bool: return fighter.rounds_won == MatchRules.ROUNDS_TO_WIN
-	)
+	is_final = MatchRules.has_winner(state)
 	var first := _get_feet(state.fighters[0])
 	var second := _get_feet(state.fighters[1])
 	focus = (first + second) / 2.0 + BODY_CENTER

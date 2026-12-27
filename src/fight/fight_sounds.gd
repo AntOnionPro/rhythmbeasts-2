@@ -1,0 +1,91 @@
+class_name FightSounds
+extends SoundPlayer
+## Chooses the sounds of each step of the fight. It only reads the fight.
+
+## One for each attack.
+@export var swings: Array[SoundData] = []
+@export var hits: Array[SoundData] = []
+## Over the swing of an attack on the beat. It is heard when the attack starts, because when it
+## connects the beat has already passed.
+@export var on_time: SoundData
+@export var block: SoundData
+@export var guard_break: SoundData
+@export var knockout: SoundData
+@export var final_knockout: SoundData
+@export var lava_warning: SoundData
+@export var lava_fall: SoundData
+@export var burn: SoundData
+@export var hay_take: SoundData
+@export var hay_break: SoundData
+
+## Fighter whose rhythm is heard: the one of the player.
+var listener := 0
+
+
+func play_step(
+	previous: FightState, current: FightState, events: Array[FightEvent], stage: StageView
+) -> void:
+	for sound in get_sounds(previous, current, events, stage):
+		play(sound)
+
+
+## Returns each sound only once, even if both fighters cause it.
+func get_sounds(
+	previous: FightState, current: FightState, events: Array[FightEvent], stage: StageView
+) -> Array[SoundData]:
+	var found: Array[SoundData] = []
+	for i in current.fighters.size():
+		_add_fighter(found, i, previous.fighters[i], current.fighters[i])
+	for i in current.fall_beats.size():
+		var phase := LavaFalls.get_phase(current, i)
+		if phase != LavaFalls.get_phase(previous, i):
+			match phase:
+				LavaFalls.Phase.WARNING:
+					_add(found, lava_warning)
+				LavaFalls.Phase.FALLING:
+					_add(found, lava_fall)
+	if FightSimulation.SPRING_STEPS in current.spring_steps:
+		_add(found, stage.spring_sound)
+	for event in events:
+		_add(found, _get_event_sound(event, current, stage))
+	return found
+
+
+func _add_fighter(
+	found: Array[SoundData], index: int, before: FighterState, after: FighterState
+) -> void:
+	if after.attack and after.attack_step == 1 and before.attack_step != 1:
+		_add(found, _get_of_attack(swings, after.attack))
+		if after.attack_on_time and index == listener:
+			_add(found, on_time)
+	if after.has_hay and not before.has_hay:
+		_add(found, hay_take)
+
+
+func _get_event_sound(event: FightEvent, state: FightState, stage: StageView) -> SoundData:
+	var sound: SoundData
+	match event.type:
+		FightEvent.Type.HIT:
+			sound = _get_of_attack(hits, event.attack)
+		FightEvent.Type.BLOCK:
+			sound = block
+		FightEvent.Type.HAY:
+			sound = hay_break
+		FightEvent.Type.GUARD_BREAK:
+			sound = guard_break
+		FightEvent.Type.BURN:
+			sound = burn
+		FightEvent.Type.DRUM:
+			sound = stage.drum_sound
+		FightEvent.Type.KNOCKOUT:
+			sound = final_knockout if MatchRules.has_winner(state) else knockout
+	return sound
+
+
+func _get_of_attack(sounds: Array[SoundData], attack: int) -> SoundData:
+	return sounds[attack - 1] if attack <= sounds.size() else null
+
+
+func _add(found: Array[SoundData], sound: SoundData) -> void:
+	if sound and sound not in found:
+		found.append(sound)
