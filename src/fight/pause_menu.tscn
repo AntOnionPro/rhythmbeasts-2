@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/fight/pause_menu.gd" id="script"]
-[ext_resource type="Shader" path="res://src/fight/pause_shade.gdshader" id="shade"]
+[ext_resource type="Shader" path="res://src/ui/dark_gray.gdshader" id="shade"]
 [ext_resource type="FontFile" path="res://assets/fonts/menu/menu_font.fnt" id="font"]
 [ext_resource type="Theme" path="res://src/ui/menu_options.tres" id="theme"]
 [ext_resource type="Script" path="res://src/ui/option_list.gd" id="options"]

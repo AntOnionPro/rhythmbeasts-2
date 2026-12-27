@@ -6,7 +6,7 @@ signal rematch_requested
 signal selection_requested
 signal menu_requested
 
-const NAMES: Array[String] = ["JUGADOR", "RIVAL"]
+const NAMES: Array[String] = ["P1", "P2"]
 ## Steps of the fight in which its start is still announced.
 const START_STEPS := 45
 const LAST_SECONDS := 10
@@ -42,6 +42,8 @@ func show_state(state: FightState) -> void:
 
 ## They are in the way of the pause.
 func set_announcements_visible(are_visible: bool) -> void:
+	if are_visible and not _banner.visible:
+		_pop_banner()
 	_banner.visible = are_visible
 	_detail.visible = are_visible
 
@@ -60,6 +62,10 @@ func _show_banner(text: String) -> void:
 	if text == _banner.text:
 		return
 	_banner.text = text
+	_pop_banner()
+
+
+func _pop_banner() -> void:
 	if _tween:
 		_tween.kill()
 	_tween = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

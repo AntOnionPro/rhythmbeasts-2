@@ -77,7 +77,7 @@ func test_the_end_menu_starts_a_rematch() -> void:
 	state.phase = FightState.Phase.MATCH_END
 	state.round_winner = 0
 	await wait_process_frames(2)
-	assert_eq(_scene.get_node("%Banner").text, "GANA JUGADOR")
+	assert_eq(_scene.get_node("%Banner").text, "GANA P1")
 	var button: Button = _scene.get_node("%RematchButton")
 	assert_true(button.is_visible_in_tree() and button.has_focus())
 	button.pressed.emit()

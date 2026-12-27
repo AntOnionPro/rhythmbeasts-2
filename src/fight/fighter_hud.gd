@@ -26,7 +26,7 @@ const MIN_COMBO := 2
 const COMBO_POP := 1.5
 const COMBO_POP_TIME := 0.15
 
-@export var tag := "1P"
+@export var tag := "P1"
 @export var color := Color("ff5a4a")
 @export var is_mirrored := false
 

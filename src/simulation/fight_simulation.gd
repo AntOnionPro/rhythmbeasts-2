@@ -49,8 +49,8 @@ const HAY_BEATS := 24
 
 ## The loser of a round flies away from the stage. First they stop to feel the impact.
 const KO_STOP_STEPS := 12
-const KO_SPEED := 2600
-const KO_JUMP_SPEED := 2700
+const KO_SPEED := 3600
+const KO_JUMP_SPEED := 3000
 const KO_GRAVITY := 55
 ## How far out of the stage nobody can be seen.
 const KO_MARGIN := 350 * UNITS_PER_PIXEL

@@ -22,6 +22,12 @@
 [ext_resource type="Script" path="res://src/ui/menu_option.gd" id="option_script"]
 [ext_resource type="Shader" path="res://src/ui/menu_option.gdshader" id="option_shader"]
 [ext_resource type="PackedScene" path="res://src/fight/pause_menu.tscn" id="pause"]
+[ext_resource type="Shader" path="res://src/ui/dark_gray.gdshader" id="gray"]
+
+[sub_resource type="ShaderMaterial" id="shade"]
+shader = ExtResource("gray")
+shader_parameter/dark_shadow = Color(0.03, 0.03, 0.04, 1)
+shader_parameter/dark_highlight = Color(0.36, 0.36, 0.4, 1)
 
 [sub_resource type="ShaderMaterial" id="option"]
 shader = ExtResource("option_shader")
@@ -40,6 +46,13 @@ offset_right = 1920.0
 offset_bottom = 1080.0
 mouse_filter = 2
 color = Color(0.09, 0.07, 0.17, 1)
+
+[node name="Shade" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+z_index = -2
+material = SubResource("shade")
+mouse_filter = 2
 
 [node name="World" type="Node2D" parent="."]
 unique_name_in_owner = true
@@ -136,7 +149,7 @@ offset_left = -679.0
 offset_top = 33.0
 offset_right = -39.0
 offset_bottom = 213.0
-tag = "CPU"
+tag = "P2"
 color = Color(0.36, 0.7, 0.92, 1)
 is_mirrored = true
 
