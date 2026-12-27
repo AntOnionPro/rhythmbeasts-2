@@ -9,3 +9,5 @@ run random 52 72 figura
 run random_small 52 52 figura
 run portraits 260 52 fondo figura
 run sky 640 360 cielo montes nubes
+# La cara del Lobo para la pelea.
+libresprite -b --all-layers --layer figura portraits.ase --save-as faces.png >/dev/null 2>&1; magick faces.png -crop 36x36+7+2 +repage -strip PNG32:wolf_portrait.png

@@ -7,15 +7,10 @@ const SELECT_SCENE := "res://src/ui/select/select_screen.tscn"
 const WINDOW_MS := 80
 const CALIBRATION_STEP_MS := 5
 const INTRO_BEATS := 4
-const TIMING_TEXTS: Dictionary[BeatJudge.Timing, String] = {
-	BeatJudge.Timing.EARLY: "TEMPRANO",
-	BeatJudge.Timing.ON_TIME: "A TIEMPO",
-	BeatJudge.Timing.LATE: "TARDE",
-}
 const RIVAL_TEXTS: Dictionary[TrainingController.Mode, String] = {
-	TrainingController.Mode.STILL: "quieto",
-	TrainingController.Mode.BLOCK: "bloquea",
-	TrainingController.Mode.ATTACK: "golpea a cada beat",
+	TrainingController.Mode.STILL: "QUIETO",
+	TrainingController.Mode.BLOCK: "BLOQUEA",
+	TrainingController.Mode.ATTACK: "GOLPEA A CADA BEAT",
 }
 const HIT_FLASH := Color.WHITE
 ## Seconds and pixels that the stage shakes with a KO.
@@ -27,7 +22,7 @@ const GUARD_BREAK_FLASH := Color("ff5a5a")
 const DRUM_SHAKE := 0.5
 const HAY_FLASH := Color("ffd866")
 ## A fighter over this height is behind the meter, that lets see through.
-const METER_AREA := Rect2(640, 0, 1120, 440)
+const METER_AREA := Rect2(800, 0, 800, 450)
 const METER_ALPHA := 0.3
 const BURN_FLASH := Color("ff8a2a")
 
@@ -60,6 +55,7 @@ var _entrance: MatchEntrance
 @onready var _bars: CinemaBars = %Bars
 @onready var _match_hud: MatchHud = %MatchHud
 @onready var _meter: TimingMeter = %TimingMeter
+@onready var _practice: Control = %Practice
 @onready var _hit_label: Label = %HitLabel
 @onready var _calibration_label: Label = %CalibrationLabel
 @onready var _rival_label: Label = %RivalLabel
@@ -99,6 +95,8 @@ func _prepare_match() -> void:
 	attacks = player.attacks
 	_views[0].set_character(player, false)
 	_views[1].set_character(rival, player == rival)
+	_huds[0].set_character(player, false)
+	_huds[1].set_character(rival, player == rival)
 	_stage_view = MatchSetup.take_stage_view()
 	if _stage_view:
 		_entrance = MatchEntrance.new()
@@ -207,6 +205,10 @@ func _set_state(state: FightState) -> void:
 	for hud in _huds:
 		hud.show_damage(0)
 	_update_rival_label()
+	_practice.visible = _is_training()
+	_meter.shows_history = _is_training()
+	for hud in _huds:
+		hud.show_details(_is_training())
 
 
 ## The intro is played before the beat in which the fight starts.
@@ -280,9 +282,7 @@ func _show_event(event: FightEvent) -> void:
 
 func _show_press(event: FightEvent) -> void:
 	_meter.add_hit(event.offset_ms, event.timing)
-	_hit_label.text = (
-		"GOLPE %d   %+d ms   %s" % [event.attack, event.offset_ms, TIMING_TEXTS[event.timing]]
-	)
+	_hit_label.text = ("GOLPE %d:  %+d MS" % [event.attack, event.offset_ms])
 	_hit_label.modulate = TimingMeter.COLORS[event.timing]
 	# The art shows it with the trail of the attack.
 	if not _views[event.fighter].skin:
@@ -292,11 +292,11 @@ func _show_press(event: FightEvent) -> void:
 
 func _update_rival_label() -> void:
 	var rival := RIVAL_TEXTS[_trainer.mode] if _is_training() else "CPU"
-	_rival_label.text = "Rival: %s (F3)     Reiniciar: F4     Cajas: F5" % rival
+	_rival_label.text = "RIVAL: %s (F3)" % rival
 
 
 func _update_calibration_label() -> void:
 	_calibration_label.text = (
-		"Calibración: %+d ms (F1 / F2)     Promedio de los últimos %d golpes: %+d ms"
-		% [_player.calibration_ms, _meter.get_hit_count(), _meter.get_average_ms()]
+		"CALIBRACIÓN: %+d MS (F1 / F2)    PROMEDIO: %+d MS"
+		% [_player.calibration_ms, _meter.get_average_ms()]
 	)

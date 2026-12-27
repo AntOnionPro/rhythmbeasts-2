@@ -548,15 +548,16 @@ horizontal_alignment = 1
 [node name="Hint" type="Label" parent="Middle"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 640
+offset_left = 480.0
 offset_top = 1030
-offset_right = 1280
-offset_bottom = 1066
+offset_right = 960.0
+offset_bottom = 1050.0
+scale = Vector2(2, 2)
 mouse_filter = 2
-theme_override_colors/font_outline_color = Color(0.05, 0.03, 0.1, 1)
-theme_override_constants/outline_size = 10
-theme_override_font_sizes/font_size = 24
-text = "A D: mover     Enter o J: elegir     Esc: volver"
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+text = "MOVER: A D    ELEGIR: J    VOLVER: ESC"
 horizontal_alignment = 1
 
 [node name="Flash" type="ColorRect" parent="."]
