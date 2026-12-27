@@ -18,6 +18,8 @@ enum Status {
 	## Under the ground.
 	BURROWED,
 	EMERGING,
+	## In the combo of the petals, that protect it.
+	DANCING,
 }
 enum Contact { NONE, HIT, BLOCKED }
 
@@ -116,6 +118,9 @@ var ball_burst_steps := 0
 var burrow_count := 0
 var burrow_beats := 0
 
+## The ones that it throws, if its character has them. See [FanMove].
+var fans: Array[FanState] = [FanState.new(), FanState.new()]
+
 
 func copy() -> FighterState:
 	var other := FighterState.new()
@@ -172,6 +177,8 @@ func copy() -> FighterState:
 	other.ball_burst_steps = ball_burst_steps
 	other.burrow_count = burrow_count
 	other.burrow_beats = burrow_beats
+	for i in fans.size():
+		other.fans[i] = fans[i].copy()
 	return other
 
 
@@ -231,4 +238,5 @@ func to_array() -> Array:
 		ball_burst_steps,
 		burrow_count,
 		burrow_beats,
+		fans.map(func(fan: FanState) -> Array: return fan.to_array()),
 	]

@@ -109,3 +109,4 @@ func _start_round(state: FightState) -> void:
 	state.hay_beats.clear()
 	state.burst_steps = 0
 	FloorFlames.stop(state)
+	PetalDance.stop(state)

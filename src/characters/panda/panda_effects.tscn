@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/characters/panda/panda_effects.gd" id="1_effects"]
+[ext_resource type="Texture2D" path="res://assets/characters/panda/gust.png" id="2_gust"]
+[ext_resource type="Texture2D" path="res://assets/characters/panda/fan.png" id="3_fan"]
+[ext_resource type="Texture2D" path="res://assets/characters/panda/fan_impact.png" id="4_impact"]
+[ext_resource type="Shader" path="res://src/characters/flash.gdshader" id="5_flash"]
+
+[sub_resource type="ShaderMaterial" id="flash"]
+shader = ExtResource("5_flash")
+shader_parameter/flash = Color(0, 0, 0, 0)
+resource_local_to_scene = true
+
+[node name="PandaEffects" type="Node2D"]
+z_index = 1
+texture_filter = 1
+script = ExtResource("1_effects")
+gust = ExtResource("2_gust")
+
+[node name="NearFan" type="Sprite2D" parent="."]
+visible = false
+material = SubResource("flash")
+texture = ExtResource("3_fan")
+scale = Vector2(3.75, 3.75)
+hframes = 10
+
+[node name="FarFan" type="Sprite2D" parent="."]
+visible = false
+material = SubResource("flash")
+texture = ExtResource("3_fan")
+scale = Vector2(3.75, 3.75)
+hframes = 10
+
+[node name="NearImpact" type="Sprite2D" parent="."]
+visible = false
+texture = ExtResource("4_impact")
+scale = Vector2(3.75, 3.75)
+hframes = 6
+
+[node name="FarImpact" type="Sprite2D" parent="."]
+visible = false
+texture = ExtResource("4_impact")
+scale = Vector2(3.75, 3.75)
+hframes = 6

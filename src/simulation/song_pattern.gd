@@ -8,6 +8,8 @@ enum Effect {
 	BURST,
 	## Burns the floors, one after another. The damage is of each one.
 	FLAMES,
+	## Sends gusts of petals, one after another. The damage is of each one.
+	PETALS,
 }
 
 ## It is also how the ones already discovered are remembered.

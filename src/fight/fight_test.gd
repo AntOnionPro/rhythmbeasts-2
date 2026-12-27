@@ -31,6 +31,7 @@ const GUIDE_BOTTOM := 14.0
 const GUIDE_BOTTOM_PRACTICE := 96.0
 const BURST_SHAKE := 0.8
 const BURN_FLASH := Color("ff8a2a")
+const PETALS_FLASH := Color("ff9ac8")
 
 @export var song: SongData
 ## Used if nothing was chosen before opening the scene.
@@ -151,12 +152,13 @@ func _prepare_match() -> void:
 	else:
 		_stage_view = stage.scene.instantiate()
 	_world.add_child(_stage_view)
-	for data in _characters:
+	for i in _characters.size():
 		var effects: FighterEffects
-		if data.effects:
-			effects = data.effects.instantiate()
+		if _characters[i].effects:
+			effects = _characters[i].effects.instantiate()
 			effects.stage = stage
 			_world.add_child(effects)
+			effects.set_alternate(i == 1 and player == rival)
 		_effects.append(effects)
 
 
@@ -466,6 +468,9 @@ func _show_event(event: FightEvent) -> void:
 		FightEvent.Type.HIT:
 			_huds[event.fighter].show_damage(event.damage)
 			victim.flash(HIT_FLASH, time)
+		FightEvent.Type.PETALS:
+			_huds[event.fighter].show_damage(event.damage)
+			victim.flash(PETALS_FLASH)
 		FightEvent.Type.SONG_COMBO:
 			_huds[event.fighter].add_damage(event.damage)
 			if event.damage:
@@ -501,6 +506,7 @@ func _open_comic_finish(event: FightEvent) -> void:
 	var winner := 1 - event.fighter
 	var fighter := _state.fighters[winner]
 	var is_hit := fighter.attack or SpecialMove.is_active(fighter) or fighter.ball_burst_steps == 1
+	is_hit = is_hit or fighter.fans.any(func(fan: FanState) -> bool: return fan.burst_steps == 1)
 	if _finish.is_final and is_hit:
 		_comic.open_finish(winner)
 

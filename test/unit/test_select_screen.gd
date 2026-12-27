@@ -3,6 +3,7 @@ extends GutTest
 const SELECT_SCENE := preload("res://src/ui/select/select_screen.tscn")
 const LAVA := 0
 ## Between two pictures at each side.
+const PANDA := 1
 const RANDOM := 2
 const PIG := 3
 
@@ -46,7 +47,7 @@ func test_chooses_fighter_rival_and_stage() -> void:
 func test_what_is_locked_cannot_be_chosen() -> void:
 	for i in range(1, 5):
 		_press("ui_right")
-		if i in [RANDOM, PIG]:
+		if i in [PANDA, RANDOM, PIG]:
 			continue
 		_press("ui_accept")
 		assert_null(MatchSetup.player)
@@ -94,7 +95,7 @@ func test_everything_available_can_be_used_in_a_fight() -> void:
 func test_the_mouse_chooses() -> void:
 	var row: SelectRow = _screen.get_node("%CharactersRow")
 	row.hovered.emit(1)
-	assert_eq(_screen.get_node("%PlayerName").text, "?")
+	assert_eq(_screen.get_node("%PlayerName").text, "PANDA")
 	row.chosen.emit(0)
 	assert_eq(_screen.phase, _screen.Phase.RIVAL)
 

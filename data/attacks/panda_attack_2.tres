@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://src/simulation/attack_data.gd" id="1_attack"]
+
+[resource]
+script = ExtResource("1_attack")
+damage = 17
+startup_steps = 11
+active_steps = 4
+recovery_steps = 15
+reach = 150
+height = 130
+altitude = 85
+knockback = 95
+stun_steps = 18

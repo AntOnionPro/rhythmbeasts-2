@@ -2,6 +2,9 @@
 
 [ext_resource type="Script" path="res://src/simulation/stage_data.gd" id="1_stage"]
 [ext_resource type="PackedScene" path="res://src/stages/cherry/cherry_stage.tscn" id="3_scene"]
+[ext_resource type="Script" path="res://src/simulation/song_pattern.gd" id="4_pattern"]
+[ext_resource type="Resource" path="res://data/patterns/petals.tres" id="5_petals"]
+[ext_resource type="Resource" path="res://data/songs/cerezos_y_bambu.tres" id="6_song"]
 
 [resource]
 script = ExtResource("1_stage")
@@ -12,6 +15,9 @@ tip = "GOLPEA EL TAMBOR A RITMO PARA EMPUJAR A TU RIVAL"
 scene = ExtResource("3_scene")
 width = 2400
 floor_y = 1245
+song = ExtResource("6_song")
+patterns = Array[ExtResource("4_pattern")]([ExtResource("5_petals")])
+fan_return_steps = 180
 start_distance = 330
 springs = Array[Rect2i]([Rect2i(353, 1166, 120, 79), Rect2i(1928, 1166, 120, 79)])
 drum = Rect2i(1136, 1110, 128, 135)

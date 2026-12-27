@@ -9,13 +9,15 @@ const RUN_GAP := 400 * FightSimulation.UNITS_PER_PIXEL
 const HEAVY_ATTACK_CHANCE := 0.4
 const JUMP_CHANCE := 0.15
 const RETREAT_CHANCE := 0.4
-## The one of who has fire to throw from far.
+## The one of who has fire or fans to throw from far.
 const THROWER_RETREAT_CHANCE := 0.8
 ## Beats around the target one in which it keeps blocking.
 const BLOCK_BEFORE := 0.25
 const BLOCK_AFTER := 0.4
 ## It never misses the beat by more than this, or it would hit on the next one.
 const MAX_ERROR_BEATS := 0.45
+## It gets this much closer than its first hit reaches, and no more.
+const REACH_MARGIN := 45 * FightSimulation.UNITS_PER_PIXEL
 const NEAR_DISTANCE := 400 * FightSimulation.UNITS_PER_PIXEL
 ## Difference of height in which its hits do not reach.
 const FLOOR_GAP := 60 * FightSimulation.UNITS_PER_PIXEL
@@ -78,6 +80,7 @@ func take_command(state: FightState) -> FighterCommand:
 	if is_new_beat:
 		_target_beat = roundi(beat)
 		_can_climb = true
+		_reflexes.choose_to_fetch()
 		if _wants_special(me, rival):
 			_plan = Plan.SPECIAL
 		else:
@@ -85,6 +88,8 @@ func take_command(state: FightState) -> FighterCommand:
 
 	var command := FighterCommand.new()
 	command.move = _get_move(me, rival)
+	if _plan != Plan.ATTACK and _reflexes.get_fan_side(me):
+		command.move = _reflexes.get_fan_side(me)
 	match _plan:
 		Plan.ATTACK:
 			if beat >= _press_beat:
@@ -103,6 +108,9 @@ func take_command(state: FightState) -> FighterCommand:
 	if _reflexes.wants_to_block(me, rival):
 		command.block = true
 		command.attack = 0
+	if _reflexes.wants_to_jump_gust(state, me):
+		command.block = false
+		command.jump = true
 	if is_new_beat and can_burrow and Burrow.can_start(state, me, stage):
 		command.drop = command.drop or _reflexes.wants_to_burrow(state, me, rival)
 	return command
@@ -110,7 +118,10 @@ func take_command(state: FightState) -> FighterCommand:
 
 func _start_special(command: FighterCommand, me: FighterState, rival: FighterState) -> void:
 	var fireball := special as FireballData
-	if fireball:
+	var fans := special as FanData
+	if fans:
+		command.special = _reflexes.choose_fan(me, rival, fans)
+	elif fireball:
 		command.charge = _reflexes.can_throw(me, rival, fireball)
 	elif _can_scratch(me, rival, special.reach):
 		command.special = SpecialMove.Hand.FIRST
@@ -121,7 +132,11 @@ func _wants_special(me: FighterState, rival: FighterState) -> bool:
 	if not special or me.status == FighterState.Status.HIT:
 		return false
 	var fireball := special as FireballData
-	if fireball:
+	var fans := special as FanData
+	if fans:
+		if not _reflexes.choose_fan(me, rival, fans):
+			return false
+	elif fireball:
 		if not _reflexes.can_throw(me, rival, fireball):
 			return false
 	elif me.meter < SPECIAL_METER or not _can_scratch(me, rival, special.reach * 2):
@@ -137,6 +152,8 @@ func _can_scratch(me: FighterState, rival: FighterState, reach: int) -> bool:
 ## Presses the other key at its own speed. It does not waste the bar on the air nor on a guard.
 func _continue_special(me: FighterState, rival: FighterState) -> FighterCommand:
 	var command := FighterCommand.new()
+	if special is FanData:
+		return command
 	var fireball := special as FireballData
 	if fireball:
 		command.charge = _reflexes.keeps_charging(me, rival, fireball)
@@ -160,7 +177,7 @@ func _choose_plan(me: FighterState) -> void:
 		var error := random.randfn(0.0, data.timing_error_ms / 1000.0)
 		error /= BeatClock.seconds_per_beat(conductor.bpm)
 		_press_beat = _target_beat + clampf(error, -MAX_ERROR_BEATS, MAX_ERROR_BEATS)
-	elif random.randf() < (THROWER_RETREAT_CHANCE if _has_fire(me) else RETREAT_CHANCE):
+	elif random.randf() < (THROWER_RETREAT_CHANCE if _can_throw(me) else RETREAT_CHANCE):
 		_plan = Plan.RETREAT
 	elif random.randf() < JUMP_CHANCE:
 		_plan = Plan.JUMP
@@ -168,7 +185,13 @@ func _choose_plan(me: FighterState) -> void:
 		_plan = Plan.WAIT
 
 
-func _has_fire(me: FighterState) -> bool:
+func _can_throw(me: FighterState) -> bool:
+	var fans := special as FanData
+	if fans:
+		return (
+			FanMove.can_start(me, SpecialMove.Hand.FIRST, fans)
+			or FanMove.can_start(me, SpecialMove.Hand.SECOND, fans)
+		)
 	var fireball := special as FireballData
 	return fireball and FireballMove.can_start(me, fireball)
 
@@ -199,8 +222,7 @@ func _get_move(me: FighterState, rival: FighterState) -> int:
 	if _plan == Plan.RETREAT:
 		return -side
 	var gap := _get_gap(me, rival)
-	@warning_ignore("integer_division")
-	if gap <= attacks[0].reach * FightSimulation.UNITS_PER_PIXEL / 2:
+	if gap <= attacks[0].reach * FightSimulation.UNITS_PER_PIXEL - REACH_MARGIN:
 		return 0
 	# To run it has to release the key and press it again.
 	if gap > RUN_GAP and not me.running and me.last_move == side:

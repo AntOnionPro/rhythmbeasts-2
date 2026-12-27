@@ -130,6 +130,13 @@ daño = daño base × porcentaje / 100           (/ 3 si el rival bloquea)
 - El rival atrapado se mueve con `drag_speed`, la misma velocidad que el atacante, y no puede caer de una orilla antes que él.
 - Los arañazos usan los eventos `HIT` y `BLOCK` con el golpe 3.
 
+**Reglas del Panda:** cada una tiene su clase y solo usa `FightState` y `FighterState`.
+
+- `FanMove` lanza, deja caer y devuelve los abanicos, con los valores de `FanData`, que extiende `SpecialData`. Cada peleador tiene dos `FanState`. Usa el golpe 5 en los eventos.
+- `StageData.fan_return_steps` dice cuánto tardan en volver solos. En 0 hay que recogerlos.
+- `PetalDance` cuenta los beats del baile y mueve sus `PetalGust`. Empieza cuando se completa un `SongPattern` con el efecto `PETALS`.
+- `CharacterData.speed_percent` cambia la velocidad al caminar y correr.
+
 **Reglas del Cerdo:** cada una tiene su clase y solo usa `FightState` y `FighterState`.
 
 - `FireballMove` carga y lanza el fuego, con los valores de `FireballData`, que extiende `SpecialData`. Usa el golpe 4 en los eventos.
@@ -276,7 +283,8 @@ assets/          fuentes, música, sonidos e imágenes
 data/            recursos .tres: canciones, sonidos, golpes, personajes y escenarios
 src/
   simulation/    FightSimulation, FightState, MatchRules, BeatJudge, PatternTracker, ComboTracker,
-                 DamageCalculator, SpecialMove, FireballMove, FloorFlames, Burrow
+                 DamageCalculator, SpecialMove, FireballMove, FloorFlames, Burrow,
+                 FanMove, PetalDance
   input/         FighterCommand, PlayerController, CpuController, TrainingController
   rhythm/        Conductor, SongClock, BeatClock
   audio/         efectos de sonido
@@ -354,6 +362,7 @@ La dificultad también vive en `Settings`: se cambia al elegir rival, y la pelea
 | Combos de la canción | GUT: con cada ventana, desde cualquier beat, con golpes bloqueados y sin premiar machacar |
 | Barra y golpe especial | GUT: cómo sube, defensa, orillas, lava, CPU y copiar el estado a la mitad |
 | Cerdo | GUT: carga, defensa, pisos que arden, charcos, CPU y copiar el estado a la mitad |
+| Panda | GUT: velocidad, abanicos, baile, sentarse, CPU y copiar el estado a la mitad |
 | Pausa, golpe final y resultados | GUT: no cambian la pelea y vuelven a su estado normal |
 | Diversión y balance | Jugando |
 
