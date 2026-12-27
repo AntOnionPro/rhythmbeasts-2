@@ -133,6 +133,28 @@ func test_the_test_silences_the_song_only_while_it_lasts() -> void:
 	assert_false(AudioServer.is_bus_mute(bus))
 
 
+func test_the_calibration_can_be_repeated() -> void:
+	var settings: SettingsMenu = add_child_autofree(
+		(load("res://src/ui/settings/settings_menu.tscn") as PackedScene).instantiate()
+	)
+	settings.open()
+	var screen: CalibrationScreen = settings.get_node("%Calibration")
+	var beat: Conductor = screen.get_node("%Beat")
+	for i in 3:
+		(settings.get_node("%CalibrationOption") as Button).pressed.emit()
+		(settings.get_node("%StartOption") as Button).pressed.emit()
+		await wait_seconds(0.4)
+		assert_eq(screen.step, CalibrationScreen.Step.LISTENING, "time %d" % i)
+		assert_lt(beat.get_beat_position(), 1.0, "it starts again")
+		# It is left to finish by itself, but without waiting for all the beats.
+		beat.seek(beat.stream.get_length() - 0.6)
+		await wait_until(
+			func() -> bool: return screen.step != CalibrationScreen.Step.LISTENING, 3.0
+		)
+		assert_eq(screen.step, CalibrationScreen.Step.START, "nothing was pressed")
+		screen.close()
+
+
 func _press(action: StringName) -> void:
 	for is_pressed: bool in [true, false]:
 		var event := InputEventAction.new()

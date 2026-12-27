@@ -41,6 +41,14 @@ func set_song(song: SongData, repeats := true) -> void:
 	first_beat = song.first_beat
 
 
+## Plays from the very beginning. Unlike [method play], it forgets where the song was: stopping
+## near the end and playing again would count as a repetition.
+func play_from_start() -> void:
+	_clock = null
+	_last_beat = -1
+	play()
+
+
 ## Jumps to a beat of the song. What was playing fades out quickly over it.
 func play_from_beat(index: int) -> void:
 	if playing:

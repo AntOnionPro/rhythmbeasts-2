@@ -98,7 +98,7 @@ func _listen() -> void:
 	_silence_music(true)
 	_beat.bpm = CalibrationTest.BPM
 	_beat.first_beat = CalibrationTest.FIRST_BEAT_MS / 1000.0
-	_beat.play()
+	_beat.play_from_start()
 
 
 func _show_result() -> void:
