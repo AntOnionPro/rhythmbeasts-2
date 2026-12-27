@@ -1,7 +1,7 @@
 class_name CpuReflexes
 extends RefCounted
-## What the CPU does about the fire and the mud. It decides once for each danger whether it
-## notices it, so that the easy ones fall for it more often.
+## What the CPU does about the fire, the fans, the petals and the mud. It decides once for each
+## danger whether it notices it, so that the easy ones fall for it more often.
 
 const PX := FightSimulation.UNITS_PER_PIXEL
 ## How close the fire has to be to cover itself.
@@ -14,6 +14,11 @@ const BURROW_CHANCE := 0.3
 ## Beats left under the ground with which it comes out.
 const EMERGE_BEATS := 2
 const SWITCH_CHANCE := 0.3
+## It goes for its fans on this part of the beats.
+const FETCH_CHANCE := 0.6
+## Distance to the front of the petals with which it jumps them.
+const GUST_NEAR := 370 * PX
+const GUST_FAR := 620 * PX
 
 var random: RandomNumberGenerator
 var data: CpuData
@@ -22,13 +27,16 @@ var _blocks_ball := false
 var _had_ball := false
 var _dodges_flames := false
 var _flame_count := 0
+var _dodges_gust := false
+var _gust_count := 0
+var _fetches := false
 var _charge_goal := 0
 var _last_beats := 0
 
 
 ## Must be called on each step.
 func update(state: FightState, me: FighterState, rival: FighterState) -> void:
-	var has_ball := rival.ball_speed != 0
+	var has_ball := not _get_thrown(rival).is_empty()
 	if has_ball and not _had_ball:
 		_blocks_ball = random.randf() < data.defense
 	_had_ball = has_ball
@@ -36,15 +44,72 @@ func update(state: FightState, me: FighterState, rival: FighterState) -> void:
 	if count > _flame_count:
 		_dodges_flames = random.randf() < data.defense + DODGE_BONUS
 	_flame_count = count
+	var gusts := state.gusts.size() if state.dance_owner == rival.index else 0
+	if gusts > _gust_count:
+		_dodges_gust = random.randf() < data.defense + DODGE_BONUS
+	_gust_count = gusts
 	if not SpecialMove.is_active(me):
 		_charge_goal = 0
 
 
 func wants_to_block(me: FighterState, rival: FighterState) -> bool:
-	if not _blocks_ball or not rival.ball_speed:
+	if not _blocks_ball:
 		return false
-	var distance := me.x - rival.ball_x
-	return signi(distance) == signi(rival.ball_speed) and absi(distance) < BALL_DISTANCE
+	return _get_thrown(rival).any(
+		func(thrown: Vector2i) -> bool:
+			var distance := me.x - thrown.x
+			return signi(distance) == signi(thrown.y) and absi(distance) < BALL_DISTANCE
+	)
+
+
+func wants_to_jump_gust(state: FightState, me: FighterState) -> bool:
+	if not _gust_count or not _dodges_gust or not me.on_floor:
+		return false
+	return state.gusts.any(
+		func(gust: PetalGust) -> bool:
+			var distance := (me.x - gust.x) * gust.side
+			return gust.y == me.y and distance > GUST_NEAR and distance < GUST_FAR
+	)
+
+
+## Must be called once per beat.
+func choose_to_fetch() -> void:
+	_fetches = random.randf() < FETCH_CHANCE
+
+
+## Returns the direction of a fan that it wants to pick up from its floor, or 0.
+func get_fan_side(me: FighterState) -> int:
+	if not _fetches:
+		return 0
+	for fan in me.fans:
+		if fan.status == FanState.Status.LANDED and fan.y == me.y:
+			return signi(fan.x - me.x)
+	return 0
+
+
+## Returns the key of the fan to throw now, if any.
+func choose_fan(me: FighterState, rival: FighterState, fans: FanData) -> SpecialMove.Hand:
+	var gap := absi(rival.x - me.x)
+	var is_out := gap < BALL_GAP or gap > fans.fan_distance * PX
+	if is_out or not me.on_floor or Burrow.is_hidden(rival):
+		return SpecialMove.Hand.NONE
+	if absi(rival.y - me.y) >= BALL_FLOOR_GAP:
+		return SpecialMove.Hand.NONE
+	for key: SpecialMove.Hand in [SpecialMove.Hand.FIRST, SpecialMove.Hand.SECOND]:
+		if FanMove.can_start(me, key, fans):
+			return key
+	return SpecialMove.Hand.NONE
+
+
+## Returns the place and the speed of each fire or fan that is in the air.
+func _get_thrown(rival: FighterState) -> Array[Vector2i]:
+	var thrown: Array[Vector2i] = []
+	if rival.ball_speed:
+		thrown.append(Vector2i(rival.ball_x, rival.ball_speed))
+	for fan in rival.fans:
+		if fan.status == FanState.Status.FLYING:
+			thrown.append(Vector2i(fan.x, fan.speed))
+	return thrown
 
 
 ## Returns the floors that it does not want to step on now.

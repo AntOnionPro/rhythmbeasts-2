@@ -95,6 +95,9 @@ def notes(melody, speed, duty=0.25):
     return mix(*layers)
 
 
+# Aleteos del abanico al girar: volumen y segundo.
+FLUTTER = [(1.0, 0.0), (0.8, 0.06), (0.6, 0.12), (0.45, 0.18), (0.3, 0.24)]
+
 SOUNDS = {
     "swing_1": lambda: swell(noise(sweep(3500, 9000, 0.11)), 0.35),
     "swing_2": lambda: swell(noise(sweep(1800, 6000, 0.17)), 0.45),
@@ -154,6 +157,25 @@ SOUNDS = {
             for f, at in [(150, 0.0), (210, 0.07), (120, 0.13), (260, 0.2)]
         ],
         (swell(noise(sweep(900, 2600, 0.3)), 0.2), 0.7, 0),
+    ),
+    # El Panda: lanza un abanico, pega con él, lo recoge y sopla la ráfaga de pétalos.
+    "fan_throw": lambda: mix(
+        *[(swell(noise(sweep(5200, 9500, 0.06)), 0.3), v, at) for v, at in FLUTTER],
+        (fade(triangle(sweep(620, 1240, 0.16)), 14), 0.45, 0),
+    ),
+    "fan_hit": lambda: mix(
+        (fade(noise(sweep(12000, 5000, 0.09)), 42), 0.9, 0),
+        (fade(triangle(sweep(520, 110, 0.18, 3)), 17), 1.0, 0),
+        (notes([(1174.7, 0.05), (1568, 0.05), (2349.3, 0.14)], 20), 0.3, 0.02),
+    ),
+    "fan_pick": lambda: mix(
+        (fade(noise(sweep(9000, 12000, 0.05)), 60), 0.6, 0),
+        (notes([(1318.5, 0.055), (1760, 0.12)], 22), 0.6, 0.01),
+    ),
+    "petals": lambda: mix(
+        (swell(noise(sweep(1400, 7800, 0.75)), 0.3), 1.0, 0),
+        (swell(sine(sweep(660, 990, 0.6)), 0.3), 0.18, 0),
+        (notes([(1568, 0.07), (1760, 0.07), (2093, 0.07), (2637, 0.2)], 12), 0.16, 0.08),
     ),
     "guard_break": lambda: mix(
         (fade(square(sweep(1100, 90, 0.45, 2), 0.25), 6), 0.6, 0),

@@ -8,6 +8,8 @@ extends Resource
 @export var attacks: Array[AttackData] = []
 ## Steps that it takes to be covered since the key is held.
 @export var block_delay_steps := 0
+## Speed at which it walks and runs, compared to the usual one.
+@export_range(50, 150, 5, "suffix:%") var speed_percent := 100
 ## Whether it can go under the ground from a puddle.
 @export var can_burrow := false
 ## Move that spends the bar. It may be empty.

@@ -20,6 +20,10 @@ extends SpecialData
 @export var ball_altitude := 105
 
 
+func has_swipes() -> bool:
+	return false
+
+
 ## Returns the bar that each step of charge spends.
 func get_step_cost() -> int:
 	@warning_ignore("integer_division")

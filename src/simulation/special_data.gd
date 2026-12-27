@@ -35,3 +35,8 @@ extends Resource
 ## Steps to be free again. More if nobody was hit.
 @export var recovery_steps := 10
 @export var miss_steps := 30
+
+
+## Whether it is two keys pressed in turns. The other special moves have their own rules.
+func has_swipes() -> bool:
+	return true

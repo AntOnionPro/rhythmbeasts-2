@@ -142,12 +142,14 @@ Cada combo consiste en haber golpeado al ritmo de la música debida. No pide tec
 |---|---|---|---|---|---|
 | Erupción | Lobo | Steel Resolve, volcanes y lava | ta, ta, ta, ta-ta, ta | beats 1, 2, 3, 4, 4 y medio, 1 siguiente | 20 de daño extra: una explosión de lava, con su nube, lanza al rival hacia arriba y el volcán hace erupción |
 | Oinc infernal | Cerdo | Cerezos y Bambú, granja | ta-ta, (pausa) ta-ta, ta | beats 1, 1 y medio, 3, 3 y medio, 1 siguiente | Salen llamas de 3 pisos, uno a la vez y 2 segundos cada uno. Cada llama quita 25 |
+| Danza de pétalos | Panda | Cerezos y Bambú, cerezos | ta, ta, ta-ta-ta | beats 1, 2, 3, 3 y medio, 4 | El Panda baila y el tambor suena solo 3 veces, cada 2 beats. Cada vez, una ráfaga de pétalos cruza la pantalla y quita 25 |
 
 - Cada combo es de un solo personaje y de su escenario.
 - El rival puede cubrirse entre los golpes. Si bloquea uno, el combo no se completa.
 - **Ayuda visual:** abajo a la izquierda, con una huella por golpe, separadas como suenan. Aparece al descubrirlo y se recuerda para siempre. En la práctica se ve desde el inicio. Las notas a medio beat llegan en naranja al medidor del ritmo.
 - **Llamas:** empiezan por el piso donde está el rival y siguen con otros dos. Medio segundo antes, cada piso suelta chispas. No se pueden bloquear, pero se esquivan saltando a otro piso. Cada piso quema una sola vez y no daña al Cerdo.
-- La CPU todavía no los hace, pero intenta escapar de las llamas.
+- **Pétalos:** cada ráfaga sale del lado del Panda, a la altura del piso donde está el rival. No se bloquean, pero se esquivan saltando. Al empezar el baile, los abanicos vuelven a sus manos, y mientras baila los pétalos lo protegen de los golpes.
+- La CPU todavía no los hace, pero intenta escapar de las llamas y saltar los pétalos.
 
 ### 4.5 Barra de ritmo y golpe especial
 
@@ -248,11 +250,17 @@ Dentro de la ventana el golpe cuenta a tiempo, fuera de ella no. Entre un beat y
 - **Personalidad:** Bailarín
 - **Estilo de juego:** pelea con pasos de baile a distancia.
 - **Fortalezas:** Dispara abanicos.
-- **Debilidades:** no se mueve ni golpea muy rápido.
+- **Debilidades:** camina y corre 15% más lento que los demás, y su golpe 2 es el que más tarda en salir.
 - **Identidad musical:** Jpop, Future Funk
-- **Movimientos propios:** Dispara a distancia sus 2 abánicos (debe ir por ellos de vuelta)
-- **Ventaja de escenario:** solo en el bosque con cerezos y bambú, sus abánicos vuelven solos en unos 3 segundos, sin tener que ir por ellos.
-- **Silueta, colores y rasgos:** es blanco y negro, chubby. Sus abánicos son rosa pastel. Al estar quieto, de forma random muerde un poco de bambú para comer.
+- **Movimientos propios:** golpea con su bastón de bambú y dispara a distancia sus 2 abanicos (debe ir por ellos de vuelta).
+  - **Golpe 1, estocada:** 12 de daño y el mayor alcance de los golpes 1.
+  - **Golpe 2, bastonazo:** 17 de daño, el más fuerte y el que más empuja.
+- **Golpe especial, abanicos:** o lanza uno y k el otro. Cada uno gasta media barra y quita 30.
+  - Vuelan en línea recta unos dos tercios de la pantalla y caen al piso. Se pueden bloquear o saltar.
+  - Se recogen al pasar sobre ellos. Sin abanicos no hay golpe especial.
+  - Si lo golpean antes de soltarlo, conserva el abanico y la barra.
+- **Ventaja de escenario:** solo en el bosque con cerezos y bambú, sus abanicos vuelven solos 3 segundos después de caer, sin tener que ir por ellos.
+- **Silueta, colores y rasgos:** es blanco y negro, chubby, sin ropa ni accesorios. Sus abanicos son rosa pastel. Al estar quieto un segundo se sienta y, de forma random, muerde un poco de bambú para comer.
 
 #### Cerdo
 
@@ -417,6 +425,7 @@ Pendiente: calidad gráfica, idioma y lo siguiente:
 | Personaje | Inicio | Golpe que gana | Victoria |
 |---|---|---|---|
 | Lobo | "¿AUUUÚN crees que podrás ganar?", "Te voy a dejar ¡AUUULLANDO!" | "¡A morder el polvo!" | "¡AUUUÚN te falta ritmo!" |
+| Panda | "¿BAILAMOS? Intenta seguir mis pasos.", "Hoy bailas ¡A MI RITMO!" | "¡Fin de la danza!" | "¡BRAVO! Ahora, a comer." |
 | Cerdo | "¡OINC, OINC! ¿Eso es todo lo que traes?", "Hoy sales de aquí ¡BIEN FRITO!" | "¡Directo al lodo!" | "¡OINC! ¡Te quemaste solo!" |
 
 - **Estilo y referencias:** Varía por personaje.

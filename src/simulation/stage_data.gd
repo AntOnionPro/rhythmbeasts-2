@@ -28,6 +28,8 @@ extends Resource
 @export var springs: Array[Rect2i] = []
 ## Drum that pushes the rival, if it has any area.
 @export var drum := Rect2i()
+## Steps after which a fan on the floor goes back to its owner, or 0 if it never does.
+@export var fan_return_steps := 0
 ## Puddles in which nobody can run.
 @export var mud: Array[Rect2i] = []
 ## Hay that protects from one hit the fighter who takes it.

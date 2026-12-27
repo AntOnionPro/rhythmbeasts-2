@@ -44,6 +44,11 @@ var flame_owner := NOBODY
 var flame_floors: Array[int] = []
 var flame_has_hit := false
 var flame_damage := 0
+## Beats left of the dance of the petals, or 0, who does it, and its gusts. See [PetalDance].
+var dance_beats := 0
+var dance_owner := NOBODY
+var dance_damage := 0
+var gusts: Array[PetalGust] = []
 ## The same seed always gives the same luck.
 var random_seed := 1
 
@@ -84,6 +89,11 @@ func copy() -> FightState:
 	other.flame_floors = flame_floors.duplicate()
 	other.flame_has_hit = flame_has_hit
 	other.flame_damage = flame_damage
+	other.dance_beats = dance_beats
+	other.dance_owner = dance_owner
+	other.dance_damage = dance_damage
+	for gust in gusts:
+		other.gusts.append(gust.copy())
 	other.random_seed = random_seed
 	for fighter in fighters:
 		other.fighters.append(fighter.copy())
@@ -100,6 +110,8 @@ func to_array() -> Array:
 	values.append_array([burst_steps, burst_x, burst_y])
 	values.append_array([flame_steps, flame_owner, flame_floors.duplicate()])
 	values.append_array([flame_has_hit, flame_damage])
+	values.append_array([dance_beats, dance_owner, dance_damage])
+	values.append(gusts.map(func(gust: PetalGust) -> Array: return gust.to_array()))
 	for fighter in fighters:
 		values.append(fighter.to_array())
 	return values

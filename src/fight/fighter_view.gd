@@ -103,7 +103,7 @@ func _draw_boxes(body: Rect2) -> void:
 		return
 	if _attack:
 		_draw_attack(_to_local_rect(FightSimulation.get_attack_rect(_fighter, _attack)))
-	var has_area := special and not special is FireballData
+	var has_area := special and special.has_swipes()
 	if has_area and SpecialMove.is_active(_fighter):
 		var area := _to_local_rect(SpecialMove.get_area(_fighter, special))
 		draw_rect(area, Color(HIT_AREA_COLOR, 0.35), false, 3.0)

@@ -8,3 +8,8 @@ var stage: StageData
 ## [param weight] is the part of the step that has already passed on the screen.
 func show_state(_previous: FightState, _current: FightState, _index: int, _weight: float) -> void:
 	pass
+
+
+## Uses other colors, if both fighters are the same.
+func set_alternate(_is_alternate: bool) -> void:
+	pass

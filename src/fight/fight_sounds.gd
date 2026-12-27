@@ -2,8 +2,8 @@ class_name FightSounds
 extends SoundPlayer
 ## Chooses the sounds of each step of the fight. It only reads the fight.
 
-## One for each attack. The third one is of each swipe of the wolf and the fourth one of the
-## fire of the pig.
+## One for each attack. The third one is of each swipe of the wolf, the fourth one of the fire
+## of the pig and the fifth one of the fans of the panda.
 @export var swings: Array[SoundData] = []
 @export var hits: Array[SoundData] = []
 ## Over the swing of an attack on the beat. It is heard when the attack starts, because when it
@@ -21,6 +21,8 @@ extends SoundPlayer
 @export var charge: SoundData
 @export var flames: SoundData
 @export var mud: SoundData
+@export var fan_pick: SoundData
+@export var petals: SoundData
 
 ## Fighter whose rhythm is heard: the one of the player.
 var listener := 0
@@ -51,6 +53,8 @@ func get_sounds(
 	var floor_index := FloorFlames.get_burning(current)
 	if floor_index >= 0 and floor_index != FloorFlames.get_burning(previous):
 		_add(found, flames)
+	if current.gusts.size() > previous.gusts.size():
+		_add(found, petals)
 	if FightSimulation.SPRING_STEPS in current.spring_steps:
 		_add(found, stage.spring_sound)
 	for event in events:
@@ -71,6 +75,8 @@ func _add_fighter(
 		_add(found, charge)
 	if after.ball_speed and not before.ball_speed:
 		_add(found, _get_of_attack(swings, FireballMove.ATTACK))
+	for i in after.fans.size():
+		_add_fan(found, before.fans[i].status, after.fans[i].status)
 	if after.status != before.status:
 		if after.status in [FighterState.Status.DIVING, FighterState.Status.EMERGING]:
 			_add(found, mud)
@@ -78,11 +84,22 @@ func _add_fighter(
 		_add(found, hay_take)
 
 
+func _add_fan(found: Array[SoundData], before: FanState.Status, after: FanState.Status) -> void:
+	if after == before:
+		return
+	if after == FanState.Status.FLYING:
+		_add(found, _get_of_attack(swings, FanMove.ATTACK))
+	elif after == FanState.Status.HELD:
+		_add(found, fan_pick)
+
+
 func _get_event_sound(event: FightEvent, state: FightState, stage: StageView) -> SoundData:
 	var sound: SoundData
 	match event.type:
 		FightEvent.Type.HIT:
 			sound = _get_of_attack(hits, event.attack)
+		FightEvent.Type.PETALS:
+			sound = _get_of_attack(hits, FanMove.ATTACK)
 		FightEvent.Type.BLOCK:
 			sound = block
 		FightEvent.Type.HAY:
