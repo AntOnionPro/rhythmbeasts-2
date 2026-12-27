@@ -10,6 +10,8 @@
 [ext_resource type="Texture2D" path="res://assets/stages/sky/bell.png" id="bell"]
 [ext_resource type="Script" path="res://src/stages/hint_arrows.gd" id="arrows"]
 [ext_resource type="Script" path="res://src/stages/drum_hint.gd" id="hint"]
+[ext_resource type="Resource" path="res://data/sounds/fire.tres" id="spring_sound"]
+[ext_resource type="Resource" path="res://data/sounds/bell.tres" id="drum_sound"]
 
 [sub_resource type="ShaderMaterial" id="living_material"]
 shader = ExtResource("living")
@@ -25,6 +27,8 @@ blend_mode = 1
 texture_filter = 1
 scale = Vector2(3.75, 3.75)
 script = ExtResource("stage")
+spring_sound = ExtResource("spring_sound")
+drum_sound = ExtResource("drum_sound")
 beat_glow = 0.0
 
 [node name="Base" type="Sprite2D" parent="."]

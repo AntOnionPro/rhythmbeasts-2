@@ -39,13 +39,14 @@ func test_shows_the_timing_of_each_attack() -> void:
 
 
 func test_calibration_changes_the_measure() -> void:
+	Settings.set_calibration(0)
 	_sender.action_down("calibration_up")
 	await wait_process_frames(2)
-	assert_eq(_scene.get_node("%Player").calibration_ms, 5)
+	assert_eq(Settings.calibration_ms, 5)
 	for i in 2:
 		_sender.action_down("calibration_down").action_up("calibration_down")
 		await wait_process_frames(2)
-	assert_eq(_scene.get_node("%Player").calibration_ms, -5)
+	assert_eq(Settings.calibration_ms, -5)
 
 
 func test_changes_what_the_rival_does() -> void:
@@ -64,7 +65,7 @@ func test_changes_what_the_rival_does() -> void:
 func test_the_music_enters_each_round_at_its_moment() -> void:
 	var music: Conductor = _scene.get_node("%Music")
 	await _press("training_rival", 3)
-	assert_almost_eq(music.get_beat_position(), 0.0, 0.7, "first round")
+	assert_almost_eq(music.get_beat_position(), 60.0, 0.7, "first round")
 	var start := FightEvent.new(FightEvent.Type.ROUND_START, FightState.NOBODY)
 	_scene._show_event(start)
 	await wait_process_frames(2)

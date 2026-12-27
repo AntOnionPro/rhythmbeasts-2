@@ -20,12 +20,19 @@ También puedes importar `project.godot` desde el administrador de proyectos de 
 ## Estructura
 
 - `art/`: originales editables de LibreSprite, no se exportan
-- `assets/`: fuentes, música e imágenes
+- `assets/`: fuentes, música, sonidos e imágenes
 - `data/`: datos editables del juego, como los golpes
 - `src/`: código y escenas, agrupados por función (ver [arquitectura](docs/arquitectura.md))
 - `test/`: pruebas con GUT
 - `tools/`: utilidades de desarrollo, no se exportan
 - `addons/`: plugins de terceros
+
+## Cambiar un efecto de sonido
+
+- **Mismo nombre:** reemplaza el `.wav` en `assets/sounds/`.
+- **Otro nombre o formato:** agrega el archivo, abre su recurso en `data/sounds/` y arrástralo a **Stream**. Ahí también se ajustan el volumen y la variación de tono.
+
+`python art/sounds/generate.py nombre` vuelve a crear el original. Sin nombres los crea todos y reemplaza los que hayas cambiado. Necesita `numpy`.
 
 ## Versionado de archivos
 

@@ -45,6 +45,12 @@ func advance(state: FightState) -> Array[FightEvent]:
 	return []
 
 
+static func has_winner(state: FightState) -> bool:
+	return state.fighters.any(
+		func(fighter: FighterState) -> bool: return fighter.rounds_won == ROUNDS_TO_WIN
+	)
+
+
 func _is_round_over(state: FightState) -> bool:
 	return (
 		not state.phase_steps

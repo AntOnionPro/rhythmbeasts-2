@@ -8,6 +8,5 @@ script = ExtResource("1_song")
 stream = ExtResource("2_stream")
 bpm = 140.0
 first_beat = 0.41
-first_round_beat = 4
-next_rounds_beat = 64
+fight_beat = 64
 intense_parts = Array[Vector2i]([Vector2i(64, 160), Vector2i(192, 228)])

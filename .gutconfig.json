@@ -3,5 +3,7 @@
   "include_subdirs": true,
   "prefix": "test_",
   "suffix": ".gd",
+  "pre_run_script": "res://test/separate_settings.gd",
+  "post_run_script": "res://test/separate_settings.gd",
   "should_exit": true
 }

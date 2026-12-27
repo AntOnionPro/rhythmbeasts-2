@@ -50,6 +50,7 @@ var _finish: RoundFinish
 var _stats := MatchStats.new()
 
 @onready var _music: Conductor = %Music
+@onready var _sounds: FightSounds = %Sounds
 @onready var _player: PlayerController = %Player
 @onready var _cpu: CpuController = %Cpu
 @onready var _trainer: TrainingController = %Trainer
@@ -93,10 +94,12 @@ func _ready() -> void:
 	_pause.selection_requested.connect(_open_selection)
 	_pause.zoom_changed.connect(_place_world)
 	_update_calibration_label()
-	if _entrance:
-		_set_state(_rules.create_match())
+	if not _entrance:
+		_start()
+	elif MatchSetup.is_practice:
+		_set_state(FightSimulation.create_state(stage))
 	else:
-		_start_match()
+		_set_state(_rules.create_match())
 	_show_entrance()
 	_shake_world(0.0)
 	_show_state()
@@ -129,6 +132,7 @@ func _physics_process(_delta: float) -> void:
 	var beat := floori(_music.get_beat_position())
 	var events := _simulation.advance(_state, commands, beat)
 	_stats.add_step(_previous, _state, events)
+	_sounds.play_step(_previous, _state, events, _stage_view)
 	for event in events:
 		_show_event(event)
 
@@ -258,7 +262,7 @@ func _advance_entrance(delta: float) -> void:
 	_entrance.advance(delta)
 	if _entrance.is_finished():
 		_entrance = null
-		_start_match()
+		_start()
 	_show_entrance()
 
 
@@ -268,14 +272,24 @@ func _show_entrance() -> void:
 	_bars.amount = 1.0 - amount
 
 
+func _start() -> void:
+	if MatchSetup.is_practice:
+		_start_training(TrainingController.Mode.STILL)
+	else:
+		_start_match()
+
+
 func _start_match() -> void:
 	_set_state(_rules.create_match())
-	_play_round_music(song.first_round_beat)
+	_play_round_music()
 
 
 func _start_training(mode: TrainingController.Mode) -> void:
 	_trainer.mode = mode
 	_set_state(FightSimulation.create_state(stage))
+	# There is no rhythm to practice without a song.
+	if not _music.playing:
+		_play_round_music()
 
 
 func _set_state(state: FightState) -> void:
@@ -299,8 +313,8 @@ func _set_state(state: FightState) -> void:
 
 
 ## The intro is played before the beat in which the fight starts.
-func _play_round_music(fight_beat: int) -> void:
-	_music.play_from_beat(fight_beat - INTRO_BEATS)
+func _play_round_music() -> void:
+	_music.play_from_beat(song.fight_beat - INTRO_BEATS)
 
 
 func _is_training() -> bool:
@@ -352,11 +366,12 @@ func _open_menu() -> void:
 
 
 func _open_selection() -> void:
+	MatchSetup.is_practice = _is_training()
 	Transition.change_scene(SELECT_SCENE, _music)
 
 
 func _calibrate(change_ms: int) -> void:
-	_player.calibration_ms += change_ms
+	Settings.set_calibration(Settings.calibration_ms + change_ms)
 	# The previous hits were measured with another calibration.
 	_meter.clear()
 	_update_calibration_label()
@@ -389,7 +404,7 @@ func _show_event(event: FightEvent) -> void:
 				_finish = RoundFinish.new(_state, get_viewport_rect().size.x)
 		FightEvent.Type.ROUND_START:
 			_previous = _state
-			_play_round_music(song.next_rounds_beat)
+			_play_round_music()
 
 
 func _show_press(event: FightEvent) -> void:
@@ -410,5 +425,5 @@ func _update_rival_label() -> void:
 func _update_calibration_label() -> void:
 	_calibration_label.text = (
 		"CALIBRACIÓN: %+d MS (F1 / F2)    PROMEDIO: %+d MS"
-		% [_player.calibration_ms, _meter.get_average_ms()]
+		% [Settings.calibration_ms, _meter.get_average_ms()]
 	)

@@ -6,9 +6,6 @@ const ATTACKS: Array[StringName] = [&"attack_1", &"attack_2", &"attack_3"]
 
 @export var conductor: Conductor
 
-## Milliseconds that the player hears the song late, or negative if they press early.
-var calibration_ms := 0
-
 var _next := FighterCommand.new()
 
 
@@ -23,7 +20,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	for i in ATTACKS.size():
 		if event.is_action_pressed(ATTACKS[i]) and not _next.attack:
 			_next.attack = i + 1
-			_next.attack_song_ms = roundi(conductor.get_song_position() * 1000.0) - calibration_ms
+			var heard_ms := roundi(conductor.get_song_position() * 1000.0)
+			_next.attack_song_ms = heard_ms - Settings.calibration_ms
 
 
 ## Returns what was pressed since the last time it was called.

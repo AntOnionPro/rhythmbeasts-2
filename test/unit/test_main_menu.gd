@@ -2,7 +2,7 @@ extends GutTest
 
 const MENU_SCENE := preload("res://src/ui/main_menu.tscn")
 const TEXTS: Array[String] = [
-	"COMBATE 1VS1", "ONLINE", "HISTORIA", "PERSONALIZAR", "CONFIGURACIÓN", "SALIR"
+	"COMBATE 1VS1", "PRÁCTICA", "ONLINE", "HISTORIA", "PERSONALIZAR", "CONFIGURACIÓN", "SALIR"
 ]
 const ANIMATION_WAIT := MenuOption.ANIMATION_TIME + 0.1
 
@@ -33,7 +33,11 @@ func test_options_are_in_order() -> void:
 func test_only_available_options_do_something() -> void:
 	for option in _options:
 		var available: bool = option.material.get_shader_parameter("available")
-		assert_eq(available, option.text in ["COMBATE 1VS1", "SALIR"], option.text)
+		assert_eq(
+			available,
+			option.text in ["COMBATE 1VS1", "PRÁCTICA", "CONFIGURACIÓN", "SALIR"],
+			option.text
+		)
 		var expected := 1 if available else 0
 		assert_eq(option.pressed.get_connections().size(), expected, option.text)
 

@@ -7,6 +7,8 @@ const FACE_SIZE := Vector2(26, 26)
 const HIT_AREA_COLOR := Color("ffdc4a")
 const SHIELD_COLOR := Color("8fd8ff")
 const STUNNED_TINT := Color(1, 1, 1, 0.5)
+## Over the ears.
+const SIGNS_Y := -220.0
 const NO_GUARD_COLOR := Color("ff5a5a")
 
 @export var color := Color.WHITE
@@ -68,7 +70,7 @@ func _draw() -> void:
 		# A line that gets shorter until it can block again.
 		var locked := FightSimulation.LAUNCH_STEPS + FightSimulation.GUARD_LOCK_STEPS
 		var width := body.size.x * _fighter.guard_lock_steps / locked
-		draw_rect(Rect2(-width / 2, body.position.y - 32, width, 10), NO_GUARD_COLOR)
+		draw_rect(Rect2(-width / 2, SIGNS_Y - 32, width, 10), NO_GUARD_COLOR)
 
 
 func _draw_boxes(body: Rect2) -> void:
@@ -105,7 +107,7 @@ func _draw_shield(body: Rect2) -> void:
 	var piece := body.size.x / FightSimulation.GUARD_HITS
 	for i in FightSimulation.GUARD_HITS - _fighter.guard_hits:
 		var x := body.position.x + piece * i + 2
-		draw_rect(Rect2(x, body.position.y - 40, piece - 4, 18), SHIELD_COLOR)
+		draw_rect(Rect2(x, SIGNS_Y - 40, piece - 4, 18), SHIELD_COLOR)
 
 
 func _get_body_color() -> Color:

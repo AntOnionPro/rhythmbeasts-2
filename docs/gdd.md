@@ -140,7 +140,7 @@ Cada combo consiste en haber golpeado al ritmo de la música debida. No pide tec
 
 - **Vida:** 300 puntos por jugador
 - **Duración y rondas:** al mejor de 3 rondas, cada una durando 120 segundos a lo mucho.
-- **Música en cada round:** el primero empieza con la canción desde el inicio. En los siguientes, la canción salta rápido a un momento propio de cada una, casi siempre un drop, que suena justo cuando empieza la pelea. Los 4 beats anteriores son la entrada del round.
+- **Música en cada round:** la canción empieza en un momento propio de cada una, casi siempre un drop, que suena justo cuando empieza la pelea. Es el mismo en todos los rounds. Los 4 beats anteriores son la entrada del round.
 - **Qué pasa al acabarse el tiempo:** quien tenga mayor vida gana el round.
 - **Golpe final:** el golpe que termina el round se ve en cámara lenta. La cámara se acerca a los dos, el fondo queda gris y oscuro y solo ellos conservan su color. Después el derrotado sale volando del escenario mientras vuelve el color.
   - El golpe que gana la partida se acerca más y dura más.
@@ -316,6 +316,10 @@ Una población que sean robots o aliens, para alargar la historia, aquí, presas
 
 Menú → Combate 1vs1 → Elegir peleador → Elegir rival → Elegir escenario → Combate → Resultados
 
+Menú → Práctica → la misma elección → Práctica
+
+**Práctica:** suena la canción del combate, sin tiempo ni rounds, y nadie pierde. El rival puede quedarse quieto, bloquear o golpear a cada beat, y se ven las teclas y qué tan a tiempo fue cada golpe.
+
 Entre la elección y la pelea no hay cortes: el escenario elegido crece hasta llenar la pantalla, se lee un consejo mientras carga y los peleadores entran corriendo. Los demás cambios de pantalla se tapan con un zarpazo.
 
 **Elección:** la opción del centro es aleatoria, tanto en peleadores como en escenarios. Los bloqueados solo muestran "?".
@@ -336,7 +340,13 @@ En la parte superior: cara, nombre, vida y rounds ganados de cada jugador (P1 y 
 
 **Opciones:**
 
-Configuración gráfica disponible, idioma, teclas pueden configurarse, reiniciar combate, salir al menú, Configurar lo siguiente:
+La configuración se abre desde el menú principal y desde la pausa, y se guarda al momento:
+
+- Volumen general, de la música y de los efectos
+- Pantalla completa o ventana
+- Calibración: el juego toca un pulso, el jugador lo sigue de oído y se propone el ajuste. También se cambia a mano
+
+Pendiente: calidad gráfica, idioma y lo siguiente:
 
 - Accesibilidad
 - Destellos y fotosensibilidad
@@ -354,7 +364,10 @@ Configuración gráfica disponible, idioma, teclas pueden configurarse, reinicia
 
 ## 12. Audio
 
-- **Autor o herramienta:** Suno
+- **Autor o herramienta:** Suno para la música. Los efectos se generan con código propio.
+- **Estilo de los efectos:** retro, cortos y sin tapar la música.
+- **Golpe a tiempo:** suena un toque agudo al empezar el golpe, solo con los del jugador, para saber de oído que va al ritmo.
+- **Golpes, defensa y escenario:** cada golpe, el bloqueo, la guardia rota, el K.O. y cada objeto de los escenarios tienen su sonido. El golpe que gana la partida suena más fuerte.
 
 ## 13. Requisitos técnicos
 

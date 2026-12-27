@@ -1,0 +1,287 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/settings/settings_menu.gd" id="script"]
+[ext_resource type="Script" path="res://src/ui/settings/setting_option.gd" id="setting"]
+[ext_resource type="Script" path="res://src/ui/settings/calibration_screen.gd" id="calibration"]
+[ext_resource type="Script" path="res://src/rhythm/conductor.gd" id="conductor"]
+[ext_resource type="AudioStream" path="res://assets/sounds/calibration.wav" id="beat"]
+[ext_resource type="FontFile" path="res://assets/fonts/menu/menu_font.fnt" id="font"]
+[ext_resource type="Theme" path="res://src/ui/menu_options.tres" id="theme"]
+[ext_resource type="Script" path="res://src/ui/option_list.gd" id="options"]
+[ext_resource type="Script" path="res://src/ui/menu_option.gd" id="option_script"]
+[ext_resource type="Shader" path="res://src/ui/menu_option.gdshader" id="option_shader"]
+[ext_resource type="Shader" path="res://src/ui/golden_text.gdshader" id="golden_shader"]
+
+[sub_resource type="ShaderMaterial" id="golden"]
+shader = ExtResource("golden_shader")
+
+[sub_resource type="ShaderMaterial" id="option"]
+shader = ExtResource("option_shader")
+shader_parameter/available = true
+shader_parameter/brightness = 1.0
+
+[node name="SettingsMenu" type="Control"]
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("script")
+
+[node name="Dark" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.02, 0.02, 0.03, 0.82)
+
+[node name="SettingsMain" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="SettingsTitle" type="Label" parent="SettingsMain"]
+unique_name_in_owner = true
+material = SubResource("golden")
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -840.0
+offset_top = -420.0
+offset_right = -600.0
+offset_bottom = -400.0
+scale = Vector2(7, 7)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+text = "CONFIGURACIÓN"
+horizontal_alignment = 1
+
+[node name="SettingsList" type="Control" parent="SettingsMain"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = -180.0
+offset_right = 400.0
+offset_bottom = 324.0
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("options")
+
+[node name="MasterOption" type="Button" parent="SettingsMain/SettingsList"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "VOLUMEN"
+script = ExtResource("setting")
+
+[node name="MusicOption" type="Button" parent="SettingsMain/SettingsList"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "MÚSICA"
+script = ExtResource("setting")
+
+[node name="EffectsOption" type="Button" parent="SettingsMain/SettingsList"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "EFECTOS"
+script = ExtResource("setting")
+
+[node name="ScreenOption" type="Button" parent="SettingsMain/SettingsList"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "PANTALLA"
+script = ExtResource("setting")
+
+[node name="CalibrationOption" type="Button" parent="SettingsMain/SettingsList"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "CALIBRACIÓN"
+script = ExtResource("setting")
+
+[node name="SettingsBackOption" type="Button" parent="SettingsMain/SettingsList"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "VOLVER"
+script = ExtResource("option_script")
+
+[node name="SettingsHint" type="Label" parent="SettingsMain"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -920.0
+offset_top = -80.0
+offset_right = 0.0
+offset_bottom = -60.0
+scale = Vector2(2, 2)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+
+[node name="Calibration" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("calibration")
+
+[node name="CalibrationTitle" type="Label" parent="Calibration"]
+unique_name_in_owner = true
+material = SubResource("golden")
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -840.0
+offset_top = -420.0
+offset_right = -600.0
+offset_bottom = -400.0
+scale = Vector2(7, 7)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+text = "CALIBRACIÓN"
+horizontal_alignment = 1
+
+[node name="CalibrationText" type="Label" parent="Calibration"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -920.0
+offset_top = -200.0
+offset_right = -460.0
+offset_bottom = -180.0
+scale = Vector2(4, 4)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+
+[node name="CalibrationDetail" type="Label" parent="Calibration"]
+unique_name_in_owner = true
+modulate = Color(1, 0.82, 0.35, 1)
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -900.0
+offset_top = -110.0
+offset_right = -300.0
+offset_bottom = -90.0
+scale = Vector2(3, 3)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+
+[node name="CalibrationResult" type="Label" parent="Calibration"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -880.0
+offset_top = -30.0
+offset_right = -660.0
+offset_bottom = -10.0
+scale = Vector2(8, 8)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+
+[node name="StartOptions" type="Control" parent="Calibration"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = 225.0
+offset_right = 400.0
+offset_bottom = 393.0
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("options")
+
+[node name="StartOption" type="Button" parent="Calibration/StartOptions"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "EMPEZAR"
+script = ExtResource("option_script")
+
+[node name="StartBackOption" type="Button" parent="Calibration/StartOptions"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "VOLVER"
+script = ExtResource("option_script")
+
+[node name="SaveOptions" type="Control" parent="Calibration"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = 225.0
+offset_right = 400.0
+offset_bottom = 477.0
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("options")
+
+[node name="SaveOption" type="Button" parent="Calibration/SaveOptions"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "GUARDAR"
+script = ExtResource("option_script")
+
+[node name="RepeatOption" type="Button" parent="Calibration/SaveOptions"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "REPETIR"
+script = ExtResource("option_script")
+
+[node name="SaveBackOption" type="Button" parent="Calibration/SaveOptions"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "VOLVER"
+script = ExtResource("option_script")
+
+[node name="Beat" type="AudioStreamPlayer" parent="Calibration"]
+unique_name_in_owner = true
+stream = ExtResource("beat")
+script = ExtResource("conductor")

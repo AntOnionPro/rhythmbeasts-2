@@ -5,6 +5,7 @@ extends RefCounted
 static var player: CharacterData
 static var rival: CharacterData
 static var stage: StageData
+static var is_practice := false
 
 ## Stage already on the screen, to start the fight over it.
 static var _stage_view: StageView
@@ -14,6 +15,7 @@ static func clear() -> void:
 	player = null
 	rival = null
 	stage = null
+	is_practice = false
 	give_stage_view(null)
 
 

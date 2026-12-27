@@ -10,6 +10,7 @@ const SELECTED_SCALE := 4.0
 const ANIMATION_TIME := 0.18
 
 var _tween: Tween
+var _is_quiet := false
 
 
 func _ready() -> void:
@@ -17,7 +18,26 @@ func _ready() -> void:
 	mouse_entered.connect(grab_focus)
 	mouse_exited.connect(release_focus)
 	focus_entered.connect(_animate_scale.bind(SELECTED_SCALE))
+	focus_entered.connect(_sound_move)
 	focus_exited.connect(_animate_scale.bind(REST_SCALE))
+
+
+## Selects it without any sound, when nobody moved to it.
+func grab_focus_quietly() -> void:
+	_is_quiet = true
+	grab_focus()
+	_is_quiet = false
+
+
+## The ones that are not available yet do nothing else.
+func _pressed() -> void:
+	var is_available: bool = (material as ShaderMaterial).get_shader_parameter("available")
+	UiSounds.play(UiSounds.choose if is_available else UiSounds.locked)
+
+
+func _sound_move() -> void:
+	if not _is_quiet:
+		UiSounds.play(UiSounds.move)
 
 
 ## Places the option so that the middle of its right edge is at [param anchor].

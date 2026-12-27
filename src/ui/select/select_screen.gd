@@ -140,6 +140,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _step(direction: int) -> void:
 	if _is_choosing():
+		UiSounds.play(UiSounds.move)
 		_move_to(posmod(_index + direction, _get_slots().size()), direction)
 
 
@@ -172,6 +173,7 @@ func _find_slot(slots: Array, data: Resource) -> int:
 
 func _point_at(index: int) -> void:
 	if _is_choosing() and index != _index:
+		UiSounds.play(UiSounds.move)
 		_move_to(index, signi(index - _index))
 
 
@@ -245,9 +247,11 @@ func _choose() -> void:
 		return
 	var slot: Resource = _get_slots()[_index]
 	if not slot:
+		UiSounds.play(UiSounds.choose)
 		_roll()
 		return
 	if not _is_slot_available(slot):
+		UiSounds.play(UiSounds.locked)
 		_shake(_get_row())
 		return
 	match phase:
@@ -261,6 +265,7 @@ func _choose() -> void:
 			_show_versus()
 		Phase.STAGE:
 			MatchSetup.stage = _stage_slots[_index]
+			UiSounds.play(UiSounds.stage)
 			_start_fight()
 
 
@@ -284,6 +289,7 @@ func _roll() -> void:
 
 
 func _hop(index: int) -> void:
+	UiSounds.play(UiSounds.move)
 	_index = index
 	_show_cursors()
 
@@ -305,8 +311,9 @@ func _shuffle_stages(beat: float) -> void:
 
 
 func _go_back() -> void:
-	if _is_rolling:
+	if _is_rolling or phase == Phase.READY:
 		return
+	UiSounds.play(UiSounds.back)
 	match phase:
 		Phase.PLAYER:
 			Transition.change_scene(MENU_SCENE, _music)
@@ -342,6 +349,7 @@ func _open_phase(next: Phase, index: int) -> void:
 
 ## The fighter hits, its side lights up and its name falls.
 func _show_chosen(side: int) -> void:
+	UiSounds.play(UiSounds.fighter)
 	_figures[side].celebrate()
 	_flash_screen(CURSOR_COLORS[PLAYER_CURSOR if side == 0 else RIVAL_CURSOR])
 	_hit_shake = 1.0
@@ -387,6 +395,7 @@ func _charge(time: float) -> void:
 
 
 func _crash() -> void:
+	UiSounds.play(UiSounds.versus)
 	_versus.show()
 	_flash_screen(Color.WHITE)
 	_hit_shake = 1.0

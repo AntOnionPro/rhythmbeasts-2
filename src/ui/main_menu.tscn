@@ -19,6 +19,7 @@
 [ext_resource type="Texture2D" path="res://assets/menu/glow/barn.png" id="14_barn"]
 [ext_resource type="Texture2D" path="res://assets/menu/glow/fireflies.png" id="15_fireflies"]
 [ext_resource type="Texture2D" path="res://assets/menu/glow/petals.png" id="16_petals"]
+[ext_resource type="PackedScene" path="res://src/ui/settings/settings_menu.tscn" id="settings"]
 
 [sub_resource type="ShaderMaterial" id="Material_background"]
 shader = ExtResource("6_reveal")
@@ -200,6 +201,13 @@ layout_mode = 0
 text = "COMBATE 1VS1"
 script = ExtResource("2_option")
 
+[node name="PracticeOption" type="Button" parent="Options"]
+unique_name_in_owner = true
+material = SubResource("Material_available")
+layout_mode = 0
+text = "PRÁCTICA"
+script = ExtResource("2_option")
+
 [node name="OnlineOption" type="Button" parent="Options"]
 material = SubResource("Material_unavailable")
 layout_mode = 0
@@ -219,7 +227,8 @@ text = "PERSONALIZAR"
 script = ExtResource("2_option")
 
 [node name="SettingsOption" type="Button" parent="Options"]
-material = SubResource("Material_unavailable")
+unique_name_in_owner = true
+material = SubResource("Material_available")
 layout_mode = 0
 text = "CONFIGURACIÓN"
 script = ExtResource("2_option")
@@ -233,5 +242,10 @@ script = ExtResource("2_option")
 
 [node name="Music" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true
+bus = &"Music"
 volume_db = -6.0
 script = ExtResource("3_conductor")
+
+[node name="SettingsMenu" parent="." instance=ExtResource("settings")]
+unique_name_in_owner = true
+layout_mode = 1
