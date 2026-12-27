@@ -9,6 +9,11 @@ const FACE_SIZE := Vector2(26, 26)
 const HIT_AREA_COLOR := Color("ffdc4a")
 const SHIELD_COLOR := Color("8fd8ff")
 const STUNNED_TINT := Color(1, 1, 1, 0.5)
+## Arrow over the puddle from which a hidden fighter will come out.
+const ARROW_Y := -60.0
+const ARROW_SIZE := Vector2(42, 48)
+const ARROW_BOUNCE := 18.0
+const ARROW_EDGE := 9.0
 ## Over the ears.
 const SIGNS_Y := -220.0
 const NO_GUARD_COLOR := Color("ff5a5a")
@@ -16,7 +21,7 @@ const NO_GUARD_COLOR := Color("ff5a5a")
 @export var color := Color.WHITE
 
 ## Art of the fighter. It may be empty.
-var skin: WolfSkin
+var skin: FighterSkin
 ## Shows the box and the hit area even if there is art.
 var shows_boxes := false
 ## Only to show its hit area.
@@ -65,6 +70,9 @@ func _set_flash(flash_color: Color) -> void:
 func _draw() -> void:
 	if not _fighter:
 		return
+	if Burrow.is_hidden(_fighter):
+		_draw_arrow()
+		return
 	var body := _to_local_rect(FightSimulation.get_body_rect(_fighter))
 	if shows_boxes or not skin:
 		_draw_boxes(body)
@@ -77,13 +85,26 @@ func _draw() -> void:
 		draw_rect(Rect2(-width / 2, SIGNS_Y - 32, width, 10), NO_GUARD_COLOR)
 
 
+## It goes down with each beat.
+func _draw_arrow() -> void:
+	var tip := Vector2(0, ARROW_Y - ARROW_BOUNCE * absf(sin(beat * PI)))
+	for edge: float in [ARROW_EDGE, 0.0]:
+		var half := ARROW_SIZE.x + edge * 1.6
+		var top := tip.y - ARROW_SIZE.y - edge
+		var points: PackedVector2Array = [
+			Vector2(-half, top), Vector2(half, top), tip + Vector2(0, edge * 1.6)
+		]
+		draw_colored_polygon(points, Color.BLACK if edge else color)
+
+
 func _draw_boxes(body: Rect2) -> void:
 	if _fighter.status == FighterState.Status.KO:
 		_draw_knocked_out(body.size)
 		return
 	if _attack:
 		_draw_attack(_to_local_rect(FightSimulation.get_attack_rect(_fighter, _attack)))
-	if special and SpecialMove.is_active(_fighter):
+	var has_area := special and not special is FireballData
+	if has_area and SpecialMove.is_active(_fighter):
 		var area := _to_local_rect(SpecialMove.get_area(_fighter, special))
 		draw_rect(area, Color(HIT_AREA_COLOR, 0.35), false, 3.0)
 	draw_rect(body, _get_body_color())

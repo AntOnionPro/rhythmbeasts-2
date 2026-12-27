@@ -37,6 +37,13 @@ var hay_beats: Array[int] = []
 var burst_steps := 0
 var burst_x := 0
 var burst_y := 0
+## Steps since some flames started, or 0, who did it, and the floors that they burn, one after
+## another. See [FloorFlames].
+var flame_steps := 0
+var flame_owner := NOBODY
+var flame_floors: Array[int] = []
+var flame_has_hit := false
+var flame_damage := 0
 ## The same seed always gives the same luck.
 var random_seed := 1
 
@@ -72,6 +79,11 @@ func copy() -> FightState:
 	other.burst_steps = burst_steps
 	other.burst_x = burst_x
 	other.burst_y = burst_y
+	other.flame_steps = flame_steps
+	other.flame_owner = flame_owner
+	other.flame_floors = flame_floors.duplicate()
+	other.flame_has_hit = flame_has_hit
+	other.flame_damage = flame_damage
 	other.random_seed = random_seed
 	for fighter in fighters:
 		other.fighters.append(fighter.copy())
@@ -86,6 +98,8 @@ func to_array() -> Array:
 	values.append(spring_steps.duplicate())
 	values.append(hay_beats.duplicate())
 	values.append_array([burst_steps, burst_x, burst_y])
+	values.append_array([flame_steps, flame_owner, flame_floors.duplicate()])
+	values.append_array([flame_has_hit, flame_damage])
 	for fighter in fighters:
 		values.append(fighter.to_array())
 	return values

@@ -9,6 +9,8 @@ const RUN_GAP := 400 * FightSimulation.UNITS_PER_PIXEL
 const HEAVY_ATTACK_CHANCE := 0.4
 const JUMP_CHANCE := 0.15
 const RETREAT_CHANCE := 0.4
+## The one of who has fire to throw from far.
+const THROWER_RETREAT_CHANCE := 0.8
 ## Beats around the target one in which it keeps blocking.
 const BLOCK_BEFORE := 0.25
 const BLOCK_AFTER := 0.4
@@ -32,6 +34,8 @@ const LAVA_MARGIN := 60 * FightSimulation.UNITS_PER_PIXEL
 @export var attacks: Array[AttackData] = []
 ## It may be empty.
 @export var special: SpecialData
+## Whether its character can go under the ground.
+@export var can_burrow := false
 @export var stage := StageData.new():
 	set(value):
 		stage = value
@@ -41,6 +45,7 @@ const LAVA_MARGIN := 60 * FightSimulation.UNITS_PER_PIXEL
 
 var random := RandomNumberGenerator.new()
 
+var _reflexes := CpuReflexes.new()
 var _plan := Plan.WAIT
 var _target_beat := 0
 var _press_beat := 0.0
@@ -58,12 +63,19 @@ var _failed: Dictionary[FloorMap.Link, int] = {}
 func take_command(state: FightState) -> FighterCommand:
 	var me := state.fighters[fighter_index]
 	var rival := state.fighters[1 - fighter_index]
+	_reflexes.random = random
+	_reflexes.data = data
+	_reflexes.update(state, me, rival)
 	if special and SpecialMove.is_active(me):
 		_plan = Plan.WAIT
-		return _continue_special(me)
+		return _continue_special(me, rival)
+	if Burrow.is_hidden(me):
+		_plan = Plan.WAIT
+		return _reflexes.take_hidden_command(me)
 	var beat := conductor.get_beat_position()
 	# Halfway between two beats it chooses what to do on the next one.
-	if roundi(beat) != _target_beat:
+	var is_new_beat := roundi(beat) != _target_beat
+	if is_new_beat:
 		_target_beat = roundi(beat)
 		_can_climb = true
 		if _wants_special(me, rival):
@@ -85,18 +97,36 @@ func take_command(state: FightState) -> FighterCommand:
 			_plan = Plan.WAIT
 			command.jump = true
 		Plan.SPECIAL:
-			if _can_scratch(me, rival, special.reach):
-				command.special = SpecialMove.Hand.FIRST
-	_change_floor(command, me, rival)
+			_start_special(command, me, rival)
+	_change_floor(command, state)
 	command.move = _avoid_lava(command.move, me, state)
+	if _reflexes.wants_to_block(me, rival):
+		command.block = true
+		command.attack = 0
+	if is_new_beat and can_burrow and Burrow.can_start(state, me, stage):
+		command.drop = command.drop or _reflexes.wants_to_burrow(state, me, rival)
 	return command
+
+
+func _start_special(command: FighterCommand, me: FighterState, rival: FighterState) -> void:
+	var fireball := special as FireballData
+	if fireball:
+		command.charge = _reflexes.can_throw(me, rival, fireball)
+	elif _can_scratch(me, rival, special.reach):
+		command.special = SpecialMove.Hand.FIRST
 
 
 ## Decides with the rival a bit farther than its claws reach, since it gets closer meanwhile.
 func _wants_special(me: FighterState, rival: FighterState) -> bool:
-	if not special or me.meter < SPECIAL_METER or me.status == FighterState.Status.HIT:
+	if not special or me.status == FighterState.Status.HIT:
 		return false
-	return _can_scratch(me, rival, special.reach * 2) and random.randf() < data.special_chance
+	var fireball := special as FireballData
+	if fireball:
+		if not _reflexes.can_throw(me, rival, fireball):
+			return false
+	elif me.meter < SPECIAL_METER or not _can_scratch(me, rival, special.reach * 2):
+		return false
+	return random.randf() < data.special_chance
 
 
 func _can_scratch(me: FighterState, rival: FighterState, reach: int) -> bool:
@@ -105,8 +135,12 @@ func _can_scratch(me: FighterState, rival: FighterState, reach: int) -> bool:
 
 
 ## Presses the other key at its own speed. It does not waste the bar on the air nor on a guard.
-func _continue_special(me: FighterState) -> FighterCommand:
+func _continue_special(me: FighterState, rival: FighterState) -> FighterCommand:
 	var command := FighterCommand.new()
+	var fireball := special as FireballData
+	if fireball:
+		command.charge = _reflexes.keeps_charging(me, rival, fireball)
+		return command
 	var is_useful := not me.special_swipes or me.special_contact == FighterState.Contact.HIT
 	if is_useful and me.special_gap <= special.max_gap_steps - data.special_press_steps:
 		var is_first := me.special_key == SpecialMove.Hand.FIRST
@@ -126,12 +160,17 @@ func _choose_plan(me: FighterState) -> void:
 		var error := random.randfn(0.0, data.timing_error_ms / 1000.0)
 		error /= BeatClock.seconds_per_beat(conductor.bpm)
 		_press_beat = _target_beat + clampf(error, -MAX_ERROR_BEATS, MAX_ERROR_BEATS)
-	elif random.randf() < RETREAT_CHANCE:
+	elif random.randf() < (THROWER_RETREAT_CHANCE if _has_fire(me) else RETREAT_CHANCE):
 		_plan = Plan.RETREAT
 	elif random.randf() < JUMP_CHANCE:
 		_plan = Plan.JUMP
 	else:
 		_plan = Plan.WAIT
+
+
+func _has_fire(me: FighterState) -> bool:
+	var fireball := special as FireballData
+	return fireball and FireballMove.can_start(me, fireball)
 
 
 func _press_attack(command: FighterCommand, state: FightState) -> void:
@@ -173,14 +212,23 @@ func _get_gap(me: FighterState, rival: FighterState) -> int:
 	return absi(rival.x - me.x) - FightSimulation.BODY_WIDTH
 
 
-## Follows the rival to another floor. It jumps and drops once per beat at most.
-func _change_floor(command: FighterCommand, me: FighterState, rival: FighterState) -> void:
+## Follows the rival to another floor, or leaves the one that burns. It jumps and drops once per
+## beat at most.
+func _change_floor(command: FighterCommand, state: FightState) -> void:
+	var me := state.fighters[fighter_index]
+	var rival := state.fighters[1 - fighter_index]
+	var burning := _reflexes.get_burning_floors(state)
 	if me.on_floor and (rival.on_floor or not _link):
 		var from := _map.find_floor(me)
 		var to := _map.find_floor(rival)
 		_check_jump(from)
 		_link = null
-		if from >= 0 and to >= 0 and from != to:
+		if from in burning:
+			_link = _map.find_escape(from, burning, me.x)
+		elif to in burning:
+			# It waits for the rival outside of the fire.
+			command.move = 0
+		elif from >= 0 and to >= 0 and from != to:
 			if not _is_beside_small_floor(to, me, rival):
 				_link = _find_free_link(from, to, rival)
 			if not _link:

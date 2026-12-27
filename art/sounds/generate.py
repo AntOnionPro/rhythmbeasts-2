@@ -129,6 +129,32 @@ SOUNDS = {
         (swell(noise(sweep(1200, 6500, 0.8)), 0.15), 0.8, 0.02),
         (fade(noise(sweep(9000, 2000, 0.25)), 14), 0.7, 0),
     ),
+    # El Cerdo: junta el fuego, lo lanza, revienta, arde un piso y chapotea.
+    "fire_charge": lambda: mix(
+        (swell(square(sweep(110, 520, 0.7, 0.6), 0.25), 0.8), 0.35, 0),
+        (swell(noise(sweep(700, 5200, 0.75)), 0.8), 0.9, 0),
+    ),
+    "fire_throw": lambda: mix(
+        (fade(square(sweep(880, 140, 0.28, 2), 0.25), 11), 0.55, 0),
+        (swell(noise(sweep(8000, 1600, 0.4)), 0.12), 1.0, 0),
+    ),
+    "fire_hit": lambda: mix(
+        (fade(triangle(sweep(230, 42, 0.4, 3)), 9), 1.0, 0),
+        (fade(noise(sweep(8500, 1100, 0.45)), 11), 0.95, 0),
+        (fade(square(sweep(330, 80, 0.12, 2), 0.25), 24), 0.35, 0),
+    ),
+    "flames": lambda: mix(
+        (swell(noise(sweep(1500, 5200, 0.5)), 0.2), 0.9, 0),
+        (swell(noise(sweep(5200, 1300, 1.5)), 0.15), 0.55, 0.3),
+        (fade(triangle(sweep(170, 46, 0.6, 2)), 6), 0.8, 0),
+    ),
+    "mud": lambda: mix(
+        *[
+            (fade(sine(sweep(f, f * 2.1, 0.09)), 26), 0.8, at)
+            for f, at in [(150, 0.0), (210, 0.07), (120, 0.13), (260, 0.2)]
+        ],
+        (swell(noise(sweep(900, 2600, 0.3)), 0.2), 0.7, 0),
+    ),
     "guard_break": lambda: mix(
         (fade(square(sweep(1100, 90, 0.45, 2), 0.25), 6), 0.6, 0),
         (fade(noise(sweep(11000, 1200, 0.5, 2)), 8), 0.9, 0),

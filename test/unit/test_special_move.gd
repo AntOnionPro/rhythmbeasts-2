@@ -336,9 +336,9 @@ func test_the_wolf_uses_an_arm_in_each_swipe() -> void:
 	var frames: Array[int] = []
 	for i in 40:
 		_spam(1)
-		var frame := WolfFrames.get_frame(_player, null, 0.0, 0.0, 0.0) - WolfFrames.SPECIAL
+		var frame := WolfFrames.get_special_frame(_player) - WolfFrames.SPECIAL
 		if not frames or frames.back() != frame:
 			frames.append(frame)
 	assert_eq(frames.slice(0, 9), [0, 1, 2, 3, 4, 1, 2, 3, 4] as Array[int])
 	_advance(DATA.max_gap_steps)
-	assert_eq(WolfFrames.get_frame(_player, null, 0.0, 0.0, 0.0), WolfFrames.SPECIAL + 5)
+	assert_eq(WolfFrames.get_special_frame(_player), WolfFrames.SPECIAL + 5)

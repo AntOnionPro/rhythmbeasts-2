@@ -13,7 +13,7 @@ dest_files=["res://.godot/imported/cerezos_y_bambu.ogg-ed78afcfeb640a169a5c60801
 [params]
 
 loop=false
-loop_offset=0
+loop_offset=0.232
 bpm=0
 beat_count=0
 bar_beats=4

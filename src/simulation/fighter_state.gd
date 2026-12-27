@@ -4,10 +4,27 @@ extends RefCounted
 ## Distances are in hundredths of a pixel and times in steps.
 
 ## Being in the air is being free without touching the floor.
-enum Status { FREE, ATTACKING, BLOCKING, HIT, LAUNCHED, KO, SPECIAL }
+enum Status {
+	FREE,
+	ATTACKING,
+	BLOCKING,
+	HIT,
+	LAUNCHED,
+	KO,
+	SPECIAL,
+	## Raising the arms to start a combo of the song.
+	CASTING,
+	DIVING,
+	## Under the ground.
+	BURROWED,
+	EMERGING,
+}
 enum Contact { NONE, HIT, BLOCKED }
 
 const MAX_HEALTH := 300
+
+## Its place in the fight, to find the data of its character.
+var index := 0
 
 ## Middle of the feet. As in Godot, y grows downwards.
 var x := 0
@@ -26,7 +43,7 @@ var tap_steps := 0
 var health := MAX_HEALTH
 var rounds_won := 0
 var status := Status.FREE
-## Steps left to recover, when hit or launched.
+## Steps left of the status, if it ends by itself.
 var status_steps := 0
 
 ## Number of the attack being done, or 0.
@@ -58,6 +75,9 @@ var guard_memory_steps := 0
 ## Steps left without being able to block.
 var guard_lock_steps := 0
 
+## Steps that it has been trying to block, for the ones who are slow to do it.
+var guard_wait := 0
+
 ## Steps left without being burnt again by the lava.
 var burn_steps := 0
 ## Whether the next hit does nothing.
@@ -82,9 +102,24 @@ var special_rest := 0
 ## Speed at which the special move of the rival takes it.
 var drag_speed := 0
 
+## Steps that it has been charging its fire.
+var charge_steps := 0
+## Fire already thrown: its middle, its speed, or 0 if there is none, and its steps of charge.
+var ball_x := 0
+var ball_y := 0
+var ball_speed := 0
+var ball_power := 0
+## Steps since it hit, or 0 if it is not seen anymore.
+var ball_burst_steps := 0
+
+## Times that it has gone under the ground in this round, and beats left to come out.
+var burrow_count := 0
+var burrow_beats := 0
+
 
 func copy() -> FighterState:
 	var other := FighterState.new()
+	other.index = index
 	other.x = x
 	other.y = y
 	other.velocity_y = velocity_y
@@ -128,12 +163,22 @@ func copy() -> FighterState:
 	other.special_contact = special_contact
 	other.special_rest = special_rest
 	other.drag_speed = drag_speed
+	other.guard_wait = guard_wait
+	other.charge_steps = charge_steps
+	other.ball_x = ball_x
+	other.ball_y = ball_y
+	other.ball_speed = ball_speed
+	other.ball_power = ball_power
+	other.ball_burst_steps = ball_burst_steps
+	other.burrow_count = burrow_count
+	other.burrow_beats = burrow_beats
 	return other
 
 
 ## Returns every value, to compare or send states.
 func to_array() -> Array:
 	return [
+		index,
 		x,
 		y,
 		velocity_y,
@@ -177,4 +222,13 @@ func to_array() -> Array:
 		special_contact,
 		special_rest,
 		drag_speed,
+		guard_wait,
+		charge_steps,
+		ball_x,
+		ball_y,
+		ball_speed,
+		ball_power,
+		ball_burst_steps,
+		burrow_count,
+		burrow_beats,
 	]

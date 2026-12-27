@@ -5,6 +5,8 @@ const MENU_SCENE := "res://src/ui/main_menu.tscn"
 const SELECT_SCENE := "res://src/ui/select/select_screen.tscn"
 const CALIBRATION_STEP_MS := 5
 const INTRO_BEATS := 4
+## The fire is charged by holding both keys, and the claws are pressed in turns.
+const ATTACKS_TEXT := "GOLPES: J I    ESPECIAL: %s    BLOQUEAR: P    REINICIAR: F4    CAJAS: F5"
 const RIVAL_TEXTS: Dictionary[TrainingController.Mode, String] = {
 	TrainingController.Mode.STILL: "QUIETO",
 	TrainingController.Mode.BLOCK: "BLOQUEA",
@@ -35,10 +37,6 @@ const BURN_FLASH := Color("ff8a2a")
 @export var stage: StageData
 @export var character: CharacterData
 
-## Both fighters have the same ones until there are more characters.
-var attacks: Array[AttackData] = []
-var special: SpecialData
-
 var _characters: Array[CharacterData] = []
 
 var _simulation: FightSimulation
@@ -46,6 +44,8 @@ var _rules: MatchRules
 var _state: FightState
 var _previous: FightState
 var _stage_view: StageView
+## What the moves of each fighter leave on the stage, or null.
+var _effects: Array[FighterEffects] = []
 var _shake := 0.0
 var _shake_offset := Vector2.ZERO
 ## Only when coming from the selection, until the first round starts.
@@ -89,16 +89,16 @@ func _ready() -> void:
 	)
 	_simulation = FightSimulation.new(
 		_create_judge(difficulty),
-		attacks,
+		_characters[0].attacks,
 		_rules,
 		stage,
-		_create_judge(Settings.DIFFICULTIES[Settings.NORMAL]),
-		special
+		_create_judge(Settings.DIFFICULTIES[Settings.NORMAL])
 	)
 	_simulation.set_characters(_characters)
 	_cpu.data = difficulty.cpu
-	_cpu.attacks = attacks
-	_cpu.special = special
+	_cpu.attacks = _characters[1].attacks
+	_cpu.special = _characters[1].special
+	_cpu.can_burrow = _characters[1].can_burrow
 	_cpu.stage = stage
 	_meter.window_ms = difficulty.window_ms
 	_meter.range_ms = beat_length * 1000.0 / 2.0
@@ -127,19 +127,19 @@ func _ready() -> void:
 
 func _create_judge(difficulty: DifficultyData) -> BeatJudge:
 	var first_beat_ms := roundi(song.first_beat * 1000.0)
-	return BeatJudge.new(roundi(song.bpm), first_beat_ms, difficulty.window_ms)
+	return BeatJudge.new(song.bpm, first_beat_ms, difficulty.window_ms)
 
 
 func _prepare_match() -> void:
 	if MatchSetup.stage:
 		stage = MatchSetup.stage
+	if stage.song:
+		song = stage.song
 	var player := MatchSetup.player if MatchSetup.player else character
 	var rival := MatchSetup.rival if MatchSetup.rival else character
-	attacks = player.attacks
-	special = player.special
-	for view in _views:
-		view.special = special
 	_characters = [player, rival]
+	for i in _views.size():
+		_views[i].special = _characters[i].special
 	_comic.set_characters(_characters)
 	_views[0].set_character(player, false)
 	_views[1].set_character(rival, player == rival)
@@ -151,6 +151,13 @@ func _prepare_match() -> void:
 	else:
 		_stage_view = stage.scene.instantiate()
 	_world.add_child(_stage_view)
+	for data in _characters:
+		var effects: FighterEffects
+		if data.effects:
+			effects = data.effects.instantiate()
+			effects.stage = stage
+			_world.add_child(effects)
+		_effects.append(effects)
 
 
 func _physics_process(_delta: float) -> void:
@@ -220,7 +227,10 @@ func _show_state() -> void:
 		weight = _finish.get_step_part()
 	for i in _views.size():
 		var fighter := _state.fighters[i]
-		var attack := attacks[fighter.attack - 1] if fighter.attack else null
+		var attack := _characters[i].attacks[fighter.attack - 1] if fighter.attack else null
+		if _effects[i]:
+			_effects[i].show_state(_previous, _state, i, weight)
+			_effects[i].modulate.a = 1.0 - _results.amount
 		_views[i].beat = _meter.beat
 		if _entrance:
 			var before := _entrance.get_previous_fighter(fighter)
@@ -373,6 +383,8 @@ func _set_state(state: FightState) -> void:
 		hud.show_damage(0)
 	_update_rival_label()
 	_practice.visible = _is_training()
+	var holds := _characters[0].special is FireballData
+	%AttacksLabel.text = ATTACKS_TEXT % ("MANTÉN O K" if holds else "O K")
 	_meter.shows_history = _is_training()
 	for hud in _huds:
 		hud.show_details(_is_training())
@@ -456,7 +468,8 @@ func _show_event(event: FightEvent) -> void:
 			victim.flash(HIT_FLASH, time)
 		FightEvent.Type.SONG_COMBO:
 			_huds[event.fighter].add_damage(event.damage)
-			victim.flash(BURN_FLASH)
+			if event.damage:
+				victim.flash(BURN_FLASH)
 			_shake = BURST_SHAKE
 			if event.fighter == 0:
 				_guide.complete()
@@ -487,7 +500,8 @@ func _show_event(event: FightEvent) -> void:
 func _open_comic_finish(event: FightEvent) -> void:
 	var winner := 1 - event.fighter
 	var fighter := _state.fighters[winner]
-	if _finish.is_final and (fighter.attack or SpecialMove.is_active(fighter)):
+	var is_hit := fighter.attack or SpecialMove.is_active(fighter) or fighter.ball_burst_steps == 1
+	if _finish.is_final and is_hit:
 		_comic.open_finish(winner)
 
 

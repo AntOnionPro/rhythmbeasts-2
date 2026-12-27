@@ -44,6 +44,11 @@
 [ext_resource type="Resource" path="res://data/sounds/burn.tres" id="sound_burn"]
 [ext_resource type="Resource" path="res://data/sounds/hay_take.tres" id="sound_hay_take"]
 [ext_resource type="Resource" path="res://data/sounds/hay_break.tres" id="sound_hay_break"]
+[ext_resource type="Resource" path="res://data/sounds/fire_charge.tres" id="sound_fire_charge"]
+[ext_resource type="Resource" path="res://data/sounds/fire_throw.tres" id="sound_fire_throw"]
+[ext_resource type="Resource" path="res://data/sounds/fire_hit.tres" id="sound_fire_hit"]
+[ext_resource type="Resource" path="res://data/sounds/flames.tres" id="sound_flames"]
+[ext_resource type="Resource" path="res://data/sounds/mud.tres" id="sound_mud"]
 
 [sub_resource type="ShaderMaterial" id="golden"]
 shader = ExtResource("golden_shader")
@@ -123,8 +128,8 @@ script = ExtResource("2_conductor")
 [node name="Sounds" type="Node" parent="."]
 unique_name_in_owner = true
 script = ExtResource("sounds")
-swings = Array[ExtResource("sound_data")]([ExtResource("sound_swing_1"), ExtResource("sound_swing_2"), ExtResource("sound_special_swing")])
-hits = Array[ExtResource("sound_data")]([ExtResource("sound_hit_1"), ExtResource("sound_hit_2"), ExtResource("sound_special_hit")])
+swings = Array[ExtResource("sound_data")]([ExtResource("sound_swing_1"), ExtResource("sound_swing_2"), ExtResource("sound_special_swing"), ExtResource("sound_fire_throw")])
+hits = Array[ExtResource("sound_data")]([ExtResource("sound_hit_1"), ExtResource("sound_hit_2"), ExtResource("sound_special_hit"), ExtResource("sound_fire_hit")])
 on_time = ExtResource("sound_on_time")
 block = ExtResource("sound_block")
 guard_break = ExtResource("sound_guard_break")
@@ -135,6 +140,9 @@ lava_fall = ExtResource("sound_lava_fall")
 burn = ExtResource("sound_burn")
 hay_take = ExtResource("sound_hay_take")
 hay_break = ExtResource("sound_hay_break")
+charge = ExtResource("sound_fire_charge")
+flames = ExtResource("sound_flames")
+mud = ExtResource("sound_mud")
 
 [node name="Player" type="Node" parent="." node_paths=PackedStringArray("conductor")]
 unique_name_in_owner = true

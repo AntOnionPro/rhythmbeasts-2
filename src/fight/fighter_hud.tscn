@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://src/fight/fighter_hud.gd" id="1_hud"]
 [ext_resource type="FontFile" path="res://assets/fonts/menu/menu_font.fnt" id="font"]
-[ext_resource type="Shader" path="res://src/characters/wolf/flash.gdshader" id="face"]
+[ext_resource type="Shader" path="res://src/characters/flash.gdshader" id="face"]
 
 [sub_resource type="ShaderMaterial" id="material"]
 resource_local_to_scene = true

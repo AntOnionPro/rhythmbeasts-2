@@ -35,8 +35,7 @@ var _links: Array[Array] = []
 
 func _init(stage: StageData) -> void:
 	_stage = stage
-	floors.append(Rect2i(0, stage.floor_y, stage.width, 1))
-	floors.append_array(stage.platforms)
+	floors = stage.get_floors()
 	for i in floors.size():
 		_links.append(_find_links(i))
 		for link: Link in _links[i]:
@@ -68,6 +67,20 @@ func find_link(from: int, to: int, avoided: Array[Link] = []) -> Link:
 				return first[to]
 			pending.append(link.to)
 	return null
+
+
+## Returns the closest way to a floor that is not one of [param burning], or null.
+func find_escape(from: int, burning: Array[int], x: int) -> Link:
+	var best: Link
+	var best_distance := -1
+	for link: Link in _links[from]:
+		if link.to in burning:
+			continue
+		for start in link.starts:
+			if best_distance < 0 or absi(start - x) < best_distance:
+				best = link
+				best_distance = absi(start - x)
+	return best
 
 
 ## Returns the closest place of a floor in which it can land.

@@ -108,3 +108,4 @@ func _start_round(state: FightState) -> void:
 	state.spring_steps.clear()
 	state.hay_beats.clear()
 	state.burst_steps = 0
+	FloorFlames.stop(state)

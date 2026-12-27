@@ -36,6 +36,9 @@ func take_command() -> FighterCommand:
 	var command := _next
 	command.move = roundi(Input.get_axis(&"move_left", &"move_right"))
 	command.block = Input.is_action_pressed(&"block")
+	command.charge = SPECIALS.all(
+		func(action: StringName) -> bool: return Input.is_action_pressed(action)
+	)
 	if _specials:
 		command.special = _specials.pop_front()
 	_next = FighterCommand.new()

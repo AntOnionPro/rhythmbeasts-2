@@ -1,0 +1,94 @@
+class_name CpuReflexes
+extends RefCounted
+## What the CPU does about the fire and the mud. It decides once for each danger whether it
+## notices it, so that the easy ones fall for it more often.
+
+const PX := FightSimulation.UNITS_PER_PIXEL
+## How close the fire has to be to cover itself.
+const BALL_DISTANCE := 460 * PX
+## Closer than this, it is better to hit than to charge the fire.
+const BALL_GAP := 230 * PX
+const BALL_FLOOR_GAP := 100 * PX
+const DODGE_BONUS := 0.25
+const BURROW_CHANCE := 0.3
+## Beats left under the ground with which it comes out.
+const EMERGE_BEATS := 2
+const SWITCH_CHANCE := 0.3
+
+var random: RandomNumberGenerator
+var data: CpuData
+
+var _blocks_ball := false
+var _had_ball := false
+var _dodges_flames := false
+var _flame_count := 0
+var _charge_goal := 0
+var _last_beats := 0
+
+
+## Must be called on each step.
+func update(state: FightState, me: FighterState, rival: FighterState) -> void:
+	var has_ball := rival.ball_speed != 0
+	if has_ball and not _had_ball:
+		_blocks_ball = random.randf() < data.defense
+	_had_ball = has_ball
+	var count := state.flame_floors.size() if state.flame_owner == rival.index else 0
+	if count > _flame_count:
+		_dodges_flames = random.randf() < data.defense + DODGE_BONUS
+	_flame_count = count
+	if not SpecialMove.is_active(me):
+		_charge_goal = 0
+
+
+func wants_to_block(me: FighterState, rival: FighterState) -> bool:
+	if not _blocks_ball or not rival.ball_speed:
+		return false
+	var distance := me.x - rival.ball_x
+	return signi(distance) == signi(rival.ball_speed) and absi(distance) < BALL_DISTANCE
+
+
+## Returns the floors that it does not want to step on now.
+func get_burning_floors(state: FightState) -> Array[int]:
+	var floors: Array[int] = []
+	if not _flame_count or not _dodges_flames:
+		return floors
+	for i in state.flame_floors.size():
+		if FloorFlames.get_phase(state, i) != FloorFlames.Phase.NONE:
+			floors.append(state.flame_floors[i])
+	return floors
+
+
+func can_throw(me: FighterState, rival: FighterState, fireball: FireballData) -> bool:
+	return (
+		me.on_floor
+		and FireballMove.can_start(me, fireball)
+		and not Burrow.is_hidden(rival)
+		and absi(rival.x - me.x) > BALL_GAP
+		and absi(rival.y - me.y) < BALL_FLOOR_GAP
+	)
+
+
+## Returns whether it keeps charging. It throws it before if the rival gets close.
+func keeps_charging(me: FighterState, rival: FighterState, fireball: FireballData) -> bool:
+	if me.special_rest:
+		return false
+	if not _charge_goal:
+		_charge_goal = random.randi_range(fireball.min_charge_steps, fireball.max_charge_steps)
+	return me.charge_steps < _charge_goal and absi(rival.x - me.x) > BALL_GAP
+
+
+## Goes under the ground to get away from a rival who is close.
+func wants_to_burrow(state: FightState, me: FighterState, rival: FighterState) -> bool:
+	var is_close := absi(rival.x - me.x) < BALL_GAP
+	return is_close and state.is_fighting() and random.randf() < BURROW_CHANCE
+
+
+## It may change its mind about the puddle once per beat.
+func take_hidden_command(me: FighterState) -> FighterCommand:
+	var command := FighterCommand.new()
+	if me.burrow_beats != _last_beats:
+		_last_beats = me.burrow_beats
+		if random.randf() < SWITCH_CHANCE:
+			command.move = random.randi_range(0, 1) * 2 - 1
+	command.jump = me.burrow_beats <= EMERGE_BEATS
+	return command

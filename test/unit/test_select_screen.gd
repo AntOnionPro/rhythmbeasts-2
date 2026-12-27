@@ -4,6 +4,7 @@ const SELECT_SCENE := preload("res://src/ui/select/select_screen.tscn")
 const LAVA := 0
 ## Between two pictures at each side.
 const RANDOM := 2
+const PIG := 3
 
 var _screen: Control
 
@@ -45,7 +46,7 @@ func test_chooses_fighter_rival_and_stage() -> void:
 func test_what_is_locked_cannot_be_chosen() -> void:
 	for i in range(1, 5):
 		_press("ui_right")
-		if i == RANDOM:
+		if i in [RANDOM, PIG]:
 			continue
 		_press("ui_accept")
 		assert_null(MatchSetup.player)
@@ -54,6 +55,19 @@ func test_what_is_locked_cannot_be_chosen() -> void:
 			assert_eq(_screen.get_node(label).text, "?", label)
 	_press("ui_right")
 	assert_eq(_screen.get_node("%PlayerName").text, "LOBO", "it goes around")
+
+
+func test_each_player_can_choose_a_different_fighter() -> void:
+	for i in PIG:
+		_press("ui_right")
+	assert_eq(_screen.get_node("%PlayerName").text, "CERDO")
+	_press("ui_accept")
+	assert_eq(MatchSetup.player.title, "CERDO")
+	for i in 5:
+		if _screen.get_node("%RivalName").text != "LOBO":
+			_press("ui_right")
+	_press("ui_accept")
+	assert_eq(MatchSetup.rival.title, "LOBO")
 
 
 func test_goes_back_one_step() -> void:

@@ -6,10 +6,16 @@ extends Resource
 ## Whether it can be chosen. The others are shown locked.
 @export var is_available := false
 @export var attacks: Array[AttackData] = []
+## Steps that it takes to be covered since the key is held.
+@export var block_delay_steps := 0
+## Whether it can go under the ground from a puddle.
+@export var can_burrow := false
 ## Move that spends the bar. It may be empty.
 @export var special: SpecialData
-## Art of the fighter, that must be a [WolfSkin] until there are more.
+## Art of the fighter, that must be a [FighterSkin].
 @export var skin: PackedScene
+## What it leaves on the stage, that must be a [FighterEffects]. It may be empty.
+@export var effects: PackedScene
 ## Face shown during the fight.
 @export var portrait: Texture2D
 

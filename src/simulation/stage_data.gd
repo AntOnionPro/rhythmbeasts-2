@@ -13,6 +13,8 @@ extends Resource
 
 @export var width := 1920
 @export var floor_y := 860
+## Heard in the fight. Without it, the one of the scene.
+@export var song: SongData
 ## Distance from the middle to each fighter when a round starts, or 0 for a fifth of the width.
 @export var start_distance := 0
 ## Floors over the main one. Only their top can be stepped on, and it is crossed when
@@ -47,6 +49,13 @@ func get_floor_y(x: int, y: int) -> int:
 		if top >= y and top < closest and is_over(platform, x):
 			closest = top
 	return closest
+
+
+## Returns the main floor and then the platforms.
+func get_floors() -> Array[Rect2i]:
+	var floors: Array[Rect2i] = [Rect2i(0, floor_y, width, 1)]
+	floors.append_array(platforms)
+	return floors
 
 
 ## Returns the spring under some feet, in units of the simulation, or -1.

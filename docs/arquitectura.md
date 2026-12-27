@@ -81,10 +81,16 @@ stateDiagram-v2
     Libre --> Golpeado: recibe daño
     Aire --> Golpeado: recibe daño
     Atacando --> Golpeado: recibe daño
-    Libre --> Especial: teclas alternadas
+    Libre --> Especial: teclas alternadas o presionadas
     Especial --> Libre: termina
     Especial --> Golpeado: recibe daño
     Golpeado --> Libre: se recupera
+    Atacando --> Invocando: completa el combo de las llamas
+    Invocando --> Libre: termina
+    Libre --> Hundiéndose: baja sobre el lodo
+    Hundiéndose --> BajoTierra
+    BajoTierra --> Saliendo: elige o pasan 4 beats
+    Saliendo --> Libre: termina
     Golpeado --> KO: vida en 0
     Bloqueando --> KO: vida en 0
 ```
@@ -123,6 +129,14 @@ daño = daño base × porcentaje / 100           (/ 3 si el rival bloquea)
 - Cada tecla alternada deja un arañazo pendiente, que sale cuando pasó el tiempo mínimo desde el anterior. Así la velocidad de las teclas manda, pero con un tope igual para todos.
 - El rival atrapado se mueve con `drag_speed`, la misma velocidad que el atacante, y no puede caer de una orilla antes que él.
 - Los arañazos usan los eventos `HIT` y `BLOCK` con el golpe 3.
+
+**Reglas del Cerdo:** cada una tiene su clase y solo usa `FightState` y `FighterState`.
+
+- `FireballMove` carga y lanza el fuego, con los valores de `FireballData`, que extiende `SpecialData`. Usa el golpe 4 en los eventos.
+- `FloorFlames` lleva los pisos que arden (`flame_floors`) y su paso (`flame_steps`). Empieza cuando se completa un `SongPattern` con el efecto `FLAMES`.
+- `Burrow` lleva el viaje bajo tierra. Mientras está dentro, `x` es la del charco donde está la flecha.
+
+`FightSimulation.set_characters` da a cada peleador los golpes, el especial y las reglas de su personaje.
 
 ### 3.6 Partida
 
@@ -172,7 +186,7 @@ var position := (
 ### 4.2 Juicio de los golpes
 
 1. Al presionar un golpe, `PlayerController` pide a `Conductor` la posición de la canción, le resta la calibración y la guarda en la orden.
-2. Dentro de la simulación, `BeatJudge` la compara con el beat más cercano y decide si entra en la ventana.
+2. Dentro de la simulación, `BeatJudge` la compara con el beat más cercano y decide si entra en la ventana. Cuenta los BPM en décimas, para las canciones que no tienen un número entero.
 
 Se juzga **cuando se presiona**, no cuando el golpe impacta: así un golpe lento y uno rápido se tocan igual. Las ventanas son ±120 ms (fácil), ±80 ms (normal) y ±50 ms (difícil).
 
@@ -193,7 +207,7 @@ Como el momento viaja dentro de la orden, ambos equipos obtienen el mismo result
 2. Los golpes sobre el beat valen siempre. Uno a medio beat vale solo si algún patrón en curso lo espera ahí; si no, está fuera de tiempo.
 3. Si el siguiente golpe no coincide con un patrón, ese patrón se descarta. El combo sigue mientras el golpe sea válido.
 4. Cuando un patrón espera un medio beat, la ventana entre esa nota y sus beats vecinos es `min(ventana de la dificultad, 1/4 de beat)`. A 140 BPM, como máximo ±107 ms.
-5. Un golpe del patrón debe sumar al combo para avanzar. Al completarlo se aplica el daño extra, el rival sale hacia arriba y se emite `SONG_COMBO` para el escenario.
+5. Un golpe del patrón debe sumar al combo para avanzar. Al completarlo se aplica su efecto (el rival sale hacia arriba con daño extra, o arden los pisos) y se emite `SONG_COMBO` para el escenario.
 6. El golpe que aún no conecta también cuenta para saber qué nota sigue, porque la siguiente se puede presionar antes.
 
 Los patrones están en `StageData`, porque cada escenario tiene su canción. `FighterState.pattern_hits` guarda los medios beats de los últimos golpes: con ellos se siguen todos los patrones a la vez.
@@ -239,14 +253,14 @@ Son recursos de Godot (`.tres`) con clases propias que extienden `Resource`:
 | Recurso | Contenido |
 |---|---|
 | `SongData` | Audio, BPM, inicio del primer beat, beat en que empieza la pelea de cada round, partes intensas en beats, género y audio del choque |
-| `SongPattern` | Nombre, personaje, momento de cada golpe en medios beats y daño extra de un combo de la canción |
+| `SongPattern` | Nombre, personaje, momento de cada golpe en medios beats, efecto y daño de un combo de la canción |
 | `AttackData` | Daño base, pasos de cada fase del golpe, alcance y tiempo de espera |
 | `SpecialData` | Golpes para llenar la barra, lo que da la lava, y duración, daño, alcance, velocidad y pausas del golpe especial |
 | `CpuData` | Agresividad, defensa y error de ritmo de la CPU, y cuánto y qué tan rápido usa el golpe especial |
 | `DifficultyData` | Nombre, color, ventana del jugador y `CpuData` |
-| `CharacterData` | Nombre, velocidad, salto, sus `AttackData`, su `SpecialData`, su escena visual, sus frases y sus dibujos de cómic |
+| `CharacterData` | Nombre, velocidad, salto, sus `AttackData`, su `SpecialData`, cuánto tarda en cubrirse, si va bajo tierra, su escena visual, la de sus efectos, sus frases y sus dibujos de cómic |
 | `SoundData` | Archivo, volumen, variación de tono y voces de un efecto |
-| `StageData` | Nombre, género, consejo, escena visual, combos de su canción y rectángulos de pisos, cascadas de lava, impulsos para saltar, tambor o campana, lodo y paja |
+| `StageData` | Nombre, género, consejo, escena visual, canción, combos y rectángulos de pisos, cascadas de lava, impulsos para saltar, tambor o campana, lodo y paja |
 
 - El menú elige al azar una de las canciones de su lista, y sus luces siguen las partes intensas de cada una. Para agregar otra basta con crear su `SongData` y añadirla a la lista en `main_menu.tscn`.
 - Las canciones deben tener **BPM constante**, y no más de 180 para que el pulso no pase de 3 destellos por segundo. Si una generada con Suno varía, se corrige o se descarta.
@@ -262,13 +276,13 @@ assets/          fuentes, música, sonidos e imágenes
 data/            recursos .tres: canciones, sonidos, golpes, personajes y escenarios
 src/
   simulation/    FightSimulation, FightState, MatchRules, BeatJudge, PatternTracker, ComboTracker,
-                 DamageCalculator, SpecialMove
+                 DamageCalculator, SpecialMove, FireballMove, FloorFlames, Burrow
   input/         FighterCommand, PlayerController, CpuController, TrainingController
   rhythm/        Conductor, SongClock, BeatClock
   audio/         efectos de sonido
   comic/         letras, globos y viñetas del inicio y del final
   fight/         escena de combate, vistas, HUD, pausa, golpe final y resultados
-  characters/    vista de cada personaje
+  characters/    FighterSkin y FighterFrames, comunes, y la vista y los efectos de cada personaje
   stages/        vista de cada escenario
   ui/            menú, elección de peleador y escenario, transiciones, configuración y piezas comunes
 test/unit/       pruebas
@@ -339,6 +353,7 @@ La dificultad también vive en `Settings`: se cambia al elegir rival, y la pelea
 | Efectos de cómic | GUT: frases completas, orden, saltos y que la pelea no avance |
 | Combos de la canción | GUT: con cada ventana, desde cualquier beat, con golpes bloqueados y sin premiar machacar |
 | Barra y golpe especial | GUT: cómo sube, defensa, orillas, lava, CPU y copiar el estado a la mitad |
+| Cerdo | GUT: carga, defensa, pisos que arden, charcos, CPU y copiar el estado a la mitad |
 | Pausa, golpe final y resultados | GUT: no cambian la pelea y vuelven a su estado normal |
 | Diversión y balance | Jugando |
 

@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="FireballData" format=3]
+
+[ext_resource type="Script" path="res://src/simulation/fireball_data.gd" id="1_special"]
+
+[resource]
+script = ExtResource("1_special")
+knockback = 120
+stun_steps = 20
+recovery_steps = 22
