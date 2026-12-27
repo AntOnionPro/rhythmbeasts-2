@@ -1,0 +1,100 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/stages/farm/farm_stage.gd" id="stage"]
+[ext_resource type="Script" path="res://src/stages/beat_lights.gd" id="lights"]
+[ext_resource type="Script" path="res://src/stages/drift.gd" id="drift"]
+[ext_resource type="Shader" path="res://src/stages/living.gdshader" id="living"]
+[ext_resource type="Texture2D" path="res://assets/stages/farm/stage.png" id="base"]
+[ext_resource type="Texture2D" path="res://assets/stages/farm/wheel.png" id="wheel"]
+[ext_resource type="Texture2D" path="res://assets/stages/farm/mud.png" id="mud"]
+[ext_resource type="Texture2D" path="res://assets/stages/farm/hay.png" id="hay"]
+
+[sub_resource type="ShaderMaterial" id="living_material"]
+shader = ExtResource("living")
+shader_parameter/weights = Vector3(1.0, 0.6, -1.8)
+shader_parameter/limit = 0.62
+shader_parameter/speed = 0.7
+shader_parameter/glow = 0.0
+
+[sub_resource type="CanvasItemMaterial" id="add"]
+blend_mode = 1
+
+[node name="FarmStage" type="Node2D"]
+texture_filter = 1
+scale = Vector2(3.75, 3.75)
+script = ExtResource("stage")
+
+[node name="Base" type="Sprite2D" parent="."]
+unique_name_in_owner = true
+z_index = -3
+material = SubResource("living_material")
+texture = ExtResource("base")
+centered = false
+
+[node name="Wheel" type="Sprite2D" parent="."]
+unique_name_in_owner = true
+z_index = -3
+position = Vector2(462, 11)
+texture = ExtResource("wheel")
+centered = false
+hframes = 4
+
+[node name="Mud" type="Sprite2D" parent="."]
+unique_name_in_owner = true
+z_index = -3
+position = Vector2(268, 325)
+texture = ExtResource("mud")
+centered = false
+hframes = 4
+
+[node name="LeftHay" type="Sprite2D" parent="."]
+unique_name_in_owner = true
+z_index = -3
+position = Vector2(107, 311)
+texture = ExtResource("hay")
+centered = false
+hframes = 2
+
+[node name="RightHay" type="Sprite2D" parent="."]
+unique_name_in_owner = true
+z_index = -3
+position = Vector2(504, 311)
+texture = ExtResource("hay")
+centered = false
+hframes = 2
+
+[node name="Lights" type="Node2D" parent="."]
+unique_name_in_owner = true
+z_index = -3
+material = SubResource("add")
+script = ExtResource("lights")
+lights = Array[Vector3i]([Vector3i(111, 166, 18), Vector3i(98, 254, 20), Vector3i(149, 243, 14)])
+color = Color(1, 0.7, 0.28, 1)
+
+[node name="PlayerHay" type="Sprite2D" parent="."]
+unique_name_in_owner = true
+z_index = -1
+position = Vector2(0, 0)
+texture = ExtResource("hay")
+centered = false
+hframes = 2
+
+[node name="RivalHay" type="Sprite2D" parent="."]
+unique_name_in_owner = true
+z_index = -1
+position = Vector2(0, 0)
+texture = ExtResource("hay")
+centered = false
+hframes = 2
+
+[node name="Leaves" type="Node2D" parent="."]
+z_index = -1
+position = Vector2(-10, 0)
+script = ExtResource("drift")
+count = 26
+area = Vector2(660, 340)
+velocity = Vector2(-20, 15)
+sway = 9.0
+colors = Array[Color]([Color(0.910, 0.647, 0.227, 1), Color(0.788, 0.439, 0.173, 1), Color(0.663, 0.690, 0.290, 1)])
+size = Vector2i(3, 1)
+turns = true

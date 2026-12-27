@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://src/simulation/stage_data.gd" id="1_stage"]
+[ext_resource type="Texture2D" path="res://assets/select/stage_sky.png" id="2_preview"]
+[ext_resource type="PackedScene" path="res://src/stages/sky/sky_stage.tscn" id="3_scene"]
+
+[resource]
+script = ExtResource("1_stage")
+title = "CIELO Y MONTAÑAS"
+genre = "AMBIENTAL Y COROS"
+is_available = true
+preview = ExtResource("2_preview")
+scene = ExtResource("3_scene")
+width = 2400
+floor_y = 1245
+springs = Array[Rect2i]([Rect2i(1140, 1165, 120, 80)])
+drum = Rect2i(1399, 589, 71, 94)
+platforms = Array[Rect2i]([Rect2i(214, 1080, 82, 40), Rect2i(390, 964, 64, 40), Rect2i(664, 915, 67, 40), Rect2i(788, 956, 123, 40), Rect2i(1882, 1012, 64, 40), Rect2i(1669, 926, 63, 40), Rect2i(1549, 878, 105, 40), Rect2i(1496, 851, 68, 40), Rect2i(150, 716, 2119, 40), Rect2i(652, 555, 154, 40), Rect2i(1361, 555, 158, 40), Rect2i(225, 368, 607, 40), Rect2i(1575, 368, 637, 40), Rect2i(1012, 266, 387, 40)])

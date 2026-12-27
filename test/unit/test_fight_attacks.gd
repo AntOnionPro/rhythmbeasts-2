@@ -1,5 +1,6 @@
 extends GutTest
 
+const ARENA_WIDTH := 1920 * FightSimulation.UNITS_PER_PIXEL
 const FIRST_BEAT_MS := 410
 const OFF_BEAT_MS := FIRST_BEAT_MS + 200
 ## Enough for any attack to end and for the next one to be on another beat.
@@ -61,7 +62,7 @@ func test_a_hit_can_be_chained_but_not_a_miss() -> void:
 	assert_eq(_player.attack, 2, "chained")
 
 	before_each()
-	_rival.x = FightSimulation.ARENA_WIDTH
+	_rival.x = ARENA_WIDTH
 	_advance(_attack(1))
 	_advance(null, null, 5)
 	_advance(_attack(2))
@@ -69,7 +70,7 @@ func test_a_hit_can_be_chained_but_not_a_miss() -> void:
 
 
 func test_an_attack_pressed_a_bit_soon_waits() -> void:
-	_rival.x = FightSimulation.ARENA_WIDTH
+	_rival.x = ARENA_WIDTH
 	_advance(_attack(1))
 	_advance(null, null, 14)
 	_advance(_attack(2))
@@ -128,7 +129,7 @@ func test_the_combo_survives_an_early_hit_followed_by_a_late_one() -> void:
 
 func test_missing_breaks_the_combo() -> void:
 	_player.combo = 5
-	_rival.x = FightSimulation.ARENA_WIDTH
+	_rival.x = ARENA_WIDTH
 	_hit()
 	assert_eq(_player.combo, 0)
 
@@ -190,11 +191,11 @@ func test_can_block_again_two_seconds_after_landing() -> void:
 
 
 func test_the_attacker_moves_back_if_there_is_a_wall() -> void:
-	_rival.x = FightSimulation.ARENA_WIDTH - FightSimulation.BODY_WIDTH / 2
+	_rival.x = ARENA_WIDTH - FightSimulation.BODY_WIDTH / 2
 	_break_guard()
 	var start := _player.x
 	_advance(null, null, FightSimulation.LAUNCH_STEPS)
-	assert_eq(_rival.x, FightSimulation.ARENA_WIDTH - FightSimulation.BODY_WIDTH / 2)
+	assert_eq(_rival.x, ARENA_WIDTH - FightSimulation.BODY_WIDTH / 2)
 	assert_almost_eq(start - _player.x, FightSimulation.LAUNCH_DISTANCE, 100)
 
 

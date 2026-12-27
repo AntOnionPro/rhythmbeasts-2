@@ -7,6 +7,7 @@ var _sender: GutInputSender = InputSender.new(Input)
 
 
 func before_each() -> void:
+	MatchSetup.clear()
 	_scene = FIGHT_SCENE.instantiate()
 	add_child_autofree(_scene)
 	await _press("training_rival")
@@ -16,12 +17,6 @@ func before_each() -> void:
 func after_each() -> void:
 	_sender.release_all()
 	_sender.clear()
-
-
-func test_the_menu_opens_it() -> void:
-	var menu_script: Script = load("res://src/ui/main_menu.gd")
-	var path: String = menu_script.get_script_constant_map()["FIGHT_SCENE"]
-	assert_eq(path, FIGHT_SCENE.resource_path)
 
 
 func test_moves_the_player_and_not_the_rival() -> void:

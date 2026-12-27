@@ -9,8 +9,16 @@ enum Type {
 	HIT,
 	## An attack was blocked. It has [member damage].
 	BLOCK,
+	## The hay of the rival stopped an attack.
+	HAY,
 	## The attack that was blocked broke the guard of the rival.
 	GUARD_BREAK,
+	## The lava burnt the fighter. It has [member damage].
+	BURN,
+	## The fighter hit the drum of the stage on the beat.
+	DRUM,
+	## The fighter lost all the health and flies away from the stage.
+	KNOCKOUT,
 	## A round other than the first one started. Nobody caused it.
 	ROUND_START,
 	## The fighter won the match.

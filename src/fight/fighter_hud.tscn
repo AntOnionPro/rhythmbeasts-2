@@ -21,6 +21,8 @@ unique_name_in_owner = true
 layout_mode = 0
 offset_right = 420.0
 offset_bottom = 40.0
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.14, 1)
+theme_override_constants/outline_size = 10
 theme_override_font_sizes/font_size = 28
 
 [node name="HealthBar" type="ProgressBar" parent="."]
@@ -40,6 +42,8 @@ layout_mode = 0
 offset_top = 92.0
 offset_right = 420.0
 offset_bottom = 146.0
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.14, 1)
+theme_override_constants/outline_size = 10
 theme_override_font_sizes/font_size = 38
 
 [node name="DamageLabel" type="Label" parent="."]
@@ -48,4 +52,6 @@ layout_mode = 0
 offset_top = 150.0
 offset_right = 420.0
 offset_bottom = 190.0
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.14, 1)
+theme_override_constants/outline_size = 10
 theme_override_font_sizes/font_size = 28

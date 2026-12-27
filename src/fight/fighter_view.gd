@@ -1,6 +1,6 @@
 class_name FighterView
 extends Node2D
-## Shows a fighter as a box, until there is art.
+## Shows a fighter with its art, or as a box if it does not have any yet.
 
 const FLASH_TIME := 0.15
 const FACE_SIZE := Vector2(26, 26)
@@ -11,9 +11,21 @@ const NO_GUARD_COLOR := Color("ff5a5a")
 
 @export var color := Color.WHITE
 
+## Art of the fighter. It may be empty.
+var skin: WolfSkin
+## Shows the box and the hit area even if there is art.
+var shows_boxes := false
+var beat := 0.0
+
 var _fighter: FighterState
 var _attack: AttackData
 var _flash_color := Color.TRANSPARENT
+
+
+func set_character(character: CharacterData, is_alternate: bool) -> void:
+	skin = character.skin.instantiate()
+	add_child(skin)
+	skin.set_alternate(is_alternate)
 
 
 ## Places the box between two states, since the screen may be faster than the simulation.
@@ -26,19 +38,40 @@ func show_state(
 	position = from.lerp(to, weight) / FightSimulation.UNITS_PER_PIXEL
 	_fighter = current
 	_attack = attack
+	if skin:
+		var moved := float(current.x - previous.x) / FightSimulation.UNITS_PER_PIXEL
+		skin.show_state(current, attack, moved, beat)
 	queue_redraw()
 
 
 func flash(flash_color: Color) -> void:
-	_flash_color = flash_color
+	_set_flash(flash_color)
 	await get_tree().create_timer(FLASH_TIME).timeout
-	_flash_color = Color.TRANSPARENT
+	_set_flash(Color.TRANSPARENT)
+
+
+func _set_flash(flash_color: Color) -> void:
+	_flash_color = flash_color
+	if skin:
+		skin.set_flash(flash_color)
 
 
 func _draw() -> void:
 	if not _fighter:
 		return
 	var body := _to_local_rect(FightSimulation.get_body_rect(_fighter))
+	if shows_boxes or not skin:
+		_draw_boxes(body)
+	if _fighter.status == FighterState.Status.BLOCKING:
+		_draw_shield(body)
+	elif _fighter.guard_lock_steps and _fighter.status != FighterState.Status.KO:
+		# A line that gets shorter until it can block again.
+		var locked := FightSimulation.LAUNCH_STEPS + FightSimulation.GUARD_LOCK_STEPS
+		var width := body.size.x * _fighter.guard_lock_steps / locked
+		draw_rect(Rect2(-width / 2, body.position.y - 32, width, 10), NO_GUARD_COLOR)
+
+
+func _draw_boxes(body: Rect2) -> void:
 	if _fighter.status == FighterState.Status.KO:
 		_draw_knocked_out(body.size)
 		return
@@ -47,16 +80,9 @@ func _draw() -> void:
 	draw_rect(body, _get_body_color())
 	draw_rect(body, Color.BLACK, false, 6.0)
 	# A square on the side it is looking at.
-	var side := _fighter.facing * body.size.x / 2
-	var face := Vector2(side - _fighter.facing * FACE_SIZE.x, -body.size.y * 0.8)
+	var side := _fighter.facing * (body.size.x / 2 - FACE_SIZE.x)
+	var face := Vector2(side, -body.size.y * 0.8)
 	draw_rect(Rect2(face - FACE_SIZE / 2, FACE_SIZE), Color.BLACK)
-	if _fighter.status == FighterState.Status.BLOCKING:
-		_draw_shield(body)
-	elif _fighter.guard_lock_steps:
-		# A line that gets shorter until it can block again.
-		var locked := FightSimulation.LAUNCH_STEPS + FightSimulation.GUARD_LOCK_STEPS
-		var width := body.size.x * _fighter.guard_lock_steps / locked
-		draw_rect(Rect2(-width / 2, body.position.y - 24, width, 10), NO_GUARD_COLOR)
 
 
 ## Lies on the floor.
@@ -79,7 +105,7 @@ func _draw_shield(body: Rect2) -> void:
 	var piece := body.size.x / FightSimulation.GUARD_HITS
 	for i in FightSimulation.GUARD_HITS - _fighter.guard_hits:
 		var x := body.position.x + piece * i + 2
-		draw_rect(Rect2(x, body.position.y - 32, piece - 4, 18), SHIELD_COLOR)
+		draw_rect(Rect2(x, body.position.y - 40, piece - 4, 18), SHIELD_COLOR)
 
 
 func _get_body_color() -> Color:

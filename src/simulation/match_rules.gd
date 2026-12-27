@@ -7,15 +7,17 @@ const ROUND_END_STEPS := 150
 const ROUNDS_TO_WIN := 2
 
 var _intro_steps: int
+var _stage: StageData
 
 
-func _init(intro_steps: int) -> void:
+func _init(intro_steps: int, stage := StageData.new()) -> void:
 	_intro_steps = intro_steps
+	_stage = stage
 
 
 ## Returns a state ready for the first round.
 func create_match() -> FightState:
-	var state := FightSimulation.create_state()
+	var state := FightSimulation.create_state(_stage)
 	_start_round(state)
 	return state
 
@@ -36,7 +38,7 @@ func advance(state: FightState) -> Array[FightEvent]:
 				state.phase_steps = ROUND_STEPS
 		FightState.Phase.FIGHT:
 			if _is_round_over(state):
-				_end_round(state)
+				return _end_round(state)
 		FightState.Phase.ROUND_END:
 			if not state.phase_steps:
 				return _continue_match(state)
@@ -50,7 +52,7 @@ func _is_round_over(state: FightState) -> bool:
 	)
 
 
-func _end_round(state: FightState) -> void:
+func _end_round(state: FightState) -> Array[FightEvent]:
 	state.phase = FightState.Phase.ROUND_END
 	state.phase_steps = ROUND_END_STEPS
 	var difference := state.fighters[0].health - state.fighters[1].health
@@ -58,10 +60,12 @@ func _end_round(state: FightState) -> void:
 	if difference:
 		state.round_winner = 0 if difference > 0 else 1
 		state.fighters[state.round_winner].rounds_won += 1
-	for fighter in state.fighters:
-		if not fighter.health:
-			fighter.attack = 0
-			fighter.status = FighterState.Status.KO
+	var events: Array[FightEvent] = []
+	for i in state.fighters.size():
+		if not state.fighters[i].health:
+			FightSimulation.knock_out(state.fighters[i])
+			events.append(FightEvent.new(FightEvent.Type.KNOCKOUT, i))
+	return events
 
 
 func _continue_match(state: FightState) -> Array[FightEvent]:
@@ -77,10 +81,17 @@ func _continue_match(state: FightState) -> Array[FightEvent]:
 
 
 func _start_round(state: FightState) -> void:
-	var fighters := FightSimulation.create_state().fighters
+	var fighters := FightSimulation.create_state(_stage).fighters
 	for i in fighters.size():
 		fighters[i].rounds_won = state.fighters[i].rounds_won
 	state.fighters = fighters
 	state.phase = FightState.Phase.INTRO
 	state.phase_steps = _intro_steps
 	state.round_winner = FightState.NOBODY
+	# The lava waits again.
+	state.beat = FightState.NO_BEAT
+	state.fall_beats.clear()
+	state.drum_beats = 0
+	state.wave_steps = 0
+	state.spring_steps.clear()
+	state.hay_beats.clear()
