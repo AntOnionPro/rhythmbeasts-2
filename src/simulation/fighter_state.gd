@@ -33,15 +33,20 @@ var status_steps := 0
 var attack := 0
 var attack_step := 0
 var attack_on_time := false
+## Moment of the song for which it was pressed, in half beats.
+var attack_half_beat := 0
 var attack_contact := Contact.NONE
 ## Attack pressed while busy, that starts if the fighter is free soon.
 var buffered_attack := 0
 var buffered_on_time := false
+var buffered_half_beat := 0
 var buffer_steps := 0
 ## Hits in a row on the beat.
 var combo := 0
 ## Steps without attacking since the last hit of the combo ended.
 var combo_idle_steps := 0
+## Half beats of the last hits of the combo, to follow the ones of the song.
+var pattern_hits: Array[int] = []
 
 ## Speed and steps left of the push received.
 var push_speed := 0
@@ -96,12 +101,15 @@ func copy() -> FighterState:
 	other.attack = attack
 	other.attack_step = attack_step
 	other.attack_on_time = attack_on_time
+	other.attack_half_beat = attack_half_beat
 	other.attack_contact = attack_contact
 	other.buffered_attack = buffered_attack
 	other.buffered_on_time = buffered_on_time
+	other.buffered_half_beat = buffered_half_beat
 	other.buffer_steps = buffer_steps
 	other.combo = combo
 	other.combo_idle_steps = combo_idle_steps
+	other.pattern_hits = pattern_hits.duplicate()
 	other.push_speed = push_speed
 	other.push_steps = push_steps
 	other.guard_hits = guard_hits
@@ -142,12 +150,15 @@ func to_array() -> Array:
 		attack,
 		attack_step,
 		attack_on_time,
+		attack_half_beat,
 		attack_contact,
 		buffered_attack,
 		buffered_on_time,
+		buffered_half_beat,
 		buffer_steps,
 		combo,
 		combo_idle_steps,
+		pattern_hits.duplicate(),
 		push_speed,
 		push_steps,
 		guard_hits,

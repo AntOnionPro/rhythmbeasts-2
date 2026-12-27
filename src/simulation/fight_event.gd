@@ -7,6 +7,9 @@ enum Type {
 	PRESS,
 	## An attack connected. It has [member damage].
 	HIT,
+	## The hit completed a combo of the song. It has [member pattern] and its extra
+	## [member damage].
+	SONG_COMBO,
 	## An attack was blocked. It has [member damage].
 	BLOCK,
 	## The hay of the rival stopped an attack.
@@ -32,6 +35,8 @@ var attack: int
 var timing: BeatJudge.Timing
 var offset_ms: int
 var damage: int
+## Combo of the song that was completed, or null.
+var pattern: SongPattern
 
 
 func _init(event_type: Type, event_fighter: int) -> void:

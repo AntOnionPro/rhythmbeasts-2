@@ -121,7 +121,7 @@ Cada personaje tiene sus propios golpes, uno por tecla. El golpe 3 es siempre su
 
 ### 4.4 Combos
 
-Cada combo consiste en haber golpeado al ritmo de la música debida. No pide teclas específicas: se puede usar cualquier golpe y no depende del personaje.
+Cada combo consiste en haber golpeado al ritmo de la música debida. No pide teclas específicas: se puede usar cualquier golpe. El combo básico es igual para todos; los de la canción son de un personaje en su escenario.
 
 - **Combo básico:** 3 o más golpes seguidos conectados sobre el beat. No tiene límite de golpes.
 - **Daño:** los golpes 1 y 2 hacen daño normal. Desde el 3er golpe se suma 10% del daño base por cada golpe (x1.1, x1.2, x1.3...) hasta un máximo de x2, que se alcanza en el golpe 12.
@@ -130,9 +130,22 @@ Cada combo consiste en haber golpeado al ritmo de la música debida. No pide tec
 - **Golpe bloqueado:** no cuenta para el combo, pero tampoco lo rompe.
 - **Recibir un golpe:** rompe el combo propio. Bloquearlo no.
 - **Dejar de golpear:** el combo se pierde 0.5 segundos después de que termina el último golpe.
-- **Combos de la canción:** cada canción tiene 2 o 3 patrones rítmicos propios, definidos a mano (por ejemplo "ta, ta, ta-ta, ta"). Completar uno da daño extra y una reacción fuerte del escenario. El jugador los descubre jugando y después aparecen en la ayuda visual.
+- **Combos de la canción:** cada canción puede tener 2 o 3 patrones rítmicos propios, definidos a mano (por ejemplo "ta, ta, ta-ta, ta"). Completar uno da daño extra y una reacción fuerte del escenario. El jugador los descubre jugando y después aparecen en la ayuda visual.
 - **Golpes entre beats:** un golpe a medio beat solo cuenta a tiempo si es la siguiente nota de un patrón de la canción que el jugador ya viene siguiendo. En otro caso, está fuera de ritmo.
 - **Inicio y abandono de un patrón:** puede empezar en cualquier beat. Dejarlo a medias y seguir sobre el beat no rompe el combo.
+- **Encadenar golpes:** si un golpe 1 o 2 conecta, el siguiente puede interrumpir su final para alcanzar el medio beat.
+- **Variedad:** alternar los golpes 1, 2 y 3 da una pequeña bonificación, repetir siempre el mismo no.
+
+**Combos de cada canción:**
+
+| Combo | Personaje | Canción y escenario | Ritmo | Momento de cada golpe | Premio |
+|---|---|---|---|---|---|
+| Erupción | Lobo | Steel Resolve, volcanes y lava | ta, ta, ta, ta-ta, ta | beats 1, 2, 3, 4, 4 y medio, 1 siguiente | 20 de daño extra: una explosión de lava, con su nube, lanza al rival hacia arriba y el volcán hace erupción |
+
+- Cada combo es de un solo personaje y de su escenario.
+- El rival puede cubrirse entre los golpes. Si bloquea uno, el combo no se completa.
+- **Ayuda visual:** abajo a la izquierda, con una huella por golpe, separadas como suenan. Aparece al descubrirlo y se recuerda para siempre. En la práctica se ve desde el inicio. Las notas a medio beat llegan en naranja al medidor del ritmo.
+- La CPU todavía no los hace.
 
 ### 4.5 Barra de ritmo y golpe especial
 
@@ -156,10 +169,8 @@ Todos los personajes tienen la barra; cada uno la usa con su propio movimiento.
 - **Si falla:** el Lobo sigue de largo y queda expuesto medio segundo.
 - **Orillas:** en la del escenario se detiene y sigue arañando. En la de una plataforma, ambos caen y termina.
 - **Choque:** si dos Lobos se arañan a la vez, los dos golpes se cortan.
-- **Encadenar golpes:** si un golpe 1 o 2 conecta, el siguiente puede interrumpir su final para alcanzar el medio beat.
-- **Variedad:** alternar los golpes 1, 2 y 3 da una pequeña bonificación, repetir siempre el mismo no.
 
-### 4.5 Victoria
+### 4.6 Victoria
 
 - **Vida:** 300 puntos por jugador
 - **Duración y rondas:** al mejor de 3 rondas, cada una durando 120 segundos a lo mucho.

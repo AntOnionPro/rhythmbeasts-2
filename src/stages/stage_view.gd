@@ -21,6 +21,8 @@ const FRONT_SHADE := Color(0.24, 0.24, 0.26)
 ## What is heard when jumping higher and when hitting the drum, if the stage has them.
 @export var spring_sound: SoundData
 @export var drum_sound: SoundData
+## What is heard when a combo of the song makes it burst.
+@export var burst_sound: SoundData
 
 @onready var _lights: BeatLights = %Lights
 @onready var _base: Sprite2D = %Base

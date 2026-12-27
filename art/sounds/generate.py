@@ -122,6 +122,13 @@ SOUNDS = {
         (fade(square(sweep(985, 940, 0.1), 0.25), 40), 0.5, 0),
         (fade(noise(sweep(12000, 8000, 0.03)), 110), 0.8, 0),
     ),
+    # El combo de la canción en la lava: un retumbo grave y la lava que sale.
+    "eruption": lambda: mix(
+        (fade(triangle(sweep(150, 34, 0.9, 2)), 4), 1.0, 0),
+        (fade(square(sweep(95, 30, 0.5, 2)), 7), 0.4, 0),
+        (swell(noise(sweep(1200, 6500, 0.8)), 0.15), 0.8, 0.02),
+        (fade(noise(sweep(9000, 2000, 0.25)), 14), 0.7, 0),
+    ),
     "guard_break": lambda: mix(
         (fade(square(sweep(1100, 90, 0.45, 2), 0.25), 6), 0.6, 0),
         (fade(noise(sweep(11000, 1200, 0.5, 2)), 8), 0.9, 0),

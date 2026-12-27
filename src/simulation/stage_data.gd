@@ -18,6 +18,8 @@ extends Resource
 ## Floors over the main one. Only their top can be stepped on, and it is crossed when
 ## jumping from below.
 @export var platforms: Array[Rect2i] = []
+## Combos of the song that is heard here.
+@export var patterns: Array[SongPattern] = []
 ## Areas in which lava falls from time to time.
 @export var lava_falls: Array[Rect2i] = []
 ## Bent bamboos: jumping from them goes higher.
@@ -28,6 +30,13 @@ extends Resource
 @export var mud: Array[Rect2i] = []
 ## Hay that protects from one hit the fighter who takes it.
 @export var hay: Array[Rect2i] = []
+
+
+## Returns the combos of the song that a character can do here.
+func get_patterns(character: CharacterData) -> Array[SongPattern]:
+	return patterns.filter(
+		func(pattern: SongPattern) -> bool: return pattern.character == character
+	)
 
 
 ## Returns the height of the first floor at or under some feet, in units of the simulation.

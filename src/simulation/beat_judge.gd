@@ -6,6 +6,9 @@ extends RefCounted
 enum Timing { EARLY, ON_TIME, LATE }
 
 const MS_PER_MINUTE := 60_000
+const HALF_BEAT := MS_PER_MINUTE / 2
+## A hit between two beats cannot be farther from its moment, or it would be of a beat.
+const QUARTER_BEAT := MS_PER_MINUTE / 4
 
 var _bpm: int
 var _first_beat_ms: int
@@ -19,22 +22,42 @@ func _init(bpm: int, first_beat_ms: int, window_ms: int) -> void:
 
 
 ## Returns the milliseconds between a moment of the song and its closest beat.
-## It is negative before the beat and positive after it.
-func get_offset_ms(song_ms: int) -> int:
-	var offset := _get_scaled_offset(song_ms)
+## It is negative before the beat and positive after it. [param on_half] measures to the closest
+## middle of two beats.
+func get_offset_ms(song_ms: int, on_half := false) -> int:
+	var offset := _get_scaled_offset(song_ms, on_half)
 	@warning_ignore("integer_division")
 	return signi(offset) * ((absi(offset) * 2 + _bpm) / (_bpm * 2))
 
 
-func judge(song_ms: int) -> Timing:
-	var offset := _get_scaled_offset(song_ms)
-	if absi(offset) <= _window_ms * _bpm:
+func judge(song_ms: int, on_half := false) -> Timing:
+	var offset := _get_scaled_offset(song_ms, on_half)
+	var window := _window_ms * _bpm
+	if on_half:
+		window = mini(window, QUARTER_BEAT)
+	if absi(offset) <= window:
 		return Timing.ON_TIME
 	return Timing.EARLY if offset < 0 else Timing.LATE
 
 
+func get_beat(song_ms: int) -> int:
+	return _divide((song_ms - _first_beat_ms) * _bpm + HALF_BEAT, MS_PER_MINUTE)
+
+
+## Returns the closest half of a beat. The even ones are beats.
+func get_half_beat(song_ms: int) -> int:
+	return _divide((song_ms - _first_beat_ms) * _bpm + QUARTER_BEAT, HALF_BEAT)
+
+
+## Always down, also before the first beat.
+func _divide(value: int, unit: int) -> int:
+	@warning_ignore("integer_division")
+	return (value - posmod(value, unit)) / unit
+
+
 ## Offset multiplied by the BPM: a beat lasts exactly 60000 of these units, while in
 ## milliseconds it usually has decimals.
-func _get_scaled_offset(song_ms: int) -> int:
-	var offset := posmod((song_ms - _first_beat_ms) * _bpm, MS_PER_MINUTE)
+func _get_scaled_offset(song_ms: int, on_half: bool) -> int:
+	var start := HALF_BEAT if on_half else 0
+	var offset := posmod((song_ms - _first_beat_ms) * _bpm - start, MS_PER_MINUTE)
 	return offset - MS_PER_MINUTE if offset * 2 > MS_PER_MINUTE else offset

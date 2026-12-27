@@ -79,6 +79,8 @@ func _get_event_sound(event: FightEvent, state: FightState, stage: StageView) ->
 			sound = burn
 		FightEvent.Type.DRUM:
 			sound = stage.drum_sound
+		FightEvent.Type.SONG_COMBO:
+			sound = stage.burst_sound
 		FightEvent.Type.KNOCKOUT:
 			sound = final_knockout if MatchRules.has_winner(state) else knockout
 	return sound

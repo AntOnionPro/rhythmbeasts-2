@@ -22,6 +22,8 @@ var is_fullscreen := false
 var calibration_ms := 0
 ## Index of the last one that was chosen.
 var difficulty := NORMAL
+## Titles of the combos of the songs that the player has done.
+var known_patterns: Array[String] = []
 
 
 func _ready() -> void:
@@ -50,6 +52,12 @@ func set_difficulty(index: int) -> void:
 	_save()
 
 
+func add_known_pattern(title: String) -> void:
+	if title not in known_patterns:
+		known_patterns.append(title)
+		_save()
+
+
 func get_difficulty() -> DifficultyData:
 	return DIFFICULTIES[difficulty]
 
@@ -64,6 +72,10 @@ func restore() -> void:
 	var calibration := _get_number(saved, "calibration_ms", 0)
 	calibration_ms = clampi(calibration, -MAX_CALIBRATION_MS, MAX_CALIBRATION_MS)
 	difficulty = clampi(_get_number(saved, "difficulty", NORMAL), 0, DIFFICULTIES.size() - 1)
+	known_patterns.clear()
+	if saved.get("known_patterns") is Array:
+		for title: Variant in saved["known_patterns"]:
+			known_patterns.append(str(title))
 	is_fullscreen = saved.get("fullscreen") is bool and saved["fullscreen"]
 	if is_fullscreen:
 		get_window().mode = Window.MODE_FULLSCREEN
@@ -78,7 +90,10 @@ func _apply_volume(bus: StringName) -> void:
 
 func _save() -> void:
 	var values := {
-		"calibration_ms": calibration_ms, "fullscreen": is_fullscreen, "difficulty": difficulty
+		"calibration_ms": calibration_ms,
+		"fullscreen": is_fullscreen,
+		"difficulty": difficulty,
+		"known_patterns": known_patterns,
 	}
 	for bus in volumes:
 		values[bus.to_lower() + "_volume"] = volumes[bus]

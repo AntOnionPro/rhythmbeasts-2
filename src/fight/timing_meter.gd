@@ -24,6 +24,7 @@ const TRACK_COLOR := Color("241a34")
 const MARK_COLOR := Color("cfc4e6")
 ## The first beat of each bar.
 const BAR_COLOR := Color("ffd25a")
+const HALF_COLOR := Color("ff7a2a")
 const TRACK_HEIGHT := 36.0
 const MARK_WIDTH := 9.0
 const PAW_PIXEL := 6.0
@@ -37,6 +38,8 @@ var window_ms := 0
 var range_ms := 1.0
 var beat := 0.0
 var shows_history := false
+## Moments between two beats in which there is a hit to do.
+var half_beats: Array[float] = []
 
 var _offsets: Array[int] = []
 var _last_timing := BeatJudge.Timing.ON_TIME
@@ -80,7 +83,12 @@ func _draw() -> void:
 	draw_rect(track.grow(-PIXEL), TRACK_COLOR)
 	_draw_window(track.grow(-PIXEL))
 	for i in range(1, SEEN_BEATS + 1):
-		_draw_marks(floori(beat) + i)
+		var index := floori(beat) + i
+		var is_bar := posmod(index, BEATS_PER_BAR) == 0
+		_draw_marks(index, BAR_COLOR if is_bar else MARK_COLOR, 6.0 if is_bar else 15.0)
+	for half in half_beats:
+		if half > beat and half < beat + SEEN_BEATS:
+			_draw_marks(half, HALF_COLOR, 15.0)
 	_draw_paw()
 	if _text_time > 0.0:
 		var text_color := Color(COLORS[_last_timing], minf(_text_time * 4.0, 1.0))
@@ -101,14 +109,13 @@ func _draw_window(inside: Rect2) -> void:
 	draw_rect(window, Color(COLORS[BeatJudge.Timing.ON_TIME], 0.3))
 
 
-## One mark comes from each side.
-func _draw_marks(index: int) -> void:
-	var distance := (index - beat) * _get_beat_width()
-	var is_bar := posmod(index, BEATS_PER_BAR) == 0
+## One mark comes from each side. [param gap] is how much shorter than the track it is.
+func _draw_marks(at: float, color: Color, gap: float) -> void:
+	var distance := (at - beat) * _get_beat_width()
 	# They appear little by little at the ends.
-	var alpha := clampf((SEEN_BEATS - (index - beat)) * 3.0, 0.0, 1.0)
-	var mark_color := Color(BAR_COLOR if is_bar else MARK_COLOR, alpha)
-	var height := TRACK_HEIGHT - (6.0 if is_bar else 15.0)
+	var alpha := clampf((SEEN_BEATS - (at - beat)) * 3.0, 0.0, 1.0)
+	var mark_color := Color(color, alpha)
+	var height := TRACK_HEIGHT - gap
 	for side: int in [-1, 1]:
 		var x := size.x / 2.0 + side * distance - MARK_WIDTH / 2.0
 		x = clampf(roundf(x / PIXEL) * PIXEL, PIXEL, size.x - MARK_WIDTH - PIXEL)

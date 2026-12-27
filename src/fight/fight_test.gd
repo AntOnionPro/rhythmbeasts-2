@@ -24,6 +24,10 @@ const HAY_FLASH := Color("ffd866")
 ## A fighter over this height is behind the meter, that lets see through.
 const METER_AREA := Rect2(800, 0, 800, 450)
 const METER_ALPHA := 0.3
+## Place of the combo of the song, on the ground. In the practice the keys are there.
+const GUIDE_BOTTOM := 14.0
+const GUIDE_BOTTOM_PRACTICE := 96.0
+const BURST_SHAKE := 0.8
 const BURN_FLASH := Color("ff8a2a")
 
 @export var song: SongData
@@ -34,6 +38,8 @@ const BURN_FLASH := Color("ff8a2a")
 ## Both fighters have the same ones until there are more characters.
 var attacks: Array[AttackData] = []
 var special: SpecialData
+
+var _characters: Array[CharacterData] = []
 
 var _simulation: FightSimulation
 var _rules: MatchRules
@@ -65,6 +71,7 @@ var _stats := MatchStats.new()
 @onready var _results: MatchResults = %Results
 @onready var _comic: ComicEffects = %Comic
 @onready var _meter: TimingMeter = %TimingMeter
+@onready var _guide: PatternGuide = %PatternGuide
 @onready var _pause: PauseMenu = %PauseMenu
 @onready var _practice: Control = %Practice
 @onready var _hit_label: Label = %HitLabel
@@ -88,6 +95,7 @@ func _ready() -> void:
 		_create_judge(Settings.DIFFICULTIES[Settings.NORMAL]),
 		special
 	)
+	_simulation.set_characters(_characters)
 	_cpu.data = difficulty.cpu
 	_cpu.attacks = attacks
 	_cpu.special = special
@@ -103,6 +111,8 @@ func _ready() -> void:
 	_pause.menu_requested.connect(_open_menu)
 	_pause.selection_requested.connect(_open_selection)
 	_pause.zoom_changed.connect(_place_world)
+	var patterns := stage.get_patterns(_characters[0])
+	_guide.pattern = patterns[0] if patterns else null
 	_update_calibration_label()
 	if not _entrance:
 		_start()
@@ -129,7 +139,8 @@ func _prepare_match() -> void:
 	special = player.special
 	for view in _views:
 		view.special = special
-	_comic.set_characters([player, rival])
+	_characters = [player, rival]
+	_comic.set_characters(_characters)
 	_views[0].set_character(player, false)
 	_views[1].set_character(rival, player == rival)
 	_huds[0].set_character(player, false)
@@ -203,6 +214,7 @@ func _show_state() -> void:
 			return METER_AREA.has_point(feet)
 	)
 	_meter.modulate.a = (METER_ALPHA if is_covered else 1.0) * (1.0 - _results.amount)
+	_show_guide()
 	var weight := Engine.get_physics_interpolation_fraction()
 	if _finish and _finish.is_slow():
 		weight = _finish.get_step_part()
@@ -224,6 +236,21 @@ func _show_state() -> void:
 		_huds[i].modulate.a = 1.0 - _results.amount
 		_bursts[i].show_state(fighter, stage)
 		_huds[i].show_state(fighter)
+
+
+## In the fight, only the combo that has been discovered.
+func _show_guide() -> void:
+	var pattern := _guide.pattern
+	var is_known := pattern and pattern.title in Settings.known_patterns
+	_guide.visible = pattern != null and (is_known or _is_training())
+	_meter.half_beats.clear()
+	if not _guide.visible:
+		return
+	var bottom := GUIDE_BOTTOM_PRACTICE if _is_training() else GUIDE_BOTTOM
+	_guide.position.y = get_viewport_rect().size.y - bottom - PatternGuide.HEIGHT
+	_guide.modulate.a = 1.0 - _results.amount
+	_guide.show_progress(_state.fighters[0])
+	_meter.half_beats = _guide.get_next_half_beats(_state.fighters[0])
 
 
 ## Whole pixels of the art, so that they stay sharp.
@@ -427,6 +454,13 @@ func _show_event(event: FightEvent) -> void:
 		FightEvent.Type.HIT:
 			_huds[event.fighter].show_damage(event.damage)
 			victim.flash(HIT_FLASH, time)
+		FightEvent.Type.SONG_COMBO:
+			_huds[event.fighter].add_damage(event.damage)
+			victim.flash(BURN_FLASH)
+			_shake = BURST_SHAKE
+			if event.fighter == 0:
+				_guide.complete()
+				Settings.add_known_pattern(event.pattern.title)
 		FightEvent.Type.BLOCK:
 			_huds[event.fighter].show_damage(event.damage)
 			victim.flash(BLOCK_FLASH, time)
