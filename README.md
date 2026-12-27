@@ -1,6 +1,6 @@
 # rhythmbeasts-2
 
-Juego desarrollado con [Godot](https://godotengine.org/) 4.7. El prototipo incluye el menú, la elección de peleador y escenario, los cuatro escenarios y combates contra la CPU con el Lobo.
+Juego desarrollado con [Godot](https://godotengine.org/) 4.7. El prototipo incluye el menú, la elección de peleador y escenario, los cuatro escenarios y combates contra la CPU con el Lobo y el Cerdo.
 
 ## Requisitos
 

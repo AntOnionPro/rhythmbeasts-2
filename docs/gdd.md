@@ -141,11 +141,13 @@ Cada combo consiste en haber golpeado al ritmo de la música debida. No pide tec
 | Combo | Personaje | Canción y escenario | Ritmo | Momento de cada golpe | Premio |
 |---|---|---|---|---|---|
 | Erupción | Lobo | Steel Resolve, volcanes y lava | ta, ta, ta, ta-ta, ta | beats 1, 2, 3, 4, 4 y medio, 1 siguiente | 20 de daño extra: una explosión de lava, con su nube, lanza al rival hacia arriba y el volcán hace erupción |
+| Oinc infernal | Cerdo | Cerezos y Bambú, granja | ta-ta, (pausa) ta-ta, ta | beats 1, 1 y medio, 3, 3 y medio, 1 siguiente | Salen llamas de 3 pisos, uno a la vez y 2 segundos cada uno. Cada llama quita 25 |
 
 - Cada combo es de un solo personaje y de su escenario.
 - El rival puede cubrirse entre los golpes. Si bloquea uno, el combo no se completa.
 - **Ayuda visual:** abajo a la izquierda, con una huella por golpe, separadas como suenan. Aparece al descubrirlo y se recuerda para siempre. En la práctica se ve desde el inicio. Las notas a medio beat llegan en naranja al medidor del ritmo.
-- La CPU todavía no los hace.
+- **Llamas:** empiezan por el piso donde está el rival y siguen con otros dos. Medio segundo antes, cada piso suelta chispas. No se pueden bloquear, pero se esquivan saltando a otro piso. Cada piso quema una sola vez y no daña al Cerdo.
+- La CPU todavía no los hace, pero intenta escapar de las llamas.
 
 ### 4.5 Barra de ritmo y golpe especial
 
@@ -257,14 +259,18 @@ Dentro de la ventana el golpe cuenta a tiempo, fuera de ella no. Entre un beat y
 - **Personalidad:** Rebelde, burlesco
 - **Estilo de juego:** Pelea a distancia y frente a frente.
 - **Fortalezas:** Se puede mover bajo tierra (2 veces por round) y tiene poderes de fuego.
-- **Debilidades:** lento para cubrirse.
+- **Debilidades:** lento para cubrirse: su defensa tarda 8 pasos (0.13 s) en servir.
 - **Identidad musical:** 8-bit o mas retro.
-- **Movimientos propios:** Dispara a distancia bolas de fuego o hace surgir llamas del suelo, cuando hay lodo en el piso (depende del escenario) se puede mover de un lado a otro bajo tierra.
-- **Bajo tierra:** entra por un charco de lodo y puede salir por cualquiera de los dos.
+- **Movimientos propios:** golpea con patadas y puñetazos. Dispara a distancia bolas de fuego o hace surgir llamas del suelo (4.4), cuando hay lodo en el piso (depende del escenario) se puede mover de un lado a otro bajo tierra.
+- **Golpe especial, bola de fuego:** se carga con las dos teclas del golpe especial presionadas y sale al soltarlas.
+  - Cuanto más se carga, más barra gasta y más daño hace: de 1/4 de la barra y 12 de daño a la barra completa y 50.
+  - Cruza la pantalla en línea recta. Se puede bloquear o saltar. Un golpe corta la carga y la barra gastada se pierde.
+- **Bajo tierra:** parado sobre el lodo, entra con la tecla de bajar y elige con izquierda o derecha por cuál de los dos charcos sale. Solo 2 veces por round.
   - Mientras está dentro, una flecha que ven ambos jugadores indica por dónde saldrá. Aparece en el otro charco, no en el que entró. Al moverse, la flecha salta de un charco al otro, no recorre el camino.
-  - Dura 4 beats como máximo. Al cumplirse, sale por el charco donde esté la flecha.
+  - Dura 4 beats como máximo. Al cumplirse, sale por el charco donde esté la flecha. También puede salir antes, con saltar o bajar.
+  - Mientras está dentro no recibe daño.
 - **Ventaja de escenario:** solo en la granja puede desplazarse bajo tierra.
-- **Silueta, colores y rasgos:** Es rosado, pixel art. suelta partículas con algunos movimientos.
+- **Silueta, colores y rasgos:** Es rosado, pixel art, con orejas pequeñas y redondas, sin ropa y sin boca. No tiene brazos: sus puños flotan. Las cejas muestran lo que siente. suelta partículas con algunos movimientos.
 
 #### Águila
 
@@ -316,6 +322,7 @@ Dentro de la ventana el golpe cuenta a tiempo, fuera de ella no. Entre un beat y
   - **Lodo:** hay 2 charcos. En ellos no se puede correr y se camina a la mitad de velocidad.
   - **Paja:** hay 2 montones. Protege de un solo golpe y vuelve a aparecer después de 24 beats.
 - **Género:** 8 bit o mas retro.
+- **Canción:** Cerezos y Bambú. Los demás escenarios usan Steel Resolve hasta tener la suya.
 
 ## 8. Modos y progresión
 
@@ -410,10 +417,11 @@ Pendiente: calidad gráfica, idioma y lo siguiente:
 | Personaje | Inicio | Golpe que gana | Victoria |
 |---|---|---|---|
 | Lobo | "¿AUUUÚN crees que podrás ganar?", "Te voy a dejar ¡AUUULLANDO!" | "¡A morder el polvo!" | "¡AUUUÚN te falta ritmo!" |
+| Cerdo | "¡OINC, OINC! ¿Eso es todo lo que traes?", "Hoy sales de aquí ¡BIEN FRITO!" | "¡Directo al lodo!" | "¡OINC! ¡Te quemaste solo!" |
 
 - **Estilo y referencias:** Varía por personaje.
 - **Paleta:** Varía por personaje, pero en menú y demás pantallas del juego es muy saturado y colores vivos, aunque se mezclan estilos.
-- **Resolución y escala de sprites:** 32x32 solo para el cerdo (pixel art). Los demás personajes, por definir según su estilo.
+- **Resolución y escala de sprites:** 64x64 solo para el cerdo (pixel art). Los demás personajes, por definir según su estilo.
 - **Animaciones por personaje:** Sí
 - **Efectos visuales:** En exceso.
 

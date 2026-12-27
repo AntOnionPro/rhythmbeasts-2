@@ -35,3 +35,10 @@ func test_beats_with_decimals_do_not_drift() -> void:
 	assert_eq(judge.get_offset_ms(FIRST_BEAT_MS + 120_000), 0)
 	assert_eq(judge.judge(FIRST_BEAT_MS + 120_000 + WINDOW_MS), BeatJudge.Timing.ON_TIME)
 	assert_eq(judge.judge(FIRST_BEAT_MS + 120_000 + WINDOW_MS + 1), BeatJudge.Timing.LATE)
+
+
+func test_songs_with_half_a_bpm_do_not_drift() -> void:
+	# 301 beats at 150.5 BPM are exactly two minutes.
+	var judge := BeatJudge.new(150.5, FIRST_BEAT_MS, WINDOW_MS)
+	assert_eq(judge.get_offset_ms(FIRST_BEAT_MS + 120_000), 0)
+	assert_eq(judge.get_beat(FIRST_BEAT_MS + 120_000), 301)

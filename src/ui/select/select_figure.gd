@@ -30,7 +30,7 @@ var _character: CharacterData
 var _fighter := FighterState.new()
 var _attack: AttackData
 var _attack_time := 0.0
-var _skin: WolfSkin
+var _skin: FighterSkin
 var _tween: Tween
 var _last_x := 0.0
 
