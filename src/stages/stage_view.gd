@@ -40,6 +40,12 @@ func show_state(_state: FightState, beat: float) -> void:
 	(_base.material as ShaderMaterial).set_shader_parameter("glow", glow)
 
 
+## Returns all that can be seen, with its repeated sides, in pixels of the simulation.
+func get_drawn_area() -> Rect2:
+	var area := _base.region_rect
+	return Rect2(area.position * PIXEL_SIZE, area.size * PIXEL_SIZE)
+
+
 ## Darkens what is in front of the fighters. What is behind them has its own shade.
 func shade_front(amount: float) -> void:
 	for item in _front:

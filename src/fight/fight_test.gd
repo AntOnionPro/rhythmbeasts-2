@@ -47,6 +47,7 @@ var _shake_offset := Vector2.ZERO
 var _entrance: MatchEntrance
 ## Only after the last hit of a round.
 var _finish: RoundFinish
+var _stats := MatchStats.new()
 
 @onready var _music: Conductor = %Music
 @onready var _player: PlayerController = %Player
@@ -61,6 +62,7 @@ var _finish: RoundFinish
 @onready var _hud: Control = %Hud
 @onready var _bars: CinemaBars = %Bars
 @onready var _match_hud: MatchHud = %MatchHud
+@onready var _results: MatchResults = %Results
 @onready var _meter: TimingMeter = %TimingMeter
 @onready var _pause: PauseMenu = %PauseMenu
 @onready var _practice: Control = %Practice
@@ -82,9 +84,9 @@ func _ready() -> void:
 	_cpu.stage = stage
 	_meter.window_ms = WINDOW_MS
 	_meter.range_ms = beat_length * 1000.0 / 2.0
-	_match_hud.rematch_requested.connect(_start_match)
-	_match_hud.menu_requested.connect(_open_menu)
-	_match_hud.selection_requested.connect(_open_selection)
+	_results.rematch_requested.connect(Transition.cover.bind(_start_match))
+	_results.menu_requested.connect(_open_menu)
+	_results.selection_requested.connect(_open_selection)
 	_pause.restart_requested.connect(_reset)
 	_pause.practice_requested.connect(_switch_practice)
 	_pause.menu_requested.connect(_open_menu)
@@ -125,7 +127,9 @@ func _physics_process(_delta: float) -> void:
 	var rival := _trainer.take_command() if _is_training() else _cpu.take_command(_state)
 	var commands: Array[FighterCommand] = [_player.take_command(), rival]
 	var beat := floori(_music.get_beat_position())
-	for event in _simulation.advance(_state, commands, beat):
+	var events := _simulation.advance(_state, commands, beat)
+	_stats.add_step(_previous, _state, events)
+	for event in events:
 		_show_event(event)
 
 
@@ -134,6 +138,8 @@ func _process(delta: float) -> void:
 		_advance_entrance(delta)
 	if _finish:
 		_advance_finish(delta)
+	if _state.phase == FightState.Phase.MATCH_END:
+		_show_results()
 	_match_hud.set_announcements_visible(not _finish or not _finish.is_slow())
 	_shake_world(delta)
 	_meter.beat = _entrance.get_beat(song.bpm) if _entrance else _music.get_beat_position()
@@ -170,7 +176,7 @@ func _show_state() -> void:
 			var feet := Vector2(fighter.x, fighter.y) / FightSimulation.UNITS_PER_PIXEL
 			return METER_AREA.has_point(feet)
 	)
-	_meter.modulate.a = METER_ALPHA if is_covered else 1.0
+	_meter.modulate.a = (METER_ALPHA if is_covered else 1.0) * (1.0 - _results.amount)
 	var weight := Engine.get_physics_interpolation_fraction()
 	if _finish and _finish.is_slow():
 		weight = _finish.get_step_part()
@@ -182,7 +188,14 @@ func _show_state() -> void:
 			var before := _entrance.get_previous_fighter(fighter)
 			_views[i].show_state(before, _entrance.get_fighter(fighter), 1.0, null)
 		else:
-			_views[i].show_state(_previous.fighters[i], fighter, weight, attack)
+			var shown := fighter
+			if i == _results.winner:
+				# It looks at the results.
+				shown = fighter.copy()
+				shown.facing = 1
+			_views[i].show_state(_previous.fighters[i], shown, weight, attack)
+		_views[i].modulate.a = 1.0 if i == _results.winner else 1.0 - _results.amount
+		_huds[i].modulate.a = 1.0 - _results.amount
 		_bursts[i].show_state(fighter, stage)
 		_huds[i].show_state(fighter)
 
@@ -201,7 +214,14 @@ func _place_world() -> void:
 	if _finish:
 		var size := Vector2(stage.width, StageView.HEIGHT * StageView.PIXEL_SIZE)
 		var amount := _finish.get_amount()
-		StageCamera.move_closer(_world, _finish.focus, _finish.zoom, amount, size)
+		var middle := get_viewport_rect().size / 2.0
+		var area := Rect2(Vector2.ZERO, size)
+		StageCamera.move_closer(_world, _finish.focus, middle, _finish.zoom, amount, area)
+	if _results.is_open():
+		var at := get_viewport_rect().size * MatchResults.WINNER_PLACE
+		var feet := _views[_results.winner].position
+		var area := _stage_view.get_drawn_area()
+		StageCamera.move_closer(_world, feet, at, MatchResults.ZOOM, _results.amount, area)
 	StageCamera.move_away(_world, _pause.zoom)
 
 
@@ -215,12 +235,23 @@ func _advance_finish(delta: float) -> void:
 
 func _show_finish() -> void:
 	var amount := _finish.get_amount() if _finish else 0.0
+	_show_gray(amount)
+	_hud.modulate.a = 1.0 - amount
+	_music.volume_db = _music_volume - FINISH_MUSIC_DROP * amount
+
+
+func _show_results() -> void:
+	if not _results.is_open():
+		_results.open(_state, _stats)
+	_show_gray(_results.amount)
+
+
+## Only the fighters keep their color.
+func _show_gray(amount: float) -> void:
 	_shade.visible = amount > 0.0
 	_shade.size = get_viewport_rect().size
 	(_shade.material as ShaderMaterial).set_shader_parameter("amount", amount)
 	_stage_view.shade_front(amount)
-	_hud.modulate.a = 1.0 - amount
-	_music.volume_db = _music_volume - FINISH_MUSIC_DROP * amount
 
 
 func _advance_entrance(delta: float) -> void:
@@ -251,6 +282,10 @@ func _set_state(state: FightState) -> void:
 	if _finish:
 		_finish = null
 		_show_finish()
+	if _results.is_open():
+		_results.close()
+		_show_gray(0.0)
+	_stats = MatchStats.new()
 	_state = state
 	_state.random_seed = randi()
 	_previous = state

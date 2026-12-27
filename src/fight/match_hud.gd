@@ -1,12 +1,7 @@
 class_name MatchHud
 extends Control
-## Shows the time, the announcements of each round and the menu of the end of the match.
+## Shows the time and the announcements of each round.
 
-signal rematch_requested
-signal selection_requested
-signal menu_requested
-
-const NAMES: Array[String] = ["P1", "P2"]
 ## Steps of the fight in which its start is still announced.
 const START_STEPS := 45
 const LAST_SECONDS := 10
@@ -20,24 +15,13 @@ var _tween: Tween
 @onready var _time_label: Label = %TimeLabel
 @onready var _banner: Label = %Banner
 @onready var _detail: Label = %BannerDetail
-@onready var _end_menu: OptionList = %EndMenu
 @onready var _banner_home := _banner.position
-
-
-func _ready() -> void:
-	(%RematchButton as Button).pressed.connect(rematch_requested.emit)
-	(%SelectButton as Button).pressed.connect(selection_requested.emit)
-	(%MenuButton as Button).pressed.connect(menu_requested.emit)
 
 
 func show_state(state: FightState) -> void:
 	_show_time(state)
 	_show_banner(_get_banner_text(state))
 	_detail.text = _get_detail_text(state)
-	var ended := state.phase == FightState.Phase.MATCH_END
-	if ended and not _end_menu.visible:
-		_end_menu.open()
-	_end_menu.visible = ended
 
 
 ## They are in the way of the pause.
@@ -89,12 +73,10 @@ func _get_banner_text(state: FightState) -> String:
 			if state.round_winner == FightState.NOBODY:
 				return "EMPATE"
 			return "TIEMPO" if state.fighters[1 - state.round_winner].health else "K.O."
-		FightState.Phase.MATCH_END:
-			return "GANA %s" % NAMES[state.round_winner]
 	return ""
 
 
 func _get_detail_text(state: FightState) -> String:
 	if state.phase != FightState.Phase.ROUND_END or state.round_winner == FightState.NOBODY:
 		return ""
-	return "%s GANA EL ROUND" % NAMES[state.round_winner]
+	return "%s GANA EL ROUND" % MatchResults.NAMES[state.round_winner]

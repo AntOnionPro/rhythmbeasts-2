@@ -68,9 +68,10 @@ func test_both_fighters_fit_and_the_stage_covers_the_screen() -> void:
 			_state.fighters[1].x = places[1] * FightSimulation.UNITS_PER_PIXEL
 			_state.fighters[0].y = y * FightSimulation.UNITS_PER_PIXEL
 			_state.fighters[1].y = y * FightSimulation.UNITS_PER_PIXEL
+			var area := Rect2(Vector2.ZERO, size)
 			var finish := RoundFinish.new(_state, view.x)
 			StageCamera.place(world, 1.0)
-			StageCamera.move_closer(world, finish.focus, finish.zoom, 1.0, size)
+			StageCamera.move_closer(world, finish.focus, view / 2.0, finish.zoom, 1.0, area)
 			var seen := world.transform * Rect2(Vector2.ZERO, size)
 			assert_true(
 				seen.grow(0.1).encloses(Rect2(Vector2.ZERO, view)), "%s in %s" % [view, seen]

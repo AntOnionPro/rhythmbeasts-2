@@ -23,14 +23,15 @@ static func move_away(world: Node2D, zoom: float) -> void:
 	world.position = pivot + (world.position - pivot) * zoom
 
 
-## Moves a world that was already placed closer to [param focus], without showing what is out
-## of the stage. [param amount] goes from 0, where it was, to 1.
+## Moves a world that was already placed closer, with [param focus] in the place [param at] of
+## the screen, without showing what is out of [param area]. [param amount] goes from 0, where it
+## was, to 1.
 static func move_closer(
-	world: Node2D, focus: Vector2, zoom: float, amount: float, stage_size: Vector2
+	world: Node2D, focus: Vector2, at: Vector2, zoom: float, amount: float, area: Rect2
 ) -> void:
 	var view := world.get_viewport_rect().size
 	var scale := WORLD_SCALE * zoom
-	var place := view / 2.0 - focus * scale
-	place = place.max(view - stage_size * scale).min(Vector2.ZERO)
+	var place := at - focus * scale
+	place = place.max(view - area.end * scale).min(-area.position * scale)
 	world.position = world.position.lerp(place, amount)
 	world.scale = world.scale.lerp(Vector2.ONE * scale, amount)
