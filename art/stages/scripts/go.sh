@@ -11,10 +11,6 @@ stage(){ python3 -I template_frames.py $T/$1.ase 640 360 1 "" base
 piece(){ python3 -I template_frames.py $T/$2.ase $3 $4 $5 "" $2; { cat lib.js; echo "var OUT='$A/$1/$2.ase';"; cat $2.js; } > $T/$2.js
  libresprite -b $T/$2.ase --script $T/$2.js; sheet $A/$1/$2.ase $OUT/$1/$2.png $(($3*$5)); }
 python3 -I template_frames.py $T/bell.ase 48 44 3 "" bell
-stage farm granja-concepto.png 96 1.0 1.1 7 1.35
 stage sky cielo-concepto.png 80 1.0 1.12 7 1.35
 sheet $A/sky/bell.ase $OUT/sky/bell.png 144
-piece farm wheel 84 84 4
-piece farm mud 104 16 4
-piece farm hay 30 22 2
 piece sky flame 48 96 8

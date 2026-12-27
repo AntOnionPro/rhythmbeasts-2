@@ -62,15 +62,18 @@ func test_nobody_starts_over_an_object() -> void:
 
 func test_nobody_can_run_in_the_mud() -> void:
 	_start(FARM)
+	_place(_rival, 700, FLOOR)
+	assert_eq(FARM.mud.size(), 2)
+	for puddle in FARM.mud:
+		var start := puddle.get_center().x
+		_place(_player, start, FLOOR)
+		_player.running = true
+		_player.last_move = 1
+		_advance(1, 1)
+		assert_eq(_player.x, start * PX + FightSimulation.MUD_SPEED)
 	_place(_player, 1200, FLOOR)
-	_place(_rival, 2200, FLOOR)
-	_player.running = true
-	_player.last_move = 1
 	_advance(1, 1)
-	assert_eq(_player.x, 1200 * PX + FightSimulation.MUD_SPEED)
-	_place(_player, 700, FLOOR)
-	_advance(1, 1)
-	assert_eq(_player.x, 700 * PX + FightSimulation.RUN_SPEED)
+	assert_eq(_player.x, 1200 * PX + FightSimulation.RUN_SPEED)
 
 
 func test_the_hay_stops_only_one_hit() -> void:

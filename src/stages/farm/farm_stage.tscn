@@ -8,11 +8,12 @@
 [ext_resource type="Texture2D" path="res://assets/stages/farm/wheel.png" id="wheel"]
 [ext_resource type="Texture2D" path="res://assets/stages/farm/mud.png" id="mud"]
 [ext_resource type="Texture2D" path="res://assets/stages/farm/hay.png" id="hay"]
+[ext_resource type="Script" path="res://src/stages/hint_arrows.gd" id="arrows"]
 
 [sub_resource type="ShaderMaterial" id="living_material"]
 shader = ExtResource("living")
 shader_parameter/weights = Vector3(1.0, 0.6, -1.8)
-shader_parameter/limit = 0.62
+shader_parameter/limit = 0.66
 shader_parameter/speed = 0.7
 shader_parameter/glow = 0.0
 
@@ -23,6 +24,7 @@ blend_mode = 1
 texture_filter = 1
 scale = Vector2(3.75, 3.75)
 script = ExtResource("stage")
+beat_glow = 0.0
 
 [node name="Base" type="Sprite2D" parent="."]
 unique_name_in_owner = true
@@ -39,10 +41,18 @@ texture = ExtResource("wheel")
 centered = false
 hframes = 4
 
-[node name="Mud" type="Sprite2D" parent="."]
+[node name="LeftMud" type="Sprite2D" parent="."]
 unique_name_in_owner = true
 z_index = -3
-position = Vector2(268, 325)
+position = Vector2(36, 327)
+texture = ExtResource("mud")
+centered = false
+hframes = 4
+
+[node name="RightMud" type="Sprite2D" parent="."]
+unique_name_in_owner = true
+z_index = -3
+position = Vector2(536, 327)
 texture = ExtResource("mud")
 centered = false
 hframes = 4
@@ -63,12 +73,19 @@ texture = ExtResource("hay")
 centered = false
 hframes = 2
 
+[node name="Arrows" type="Node2D" parent="."]
+unique_name_in_owner = true
+z_index = -3
+script = ExtResource("arrows")
+arrows = Array[Vector2i]([Vector2i(122, 301), Vector2i(519, 301)])
+points_down = true
+
 [node name="Lights" type="Node2D" parent="."]
 unique_name_in_owner = true
 z_index = -3
 material = SubResource("add")
 script = ExtResource("lights")
-lights = Array[Vector3i]([Vector3i(111, 166, 18), Vector3i(98, 254, 20), Vector3i(149, 243, 14)])
+lights = Array[Vector3i]([Vector3i(152, 244, 13), Vector3i(119, 171, 13), Vector3i(395, 249, 13)])
 color = Color(1, 0.7, 0.28, 1)
 
 [node name="PlayerHay" type="Sprite2D" parent="."]
