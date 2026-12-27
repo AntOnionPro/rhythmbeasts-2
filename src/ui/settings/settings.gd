@@ -3,6 +3,13 @@ extends Node
 
 const MAX_VOLUME := 10
 const MAX_CALIBRATION_MS := 300
+## From the easiest to the hardest.
+const DIFFICULTIES: Array[DifficultyData] = [
+	preload("res://data/difficulties/easy.tres"),
+	preload("res://data/difficulties/normal.tres"),
+	preload("res://data/difficulties/hard.tres"),
+]
+const NORMAL := 1
 const DEFAULT_PATH := "user://settings.json"
 
 ## The tests use another one.
@@ -13,6 +20,8 @@ var volumes: Dictionary[StringName, int] = {}
 var is_fullscreen := false
 ## Milliseconds that the player hears the song late, or negative if they press early.
 var calibration_ms := 0
+## Index of the last one that was chosen.
+var difficulty := NORMAL
 
 
 func _ready() -> void:
@@ -36,6 +45,15 @@ func set_calibration(milliseconds: int) -> void:
 	_save()
 
 
+func set_difficulty(index: int) -> void:
+	difficulty = clampi(index, 0, DIFFICULTIES.size() - 1)
+	_save()
+
+
+func get_difficulty() -> DifficultyData:
+	return DIFFICULTIES[difficulty]
+
+
 ## Reads what was saved. Whatever is missing or broken has its first value.
 func restore() -> void:
 	var saved := _read()
@@ -45,6 +63,7 @@ func restore() -> void:
 		_apply_volume(bus)
 	var calibration := _get_number(saved, "calibration_ms", 0)
 	calibration_ms = clampi(calibration, -MAX_CALIBRATION_MS, MAX_CALIBRATION_MS)
+	difficulty = clampi(_get_number(saved, "difficulty", NORMAL), 0, DIFFICULTIES.size() - 1)
 	is_fullscreen = saved.get("fullscreen") is bool and saved["fullscreen"]
 	if is_fullscreen:
 		get_window().mode = Window.MODE_FULLSCREEN
@@ -58,7 +77,9 @@ func _apply_volume(bus: StringName) -> void:
 
 
 func _save() -> void:
-	var values := {"calibration_ms": calibration_ms, "fullscreen": is_fullscreen}
+	var values := {
+		"calibration_ms": calibration_ms, "fullscreen": is_fullscreen, "difficulty": difficulty
+	}
 	for bus in volumes:
 		values[bus.to_lower() + "_volume"] = volumes[bus]
 	var file := FileAccess.open(path, FileAccess.WRITE)

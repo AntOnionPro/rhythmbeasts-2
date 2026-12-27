@@ -173,6 +173,16 @@ Si ambos jugadores están frente a frente, muy juntos, y golpean sin parar al mi
 - **Normal:** ±80 milisegundos
 - **Difícil:** ±50 milisegundos
 
+La dificultad se elige junto con el rival y se recuerda. La ventana cambia solo para el jugador: la CPU usa siempre la normal. La vida y el daño no cambian, para que ganar dependa del ritmo.
+
+| CPU | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Ataca en cada beat | 35% | 55% | 75% |
+| Bloquea si no ataca | 20% | 40% | 60% |
+| Error de ritmo | 90 ms | 50 ms | 25 ms |
+
+En la práctica solo cambia la ventana. La pausa muestra la dificultad, sin poder cambiarla.
+
 Dentro de la ventana el golpe cuenta a tiempo, fuera de ella no. Entre un beat y un medio beat del patrón, la ventana nunca pasa de un cuarto de beat, para que no se encimen. Las cifras se calibrarán con pruebas de juego.
 
 ## 6. Personajes
@@ -321,6 +331,8 @@ Menú → Práctica → la misma elección → Práctica
 **Práctica:** suena la canción del combate, sin tiempo ni rounds, y nadie pierde. El rival puede quedarse quieto, bloquear o golpear a cada beat, y se ven las teclas y qué tan a tiempo fue cada golpe.
 
 Entre la elección y la pelea no hay cortes: el escenario elegido crece hasta llenar la pantalla, se lee un consejo mientras carga y los peleadores entran corriendo. Los demás cambios de pantalla se tapan con un zarpazo.
+
+**Dificultad:** se ve bajo el rival mientras se elige. A y D cambian de rival, W y S la dificultad.
 
 **Elección:** la opción del centro es aleatoria, tanto en peleadores como en escenarios. Los bloqueados solo muestran "?".
 

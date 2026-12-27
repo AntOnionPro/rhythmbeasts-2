@@ -56,17 +56,23 @@ const KO_GRAVITY := 55
 ## How far out of the stage nobody can be seen.
 const KO_MARGIN := 350 * UNITS_PER_PIXEL
 
-var _judge: BeatJudge
+## One for each fighter: the difficulty only changes the one of the player.
+var _judges: Array[BeatJudge]
 var _attacks: Array[AttackData]
 var _rules: MatchRules
 var _stage: StageData
 
 
-## Attacks without data are judged, but do nothing.
+## Attacks without data are judged, but do nothing. Without [param rival_judge], both fighters
+## have the same one.
 func _init(
-	judge: BeatJudge, attacks: Array[AttackData], rules: MatchRules, stage := StageData.new()
+	judge: BeatJudge,
+	attacks: Array[AttackData],
+	rules: MatchRules,
+	stage := StageData.new(),
+	rival_judge: BeatJudge = null
 ) -> void:
-	_judge = judge
+	_judges = [judge, rival_judge if rival_judge else judge]
 	_attacks = attacks
 	_rules = rules
 	_stage = stage
@@ -193,8 +199,8 @@ func _update_combo(fighter: FighterState) -> void:
 func _press_attack(index: int, fighter: FighterState, command: FighterCommand) -> FightEvent:
 	var event := FightEvent.new(FightEvent.Type.PRESS, index)
 	event.attack = command.attack
-	event.timing = _judge.judge(command.attack_song_ms)
-	event.offset_ms = _judge.get_offset_ms(command.attack_song_ms)
+	event.timing = _judges[index].judge(command.attack_song_ms)
+	event.offset_ms = _judges[index].get_offset_ms(command.attack_song_ms)
 	if command.attack <= _attacks.size():
 		fighter.buffered_attack = command.attack
 		fighter.buffered_on_time = event.timing == BeatJudge.Timing.ON_TIME

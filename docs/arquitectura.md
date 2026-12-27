@@ -167,6 +167,8 @@ var position := (
 
 Se juzga **cuando se presiona**, no cuando el golpe impacta: así un golpe lento y uno rápido se tocan igual. Las ventanas son ±120 ms (fácil), ±80 ms (normal) y ±50 ms (difícil).
 
+Cada peleador tiene su propio `BeatJudge`, porque la dificultad solo cambia la ventana del jugador. En línea, ambos equipos deben conocer las dos ventanas.
+
 Como el momento viaja dentro de la orden, ambos equipos obtienen el mismo resultado en línea aunque sus audios no vayan sincronizados.
 
 ### 4.3 Patrones de la canción
@@ -227,6 +229,7 @@ Son recursos de Godot (`.tres`) con clases propias que extienden `Resource`:
 | `SongData` | Audio, BPM, inicio del primer beat, beat en que empieza la pelea de cada round, partes intensas en beats, género, patrones en medios beats y audio del choque |
 | `AttackData` | Daño base, pasos de cada fase del golpe, alcance y tiempo de espera |
 | `CpuData` | Agresividad, defensa y error de ritmo de la CPU |
+| `DifficultyData` | Nombre, color, ventana del jugador y `CpuData` |
 | `CharacterData` | Nombre, velocidad, salto, sus tres `AttackData` y su escena visual |
 | `SoundData` | Archivo, volumen, variación de tono y voces de un efecto |
 | `StageData` | Nombre, género, consejo, escena visual y rectángulos de pisos, cascadas de lava, impulsos para saltar, tambor o campana, lodo y paja |
@@ -298,6 +301,8 @@ Nada de esta sección cambia la simulación: solo decide qué se muestra y cuán
 ### 8.6 Configuración
 
 `Settings` aplica y guarda cada cambio en `user://settings.json`. Lo que falte o esté dañado usa su valor inicial. Las pruebas usan otro archivo.
+
+La dificultad también vive en `Settings`: se cambia al elegir rival, y la pelea la lee al empezar.
 
 ## 9. Pruebas
 

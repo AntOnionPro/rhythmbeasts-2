@@ -3,8 +3,6 @@ extends Node2D
 
 const MENU_SCENE := "res://src/ui/main_menu.tscn"
 const SELECT_SCENE := "res://src/ui/select/select_screen.tscn"
-## Normal difficulty.
-const WINDOW_MS := 80
 const CALIBRATION_STEP_MS := 5
 const INTRO_BEATS := 4
 const RIVAL_TEXTS: Dictionary[TrainingController.Mode, String] = {
@@ -76,14 +74,21 @@ func _ready() -> void:
 	_prepare_match()
 	_music.set_song(song)
 	var beat_length := BeatClock.seconds_per_beat(song.bpm)
-	var judge := BeatJudge.new(roundi(song.bpm), roundi(song.first_beat * 1000.0), WINDOW_MS)
+	var difficulty := Settings.get_difficulty()
 	_rules = MatchRules.new(
 		roundi(INTRO_BEATS * beat_length * FightSimulation.STEPS_PER_SECOND), stage
 	)
-	_simulation = FightSimulation.new(judge, attacks, _rules, stage)
+	_simulation = FightSimulation.new(
+		_create_judge(difficulty),
+		attacks,
+		_rules,
+		stage,
+		_create_judge(Settings.DIFFICULTIES[Settings.NORMAL])
+	)
+	_cpu.data = difficulty.cpu
 	_cpu.attacks = attacks
 	_cpu.stage = stage
-	_meter.window_ms = WINDOW_MS
+	_meter.window_ms = difficulty.window_ms
 	_meter.range_ms = beat_length * 1000.0 / 2.0
 	_results.rematch_requested.connect(Transition.cover.bind(_start_match))
 	_results.menu_requested.connect(_open_menu)
@@ -103,6 +108,11 @@ func _ready() -> void:
 	_show_entrance()
 	_shake_world(0.0)
 	_show_state()
+
+
+func _create_judge(difficulty: DifficultyData) -> BeatJudge:
+	var first_beat_ms := roundi(song.first_beat * 1000.0)
+	return BeatJudge.new(roundi(song.bpm), first_beat_ms, difficulty.window_ms)
 
 
 func _prepare_match() -> void:
