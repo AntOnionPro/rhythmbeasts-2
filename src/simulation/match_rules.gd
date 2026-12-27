@@ -5,6 +5,8 @@ extends RefCounted
 const ROUND_STEPS := 120 * FightSimulation.STEPS_PER_SECOND
 const ROUND_END_STEPS := 150
 const ROUNDS_TO_WIN := 2
+## How much the bar fills by itself in each step of the training.
+const TRAINING_METER := 20
 
 var _intro_steps: int
 var _stage: StageData
@@ -28,6 +30,8 @@ func advance(state: FightState) -> Array[FightEvent]:
 		for fighter in state.fighters:
 			if not fighter.health:
 				fighter.health = FighterState.MAX_HEALTH
+			if fighter.status != FighterState.Status.SPECIAL:
+				fighter.meter = mini(fighter.meter + TRAINING_METER, SpecialMove.FULL)
 		return []
 
 	state.phase_steps = maxi(state.phase_steps - 1, 0)
@@ -90,6 +94,8 @@ func _start_round(state: FightState) -> void:
 	var fighters := FightSimulation.create_state(_stage).fighters
 	for i in fighters.size():
 		fighters[i].rounds_won = state.fighters[i].rounds_won
+		fighters[i].meter = state.fighters[i].meter
+		fighters[i].hot_meter = state.fighters[i].hot_meter
 	state.fighters = fighters
 	state.phase = FightState.Phase.INTRO
 	state.phase_steps = _intro_steps

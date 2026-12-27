@@ -61,21 +61,24 @@ var _judges: Array[BeatJudge]
 var _attacks: Array[AttackData]
 var _rules: MatchRules
 var _stage: StageData
+var _special: SpecialData
 
 
 ## Attacks without data are judged, but do nothing. Without [param rival_judge], both fighters
-## have the same one.
+## have the same one. Without [param special], nobody has a special move nor its bar.
 func _init(
 	judge: BeatJudge,
 	attacks: Array[AttackData],
 	rules: MatchRules,
 	stage := StageData.new(),
-	rival_judge: BeatJudge = null
+	rival_judge: BeatJudge = null,
+	special: SpecialData = null
 ) -> void:
 	_judges = [judge, rival_judge if rival_judge else judge]
 	_attacks = attacks
 	_rules = rules
 	_stage = stage
+	_special = special
 
 
 ## Returns a state for training. [MatchRules] creates the ones with rounds.
@@ -112,17 +115,22 @@ static func knock_out(fighter: FighterState) -> void:
 	fighter.on_floor = false
 	fighter.push_speed = side * KO_SPEED
 	fighter.push_steps = 0
+	fighter.drag_speed = 0
 	fighter.velocity_y = -KO_JUMP_SPEED
 
 
-## Returns the area that an attack can reach. It starts in the middle of the body.
 static func get_attack_rect(fighter: FighterState, data: AttackData) -> Rect2i:
+	return get_hit_rect(fighter, data.reach, data.height, data.altitude)
+
+
+## Returns the area that a hit can reach, from pixels. It starts in the middle of the body.
+static func get_hit_rect(fighter: FighterState, reach: int, tall: int, altitude: int) -> Rect2i:
 	@warning_ignore("integer_division")
-	var width := BODY_WIDTH / 2 + data.reach * UNITS_PER_PIXEL
-	var height := data.height * UNITS_PER_PIXEL
+	var width := BODY_WIDTH / 2 + reach * UNITS_PER_PIXEL
+	var height := tall * UNITS_PER_PIXEL
 	var left := fighter.x if fighter.facing > 0 else fighter.x - width
 	@warning_ignore("integer_division")
-	var top := fighter.y - data.altitude * UNITS_PER_PIXEL - height / 2
+	var top := fighter.y - altitude * UNITS_PER_PIXEL - height / 2
 	return Rect2i(left, top, width, height)
 
 
@@ -142,10 +150,14 @@ func advance(
 		_update_timers(state.fighters[i])
 		if commands[i].attack:
 			events.append(_press_attack(i, state.fighters[i], commands[i]))
+		if commands[i].special:
+			_press_special(state.fighters[i], commands[i].special)
 		_apply_command(state.fighters[i], commands[i])
 		_use_spring(state, state.fighters[i])
 	_move(state.fighters[0], state.fighters[1], commands)
 	_face_each_other(state.fighters[0], state.fighters[1])
+	if not fighting:
+		_stop_specials(state.fighters)
 	if fighting:
 		if beat != state.beat:
 			state.drum_beats = maxi(state.drum_beats - 1, 0)
@@ -155,6 +167,7 @@ func advance(
 		_take_hay(state)
 		_play_drum(state, events)
 		_resolve_attacks(state.fighters, events)
+		_resolve_specials(state.fighters, events)
 		_burn_fighters(state, events)
 	events.append_array(_rules.advance(state))
 	return events
@@ -182,6 +195,8 @@ func _update_timers(fighter: FighterState) -> void:
 				_end_attack(fighter, FighterState.Status.FREE)
 			else:
 				fighter.attack_step += 1
+		FighterState.Status.SPECIAL:
+			SpecialMove.advance(fighter, _special)
 	_update_combo(fighter)
 
 
@@ -206,6 +221,15 @@ func _press_attack(index: int, fighter: FighterState, command: FighterCommand) -
 		fighter.buffered_on_time = event.timing == BeatJudge.Timing.ON_TIME
 		fighter.buffer_steps = BUFFER_STEPS
 	return event
+
+
+func _press_special(fighter: FighterState, key: SpecialMove.Hand) -> void:
+	if not _special:
+		return
+	if SpecialMove.is_active(fighter):
+		SpecialMove.press(fighter, key, _special)
+	elif fighter.meter and fighter.on_floor and _can_attack(fighter):
+		SpecialMove.start(fighter, key, _special)
 
 
 func _apply_command(fighter: FighterState, command: FighterCommand) -> void:
@@ -313,12 +337,95 @@ func _connect_attack(
 	)
 	attacker.combo = ComboTracker.after_contact(attacker.combo, attacker.attack_on_time, blocked)
 	var hit := FightEvent.new(FightEvent.Type.BLOCK if blocked else FightEvent.Type.HIT, index)
+	if _special and not blocked and attacker.attack_on_time:
+		SpecialMove.add_hit(attacker, _special)
 	hit.attack = attacker.attack
 	hit.damage = DamageCalculator.get_damage(data.damage, attacker.combo, blocked)
 	if is_hay:
 		hit.type = FightEvent.Type.HAY
 		hit.damage = 0
 	return hit
+
+
+## Like the attacks, both fighters can reach each other in the same step.
+func _resolve_specials(fighters: Array[FighterState], events: Array[FightEvent]) -> void:
+	if not _special:
+		return
+	var hits: Array[FightEvent] = []
+	for i in fighters.size():
+		if SpecialMove.is_active(fighters[i]) and _is_over_a_hole(fighters[i]):
+			SpecialMove.stop(fighters[i], _special)
+		elif SpecialMove.take_swipe(fighters[i], _special) and _swipe_reaches(fighters, i):
+			hits.append(_connect_swipe(i, fighters[i], fighters[1 - i]))
+	for hit in hits:
+		var victim := fighters[1 - hit.fighter]
+		events.append(hit)
+		victim.health = maxi(victim.health - hit.damage, 0)
+		if hit.type == FightEvent.Type.HAY:
+			victim.has_hay = false
+		elif hit.type == FightEvent.Type.HIT:
+			_interrupt(victim, SpecialMove.HOLD_STEPS)
+			victim.push_steps = 0
+	for i in fighters.size():
+		_drag(fighters[i], fighters[1 - i], _swipe_reaches(fighters, i))
+
+
+func _swipe_reaches(fighters: Array[FighterState], index: int) -> bool:
+	var victim := fighters[1 - index]
+	if victim.status == FighterState.Status.LAUNCHED:
+		return false
+	return SpecialMove.get_area(fighters[index], _special).intersects(get_body_rect(victim))
+
+
+func _connect_swipe(index: int, attacker: FighterState, victim: FighterState) -> FightEvent:
+	var blocked := victim.status == FighterState.Status.BLOCKING
+	var hit := FightEvent.new(FightEvent.Type.BLOCK if blocked else FightEvent.Type.HIT, index)
+	hit.attack = SpecialMove.ATTACK
+	if victim.has_hay:
+		hit.type = FightEvent.Type.HAY
+		return hit
+	attacker.special_contact = (
+		FighterState.Contact.BLOCKED if blocked else FighterState.Contact.HIT
+	)
+	hit.damage = DamageCalculator.get_damage(_special.damage, 0, blocked)
+	return hit
+
+
+## Takes the rival along while the move lasts, and throws them at the end.
+func _drag(attacker: FighterState, victim: FighterState, is_close: bool) -> void:
+	var was_dragged := victim.drag_speed != 0
+	var is_hit := attacker.special_contact == FighterState.Contact.HIT
+	victim.drag_speed = 0
+	if attacker.status != FighterState.Status.SPECIAL or not is_close:
+		return
+	if SpecialMove.is_active(attacker):
+		if not attacker.special_contact or (is_hit and not _is_held(victim)):
+			return
+		victim.drag_speed = SpecialMove.get_speed(attacker, _special)
+		if is_hit:
+			victim.status_steps = SpecialMove.HOLD_STEPS
+	elif was_dragged and is_hit and _is_held(victim):
+		victim.status_steps = _special.stun_steps
+		_push(victim, attacker.facing * _special.knockback * UNITS_PER_PIXEL, PUSH_STEPS)
+
+
+func _is_held(fighter: FighterState) -> bool:
+	return fighter.status == FighterState.Status.HIT
+
+
+## A step of the floor is not a hole.
+func _is_over_a_hole(fighter: FighterState) -> bool:
+	if fighter.on_floor:
+		return false
+	return _stage.get_floor_y(fighter.x, fighter.y) - fighter.y > STEP_HEIGHT
+
+
+## What is left of the bar is kept for the next round.
+func _stop_specials(fighters: Array[FighterState]) -> void:
+	for fighter in fighters:
+		fighter.drag_speed = 0
+		if SpecialMove.is_active(fighter):
+			SpecialMove.stop(fighter, _special)
 
 
 func _take_hay(state: FightState) -> void:
@@ -371,6 +478,8 @@ func _burn_fighters(state: FightState, events: Array[FightEvent]) -> void:
 			fighter.health = maxi(fighter.health - LavaFalls.DAMAGE, 0)
 			fighter.burn_steps = LavaFalls.IMMUNE_STEPS
 			_interrupt(fighter, LavaFalls.STUN_STEPS)
+			if _special:
+				SpecialMove.add_burn(fighter, _special)
 			var side := signi(fighter.x - area.get_center().x)
 			_push(
 				fighter,
@@ -383,6 +492,8 @@ func _interrupt(fighter: FighterState, steps: int) -> void:
 	_end_attack(fighter, FighterState.Status.HIT)
 	fighter.status_steps = steps
 	fighter.combo = 0
+	fighter.special_rest = 0
+	fighter.drag_speed = 0
 
 
 func _stun(attacker: FighterState, victim: FighterState, data: AttackData) -> void:
@@ -434,11 +545,21 @@ func _move(a: FighterState, b: FighterState, commands: Array[FighterCommand]) ->
 
 	# Vertical: a fighter can land on the other one or hit it from below.
 	var falls := [_get_move_y(a, commands[0]), _get_move_y(b, commands[1])]
-	var free_falls := falls
+	var free_falls := falls.duplicate()
+	_hold_over_edge(a, b, falls, 1)
+	_hold_over_edge(b, a, falls, 0)
 	if are_solid and absi(a.x - b.x) < BODY_WIDTH:
 		falls = _keep_apart(a.y, b.y, falls, BODY_HEIGHT)
 	_finish_fall(a, falls[0], free_falls[0])
 	_finish_fall(b, falls[1], free_falls[1])
+
+
+## A held rival does not fall before the attacker also leaves the floor.
+func _hold_over_edge(
+	attacker: FighterState, victim: FighterState, falls: Array, index: int
+) -> void:
+	if victim.drag_speed and _is_held(victim) and victim.y <= attacker.y:
+		falls[index] = mini(falls[index], attacker.y - victim.y)
 
 
 ## Crosses the floors and the walls until it cannot be seen.
@@ -460,6 +581,10 @@ func _get_move_x(fighter: FighterState, command: FighterCommand) -> int:
 	if fighter.status == FighterState.Status.KO:
 		return 0
 	var move := command.move * _get_speed(fighter)
+	if fighter.drag_speed:
+		move = fighter.drag_speed
+	elif fighter.status == FighterState.Status.SPECIAL:
+		move = SpecialMove.get_speed(fighter, _special)
 	if fighter.push_steps:
 		fighter.push_steps -= 1
 		move += fighter.push_speed
@@ -531,10 +656,15 @@ func _keep_apart(a: int, b: int, moves: Array, distance: int) -> Array:
 
 
 ## An attack keeps its direction until it ends.
+func _can_turn(fighter: FighterState) -> bool:
+	var is_special := fighter.status == FighterState.Status.SPECIAL
+	return not fighter.attack and not is_special and fighter.status != FighterState.Status.KO
+
+
 func _face_each_other(a: FighterState, b: FighterState) -> void:
 	if a.x == b.x:
 		return
-	if not a.attack and a.status != FighterState.Status.KO:
+	if _can_turn(a):
 		a.facing = signi(b.x - a.x)
-	if not b.attack and b.status != FighterState.Status.KO:
+	if _can_turn(b):
 		b.facing = signi(a.x - b.x)

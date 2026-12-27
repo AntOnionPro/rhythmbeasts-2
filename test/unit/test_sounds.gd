@@ -40,10 +40,17 @@ func test_each_event_has_its_sound() -> void:
 	for type in expected:
 		assert_not_null(expected[type])
 		assert_eq(_get_sounds([FightEvent.new(type, 0)]), [expected[type]] as Array[SoundData])
-	for attack: int in [1, 2]:
+	for attack: int in [1, 2, SpecialMove.ATTACK]:
 		var hit := FightEvent.new(FightEvent.Type.HIT, 0)
 		hit.attack = attack
 		assert_eq(_get_sounds([hit]), [_sounds.hits[attack - 1]] as Array[SoundData])
+
+
+func test_each_swipe_of_the_special_move_sounds() -> void:
+	_after.fighters[0].special_swipes = 1
+	assert_eq(_get_sounds([]), [_sounds.swings[SpecialMove.ATTACK - 1]] as Array[SoundData])
+	_before = _after.copy()
+	assert_eq(_get_sounds([]).size(), 0, "only when it starts")
 
 
 func test_the_hit_that_wins_the_match_has_its_own_sound() -> void:

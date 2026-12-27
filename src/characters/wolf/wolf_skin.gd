@@ -11,6 +11,10 @@ const BLINK_TIME := 0.12
 const TRAIL_FADE := 4
 ## Frames of the marks of each attack: on the beat first and then off it.
 const TRAIL_COUNT := 3
+## First row of the marks of the special move: one for each arm.
+const SPECIAL_TRAIL := 2
+## Steps of the special move until each frame of the marks ends.
+const SPECIAL_TRAIL_ENDS: Array[int] = [2, 6, 9]
 
 var _distance := 0.0
 var _still_time := 0.0
@@ -20,6 +24,7 @@ var _blink_in := BLINK_WAIT.y
 
 @onready var _sprite: Sprite2D = %Sprite
 @onready var _trail: Sprite2D = %Trail
+@onready var _fists: Sprite2D = %Fists
 
 
 func _ready() -> void:
@@ -37,6 +42,8 @@ func show_state(fighter: FighterState, attack: AttackData, moved: float, beat: f
 	elif _still_time:
 		_choose_gesture()
 	_sprite.frame = frame
+	_fists.frame = frame
+	_fists.visible = fighter.hot_meter > 0
 	scale.x = absf(scale.x) * fighter.facing
 	_show_trail(fighter, attack)
 
@@ -79,6 +86,9 @@ func _choose_gesture() -> void:
 
 ## Marks left by the claws. They are orange on the beat and gray off it.
 func _show_trail(fighter: FighterState, attack: AttackData) -> void:
+	if fighter.status == FighterState.Status.SPECIAL:
+		_show_special_trail(fighter)
+		return
 	var age := fighter.attack_step - attack.startup_steps if attack else 0
 	_trail.visible = age > 0 and age <= attack.active_steps + TRAIL_FADE
 	if not _trail.visible:
@@ -89,3 +99,16 @@ func _show_trail(fighter: FighterState, attack: AttackData) -> void:
 	if not fighter.attack_on_time:
 		column += TRAIL_COUNT
 	_trail.frame_coords = Vector2i(column, fighter.attack - 1)
+
+
+## The marks are on fire while there is heat of the lava left.
+func _show_special_trail(fighter: FighterState) -> void:
+	var column := 0
+	while column < TRAIL_COUNT and fighter.special_step >= SPECIAL_TRAIL_ENDS[column]:
+		column += 1
+	_trail.visible = fighter.special_swipes > 0 and column < TRAIL_COUNT
+	if not _trail.visible:
+		return
+	if fighter.hot_meter:
+		column += TRAIL_COUNT
+	_trail.frame_coords = Vector2i(column, SPECIAL_TRAIL + WolfFrames.get_arm(fighter))

@@ -6,6 +6,8 @@ extends Resource
 ## Whether it can be chosen. The others are shown locked.
 @export var is_available := false
 @export var attacks: Array[AttackData] = []
+## Move that spends the bar. It may be empty.
+@export var special: SpecialData
 ## Art of the fighter, that must be a [WolfSkin] until there are more.
 @export var skin: PackedScene
 ## Face shown during the fight.
