@@ -8,7 +8,6 @@ const BURST_STEPS := 48
 ## It throws the rival up, who cannot do anything until it is over.
 const BURST_LIFT := 1900
 const BURST_STUN_STEPS := 32
-const NONE := -1
 
 
 ## The attack that is still on its way counts, because the next one can be pressed before it
@@ -30,21 +29,21 @@ static func expects(fighter: FighterState, half_beat: int, patterns: Array[SongP
 
 
 ## Must be called when an attack on time connects. Returns the pattern that it completes, or
-## [constant NONE].
-static func add_hit(fighter: FighterState, patterns: Array[SongPattern]) -> int:
+## null.
+static func add_hit(fighter: FighterState, patterns: Array[SongPattern]) -> SongPattern:
 	if patterns.is_empty():
-		return NONE
+		return null
 	fighter.pattern_hits.append(fighter.attack_half_beat)
 	var longest := 0
-	for i in patterns.size():
-		longest = maxi(longest, patterns[i].notes.size())
-		if get_progress(fighter, patterns[i]) == patterns[i].notes.size():
+	for pattern in patterns:
+		longest = maxi(longest, pattern.notes.size())
+		if get_progress(fighter, pattern) == pattern.notes.size():
 			# The last one can also be the first of the next time.
 			fighter.pattern_hits = [fighter.attack_half_beat]
-			return i
+			return pattern
 	if fighter.pattern_hits.size() > longest:
 		fighter.pattern_hits.pop_front()
-	return NONE
+	return null
 
 
 ## Returns how many hits of a pattern have been done.

@@ -35,8 +35,8 @@ var attack: int
 var timing: BeatJudge.Timing
 var offset_ms: int
 var damage: int
-## Index of the combo of the song that was completed, or [constant PatternTracker.NONE].
-var pattern := PatternTracker.NONE
+## Combo of the song that was completed, or null.
+var pattern: SongPattern
 
 
 func _init(event_type: Type, event_fighter: int) -> void:

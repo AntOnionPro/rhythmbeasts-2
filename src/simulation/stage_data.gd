@@ -32,6 +32,13 @@ extends Resource
 @export var hay: Array[Rect2i] = []
 
 
+## Returns the combos of the song that a character can do here.
+func get_patterns(character: CharacterData) -> Array[SongPattern]:
+	return patterns.filter(
+		func(pattern: SongPattern) -> bool: return pattern.character == character
+	)
+
+
 ## Returns the height of the first floor at or under some feet, in units of the simulation.
 func get_floor_y(x: int, y: int) -> int:
 	var closest := floor_y * FightSimulation.UNITS_PER_PIXEL

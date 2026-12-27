@@ -3,6 +3,8 @@ extends GutTest
 const PIXEL := FightSimulation.UNITS_PER_PIXEL
 const LAVA: StageData = preload("res://data/stages/lava.tres")
 const ERUPTION: SongPattern = preload("res://data/patterns/eruption.tres")
+const WOLF: CharacterData = preload("res://data/characters/wolf.tres")
+const PANDA: CharacterData = preload("res://data/characters/panda.tres")
 const ATTACKS: Array[AttackData] = [
 	preload("res://data/attacks/wolf_attack_1.tres"),
 	preload("res://data/attacks/wolf_attack_2.tres"),
@@ -67,6 +69,14 @@ func test_between_two_beats_only_counts_where_it_is_expected() -> void:
 	assert_ne(_timings[4], BeatJudge.Timing.ON_TIME)
 
 
+func test_it_is_only_of_the_wolf() -> void:
+	_start(LAVA, 80, PANDA)
+	_play(ERUPTION.notes)
+	assert_eq(_count(FightEvent.Type.SONG_COMBO), 0)
+	assert_ne(_timings[4], BeatJudge.Timing.ON_TIME)
+	assert_eq(LAVA.get_patterns(WOLF), [ERUPTION] as Array[SongPattern])
+
+
 func test_following_the_beat_is_not_enough() -> void:
 	_play([0, 2, 4, 6, 8, 10, 12] as Array[int])
 	assert_eq(_timings.count(BeatJudge.Timing.ON_TIME), 7)
@@ -124,7 +134,7 @@ func test_the_guide_appears_when_it_is_discovered() -> void:
 	scene._show_state()
 	assert_false(guide.visible)
 	var event := FightEvent.new(FightEvent.Type.SONG_COMBO, 0)
-	event.pattern = 0
+	event.pattern = ERUPTION
 	scene._show_event(event)
 	scene._show_state()
 	assert_true(guide.visible)
@@ -137,10 +147,11 @@ func test_the_guide_appears_when_it_is_discovered() -> void:
 	MatchSetup.clear()
 
 
-func _start(stage: StageData, window_ms: int) -> void:
+func _start(stage: StageData, window_ms: int, character := WOLF) -> void:
 	_simulation = FightSimulation.new(
 		BeatJudge.new(BPM, 0, window_ms), ATTACKS, MatchRules.new(0), stage
 	)
+	_simulation.set_characters([character, character] as Array[CharacterData])
 	_state = FightSimulation.create_state(stage)
 	_player = _state.fighters[0]
 	_rival = _state.fighters[1]

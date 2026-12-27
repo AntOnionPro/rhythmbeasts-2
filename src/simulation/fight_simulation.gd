@@ -62,6 +62,8 @@ var _attacks: Array[AttackData]
 var _rules: MatchRules
 var _stage: StageData
 var _special: SpecialData
+## Combos of the song that each fighter can do.
+var _patterns: Array[Array] = [[] as Array[SongPattern], [] as Array[SongPattern]]
 
 
 ## Attacks without data are judged, but do nothing. Without [param rival_judge], both fighters
@@ -79,6 +81,12 @@ func _init(
 	_rules = rules
 	_stage = stage
 	_special = special
+
+
+## Some combos of the song are only of a character. Without this, nobody has any.
+func set_characters(characters: Array[CharacterData]) -> void:
+	for i in characters.size():
+		_patterns[i] = _stage.get_patterns(characters[i])
 
 
 ## Returns a state for training. [MatchRules] creates the ones with rounds.
@@ -220,7 +228,7 @@ func _press_attack(index: int, fighter: FighterState, command: FighterCommand) -
 	event.attack = command.attack
 	var judge := _judges[index]
 	var half_beat := judge.get_half_beat(command.attack_song_ms)
-	var on_half := PatternTracker.expects(fighter, half_beat, _stage.patterns)
+	var on_half := PatternTracker.expects(fighter, half_beat, _patterns[index])
 	on_half = on_half and posmod(half_beat, 2) == 1
 	if not on_half:
 		half_beat = judge.get_beat(command.attack_song_ms) * 2
@@ -328,7 +336,7 @@ func _resolve_attacks(state: FightState, events: Array[FightEvent]) -> void:
 		victim.health = maxi(victim.health - hit.damage, 0)
 		if hit.type == FightEvent.Type.HIT:
 			_stun(attacker, victim, data)
-			if hit.pattern != PatternTracker.NONE:
+			if hit.pattern:
 				events.append(_burst(state, hit))
 		elif _wear_guard(attacker, victim, data):
 			events.append(FightEvent.new(FightEvent.Type.GUARD_BREAK, hit.fighter))
@@ -353,7 +361,7 @@ func _connect_attack(
 	attacker.combo = ComboTracker.after_contact(attacker.combo, attacker.attack_on_time, blocked)
 	var hit := FightEvent.new(FightEvent.Type.BLOCK if blocked else FightEvent.Type.HIT, index)
 	if not blocked and attacker.attack_on_time:
-		hit.pattern = PatternTracker.add_hit(attacker, _stage.patterns)
+		hit.pattern = PatternTracker.add_hit(attacker, _patterns[index])
 		if _special:
 			SpecialMove.add_hit(attacker, _special)
 	hit.attack = attacker.attack
@@ -450,7 +458,7 @@ func _burst(state: FightState, hit: FightEvent) -> FightEvent:
 	var victim := state.fighters[1 - hit.fighter]
 	var event := FightEvent.new(FightEvent.Type.SONG_COMBO, hit.fighter)
 	event.pattern = hit.pattern
-	event.damage = _stage.patterns[hit.pattern].bonus_damage
+	event.damage = hit.pattern.bonus_damage
 	victim.health = maxi(victim.health - event.damage, 0)
 	victim.status_steps = PatternTracker.BURST_STUN_STEPS
 	victim.velocity_y = -PatternTracker.BURST_LIFT

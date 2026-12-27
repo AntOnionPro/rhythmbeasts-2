@@ -39,6 +39,8 @@ const BURN_FLASH := Color("ff8a2a")
 var attacks: Array[AttackData] = []
 var special: SpecialData
 
+var _characters: Array[CharacterData] = []
+
 var _simulation: FightSimulation
 var _rules: MatchRules
 var _state: FightState
@@ -93,6 +95,7 @@ func _ready() -> void:
 		_create_judge(Settings.DIFFICULTIES[Settings.NORMAL]),
 		special
 	)
+	_simulation.set_characters(_characters)
 	_cpu.data = difficulty.cpu
 	_cpu.attacks = attacks
 	_cpu.special = special
@@ -108,7 +111,8 @@ func _ready() -> void:
 	_pause.menu_requested.connect(_open_menu)
 	_pause.selection_requested.connect(_open_selection)
 	_pause.zoom_changed.connect(_place_world)
-	_guide.pattern = stage.patterns[0] if stage.patterns else null
+	var patterns := stage.get_patterns(_characters[0])
+	_guide.pattern = patterns[0] if patterns else null
 	_update_calibration_label()
 	if not _entrance:
 		_start()
@@ -135,7 +139,8 @@ func _prepare_match() -> void:
 	special = player.special
 	for view in _views:
 		view.special = special
-	_comic.set_characters([player, rival])
+	_characters = [player, rival]
+	_comic.set_characters(_characters)
 	_views[0].set_character(player, false)
 	_views[1].set_character(rival, player == rival)
 	_huds[0].set_character(player, false)
@@ -455,7 +460,7 @@ func _show_event(event: FightEvent) -> void:
 			_shake = BURST_SHAKE
 			if event.fighter == 0:
 				_guide.complete()
-				Settings.add_known_pattern(stage.patterns[event.pattern].title)
+				Settings.add_known_pattern(event.pattern.title)
 		FightEvent.Type.BLOCK:
 			_huds[event.fighter].show_damage(event.damage)
 			victim.flash(BLOCK_FLASH, time)

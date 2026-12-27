@@ -182,7 +182,7 @@ Como el momento viaja dentro de la orden, ambos equipos obtienen el mismo result
 
 ### 4.3 Patrones de la canción
 
-`PatternTracker` sigue los patrones de cada jugador dentro de la simulación. Un patrón es un `SongPattern`: nombre, daño extra y una lista de posiciones en **medios beats** desde su primera nota. "Ta, ta, ta-ta, ta" es `[0, 2, 4, 5, 6]`:
+`PatternTracker` sigue los patrones de cada jugador dentro de la simulación. Un patrón es un `SongPattern`: nombre, personaje que puede hacerlo, daño extra y una lista de posiciones en **medios beats** desde su primera nota. "Ta, ta, ta-ta, ta" es `[0, 2, 4, 5, 6]`:
 
 | Golpe | ta | ta | ta | ta | ta |
 |---|---|---|---|---|---|
@@ -239,7 +239,7 @@ Son recursos de Godot (`.tres`) con clases propias que extienden `Resource`:
 | Recurso | Contenido |
 |---|---|
 | `SongData` | Audio, BPM, inicio del primer beat, beat en que empieza la pelea de cada round, partes intensas en beats, género y audio del choque |
-| `SongPattern` | Nombre, momento de cada golpe en medios beats y daño extra de un combo de la canción |
+| `SongPattern` | Nombre, personaje, momento de cada golpe en medios beats y daño extra de un combo de la canción |
 | `AttackData` | Daño base, pasos de cada fase del golpe, alcance y tiempo de espera |
 | `SpecialData` | Golpes para llenar la barra, lo que da la lava, y duración, daño, alcance, velocidad y pausas del golpe especial |
 | `CpuData` | Agresividad, defensa y error de ritmo de la CPU, y cuánto y qué tan rápido usa el golpe especial |
