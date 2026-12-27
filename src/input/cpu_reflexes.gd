@@ -1,7 +1,7 @@
 class_name CpuReflexes
 extends RefCounted
-## What the CPU does about the fire, the fans, the petals and the mud. It decides once for each
-## danger whether it notices it, so that the easy ones fall for it more often.
+## What the CPU does about the fire, the fans, the petals, the wind and the mud. It decides once
+## for each danger whether it notices it, so that the easy ones fall for it more often.
 
 const PX := FightSimulation.UNITS_PER_PIXEL
 ## How close the fire has to be to cover itself.
@@ -19,6 +19,10 @@ const FETCH_CHANCE := 0.6
 ## Distance to the front of the petals with which it jumps them.
 const GUST_NEAR := 370 * PX
 const GUST_FAR := 620 * PX
+## Farther than this from a whirl or a shadow, it is safe.
+const DANGER_DISTANCE := 150 * PX
+## Part of the times that it lifts the rival instead of stunning them.
+const LIFT_CHANCE := 0.5
 
 var random: RandomNumberGenerator
 var data: CpuData
@@ -29,6 +33,10 @@ var _dodges_flames := false
 var _flame_count := 0
 var _dodges_gust := false
 var _gust_count := 0
+var _dodges_whirl := false
+var _had_whirl := false
+var _dodges_hunt := false
+var _hunt_beats := 0
 var _fetches := false
 var _charge_goal := 0
 var _last_beats := 0
@@ -48,6 +56,14 @@ func update(state: FightState, me: FighterState, rival: FighterState) -> void:
 	if gusts > _gust_count:
 		_dodges_gust = random.randf() < data.defense + DODGE_BONUS
 	_gust_count = gusts
+	var has_whirl := rival.wind.whirl_steps > 0
+	if has_whirl and not _had_whirl:
+		_dodges_whirl = random.randf() < data.defense
+	_had_whirl = has_whirl
+	var beats := state.hunt_beats if state.hunt_owner == rival.index else 0
+	if beats != _hunt_beats and beats % 2:
+		_dodges_hunt = random.randf() < data.defense + DODGE_BONUS
+	_hunt_beats = beats
 	if not SpecialMove.is_active(me):
 		_charge_goal = 0
 
@@ -70,6 +86,43 @@ func wants_to_jump_gust(state: FightState, me: FighterState) -> bool:
 			var distance := (me.x - gust.x) * gust.side
 			return gust.y == me.y and distance > GUST_NEAR and distance < GUST_FAR
 	)
+
+
+## Returns the direction in which it leaves a whirl or the shadow of a hunter, or 0.
+func get_escape_side(me: FighterState, rival: FighterState, stage: StageData) -> int:
+	var danger := rival.x
+	if rival.status == FighterState.Status.HUNTING:
+		if not _dodges_hunt:
+			return 0
+	elif _had_whirl and _dodges_whirl and rival.wind.whirl_y == me.y:
+		danger = rival.wind.whirl_x
+	else:
+		return 0
+	if absi(me.x - danger) > DANGER_DISTANCE:
+		return 0
+	var side := 1 if me.x >= danger else -1
+	# It does not stay between the danger and the edge.
+	var beside := danger + side * DANGER_DISTANCE
+	return side if beside == stage.clamp_x(beside) else -side
+
+
+## Returns the key of the wind to use now, if any.
+func choose_wind(me: FighterState, rival: FighterState, wind: WindData) -> SpecialMove.Hand:
+	var gap := absi(rival.x - me.x)
+	var is_away := Burrow.is_hidden(rival) or WindMove.is_caught(rival)
+	if is_away or not me.on_floor or gap > wind.whirl_distance * PX:
+		return SpecialMove.Hand.NONE
+	var can_stun := absi(rival.y - me.y) < BALL_FLOOR_GAP
+	var prefers_lift := not can_stun or random.randf() < LIFT_CHANCE
+	var key := WindMove.LIFT_KEY if prefers_lift else WindMove.STUN_KEY
+	return key if WindMove.can_start(me, key, wind) else SpecialMove.Hand.NONE
+
+
+## Whether who can fly jumps again to reach a rival who is higher.
+func wants_to_fly(me: FighterState, rival: FighterState) -> bool:
+	if me.on_floor or me.has_air_jumped or me.velocity_y <= 0:
+		return false
+	return me.y - rival.y > BALL_FLOOR_GAP
 
 
 ## Must be called once per beat.
@@ -109,6 +162,8 @@ func _get_thrown(rival: FighterState) -> Array[Vector2i]:
 	for fan in rival.fans:
 		if fan.status == FanState.Status.FLYING:
 			thrown.append(Vector2i(fan.x, fan.speed))
+	if rival.wind.gust_speed:
+		thrown.append(Vector2i(rival.wind.gust_x, rival.wind.gust_speed))
 	return thrown
 
 

@@ -49,6 +49,13 @@ var dance_beats := 0
 var dance_owner := NOBODY
 var dance_damage := 0
 var gusts: Array[PetalGust] = []
+## Beats left of the hunt from the sky, or 0, who does it, and steps since its last dive started,
+## or 0. See [SkyHunt].
+var hunt_beats := 0
+var hunt_owner := NOBODY
+var hunt_damage := 0
+var hunt_steps := 0
+var hunt_has_hit := false
 ## The same seed always gives the same luck.
 var random_seed := 1
 
@@ -94,6 +101,11 @@ func copy() -> FightState:
 	other.dance_damage = dance_damage
 	for gust in gusts:
 		other.gusts.append(gust.copy())
+	other.hunt_beats = hunt_beats
+	other.hunt_owner = hunt_owner
+	other.hunt_damage = hunt_damage
+	other.hunt_steps = hunt_steps
+	other.hunt_has_hit = hunt_has_hit
 	other.random_seed = random_seed
 	for fighter in fighters:
 		other.fighters.append(fighter.copy())
@@ -112,6 +124,7 @@ func to_array() -> Array:
 	values.append_array([flame_has_hit, flame_damage])
 	values.append_array([dance_beats, dance_owner, dance_damage])
 	values.append(gusts.map(func(gust: PetalGust) -> Array: return gust.to_array()))
+	values.append_array([hunt_beats, hunt_owner, hunt_damage, hunt_steps, hunt_has_hit])
 	for fighter in fighters:
 		values.append(fighter.to_array())
 	return values

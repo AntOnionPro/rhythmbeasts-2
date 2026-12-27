@@ -65,6 +65,7 @@ var _stage: StageData
 var _specials: Array[SpecialData]
 var _block_delays: Array[int] = [0, 0]
 var _can_burrow: Array[bool] = [false, false]
+var _can_fly: Array[bool] = [false, false]
 var _speed_percents: Array[int] = [100, 100]
 ## Combos of the song that each fighter can do.
 var _patterns: Array[Array] = [[] as Array[SongPattern], [] as Array[SongPattern]]
@@ -95,6 +96,7 @@ func set_characters(characters: Array[CharacterData]) -> void:
 		_patterns[i] = _stage.get_patterns(characters[i])
 		_block_delays[i] = characters[i].block_delay_steps
 		_can_burrow[i] = characters[i].can_burrow
+		_can_fly[i] = characters[i].can_fly
 		_speed_percents[i] = characters[i].speed_percent
 		if characters[i].attacks:
 			_attacks[i] = characters[i].attacks
@@ -174,7 +176,7 @@ func advance(
 		_update_timers(state.fighters[i])
 		if commands[i].attack:
 			events.append(_press_attack(i, state.fighters[i], commands[i]))
-		_command_special(state.fighters[i], commands[i])
+		_command_special(state, state.fighters[i], commands[i])
 		_command_burrow(state, state.fighters[i], commands[i])
 		_apply_command(state.fighters[i], commands[i])
 		_use_spring(state, state.fighters[i])
@@ -184,7 +186,7 @@ func advance(
 		_stop_specials(state)
 	if fighting:
 		if beat != state.beat:
-			_advance_dance(state, events)
+			SongEffects.advance_beat(state, _stage, events)
 			state.drum_beats = maxi(state.drum_beats - 1, 0)
 			for fighter in state.fighters:
 				fighter.burrow_beats = maxi(fighter.burrow_beats - 1, 0)
@@ -196,10 +198,12 @@ func advance(
 		_resolve_attacks(state, events)
 		_resolve_specials(state.fighters, events)
 		_resolve_balls(state.fighters, events)
-		_resolve_flames(state, events)
-		_resolve_gusts(state, events)
+		SongEffects.resolve(state, _stage, events)
 		_burn_fighters(state, events)
 	_resolve_fans(state, events)
+	for i in state.fighters.size():
+		if _get_wind(state.fighters[i]):
+			WindMove.resolve(state, i, _get_wind(state.fighters[i]), _stage, events)
 	events.append_array(_rules.advance(state))
 	return events
 
@@ -216,7 +220,7 @@ func _update_timers(fighter: FighterState) -> void:
 	match fighter.status:
 		FighterState.Status.KO:
 			fighter.status_steps = maxi(fighter.status_steps - 1, 0)
-		FighterState.Status.HIT, FighterState.Status.LAUNCHED:
+		FighterState.Status.HIT, FighterState.Status.LAUNCHED, FighterState.Status.STUNNED:
 			if fighter.status_steps:
 				fighter.status_steps -= 1
 			else:
@@ -227,7 +231,7 @@ func _update_timers(fighter: FighterState) -> void:
 			_advance_wait(fighter)
 		FighterState.Status.ATTACKING:
 			if _get_attack(fighter).is_finished(fighter.attack_step):
-				_end_attack(fighter, FighterState.Status.FREE)
+				HitEffects.end_attack(fighter, FighterState.Status.FREE)
 			else:
 				fighter.attack_step += 1
 		FighterState.Status.SPECIAL:
@@ -258,6 +262,11 @@ func _get_fireball(fighter: FighterState) -> FireballData:
 ## Returns null if its special move is not throwing fans.
 func _get_fans(fighter: FighterState) -> FanData:
 	return _specials[fighter.index] as FanData
+
+
+## Returns null if its special move is not the wind.
+func _get_wind(fighter: FighterState) -> WindData:
+	return _specials[fighter.index] as WindData
 
 
 ## The end is the same in all of them.
@@ -298,7 +307,14 @@ func _press_attack(index: int, fighter: FighterState, command: FighterCommand) -
 	return event
 
 
-func _command_special(fighter: FighterState, command: FighterCommand) -> void:
+func _command_special(state: FightState, fighter: FighterState, command: FighterCommand) -> void:
+	var wind := _get_wind(fighter)
+	if wind:
+		if fighter.on_floor and _can_attack(fighter):
+			if WindMove.can_start(fighter, command.special, wind):
+				WindMove.start(fighter, command.special)
+		WindMove.advance(fighter, state.fighters[1 - fighter.index], wind, _stage)
+		return
 	var fans := _get_fans(fighter)
 	if fans:
 		if fighter.on_floor and _can_attack(fighter):
@@ -325,7 +341,7 @@ func _command_burrow(state: FightState, fighter: FighterState, command: FighterC
 		if state.is_fighting():
 			Burrow.advance(fighter, command, _stage, rival)
 		else:
-			Burrow.emerge(fighter, rival)
+			Burrow.emerge(fighter, rival, _stage)
 	elif command.drop and Burrow.can_start(state, fighter, _stage):
 		Burrow.start(fighter)
 
@@ -352,6 +368,9 @@ func _apply_command(fighter: FighterState, command: FighterCommand) -> void:
 
 	if fighter.status == FighterState.Status.KO:
 		return
+	if fighter.status == FighterState.Status.LIFTED:
+		WindMove.hold(fighter)
+		return
 	fighter.velocity_y += GRAVITY
 	fighter.guard_wait = fighter.guard_wait + 1 if command.block else 0
 	if fighter.status == FighterState.Status.BLOCKING and not command.block:
@@ -362,6 +381,8 @@ func _apply_command(fighter: FighterState, command: FighterCommand) -> void:
 				fighter.status = FighterState.Status.BLOCKING
 		elif command.jump:
 			fighter.velocity_y = -JUMP_SPEED
+	if _can_fly[fighter.index]:
+		Flight.advance(fighter, command, _stage)
 	if fighter.buffer_steps and _can_attack(fighter):
 		_start_attack(fighter)
 
@@ -379,6 +400,8 @@ func _use_spring(state: FightState, fighter: FighterState) -> void:
 
 
 func _can_attack(fighter: FighterState) -> bool:
+	if _can_fly[fighter.index] and not Flight.can_attack(fighter):
+		return false
 	if fighter.status == FighterState.Status.ATTACKING:
 		return fighter.attack_contact == FighterState.Contact.HIT
 	return fighter.status == FighterState.Status.FREE
@@ -393,12 +416,6 @@ func _start_attack(fighter: FighterState) -> void:
 	fighter.attack_contact = FighterState.Contact.NONE
 	fighter.buffer_steps = 0
 	fighter.combo = ComboTracker.after_start(fighter.combo, fighter.attack_on_time)
-
-
-func _end_attack(fighter: FighterState, status: FighterState.Status) -> void:
-	fighter.status = status
-	fighter.attack = 0
-	fighter.attack_step = 0
 
 
 ## Finds every contact before applying any, so that both fighters can hit each other.
@@ -428,7 +445,7 @@ func _resolve_attacks(state: FightState, events: Array[FightEvent]) -> void:
 		if hit.type == FightEvent.Type.HIT:
 			_stun(attacker, victim, data)
 			if hit.pattern:
-				events.append(_complete_pattern(state, hit))
+				events.append(SongEffects.complete(state, hit, _stage))
 		elif _wear_guard(attacker, victim, data):
 			events.append(FightEvent.new(FightEvent.Type.GUARD_BREAK, hit.fighter))
 
@@ -436,15 +453,15 @@ func _resolve_attacks(state: FightState, events: Array[FightEvent]) -> void:
 func _reaches(attacker: FighterState, victim: FighterState, data: AttackData) -> bool:
 	if not data.is_active(attacker.attack_step):
 		return false
-	if not _can_be_hit(victim):
+	if not can_be_hit(victim):
 		return false
 	return get_attack_rect(attacker, data).intersects(get_body_rect(victim))
 
 
-func _can_be_hit(fighter: FighterState) -> bool:
+static func can_be_hit(fighter: FighterState) -> bool:
 	if fighter.status in [FighterState.Status.LAUNCHED, FighterState.Status.DANCING]:
 		return false
-	return not Burrow.is_hidden(fighter)
+	return not Burrow.is_hidden(fighter) and not SkyHunt.is_hunting(fighter)
 
 
 func _connect_attack(
@@ -486,7 +503,7 @@ func _resolve_specials(fighters: Array[FighterState], events: Array[FightEvent])
 		if hit.type == FightEvent.Type.HAY:
 			victim.has_hay = false
 		elif hit.type == FightEvent.Type.HIT:
-			_interrupt(victim, SpecialMove.HOLD_STEPS)
+			HitEffects.interrupt(victim, SpecialMove.HOLD_STEPS)
 			victim.push_steps = 0
 	for i in fighters.size():
 		if _has_swipes(i):
@@ -499,7 +516,7 @@ func _has_swipes(index: int) -> bool:
 
 func _swipe_reaches(fighters: Array[FighterState], index: int) -> bool:
 	var victim := fighters[1 - index]
-	if not _can_be_hit(victim):
+	if not can_be_hit(victim):
 		return false
 	return SpecialMove.get_area(fighters[index], _specials[index]).intersects(get_body_rect(victim))
 
@@ -534,7 +551,7 @@ func _drag(attacker: FighterState, victim: FighterState, is_close: bool) -> void
 	elif was_dragged and is_hit and _is_held(victim):
 		var data := _specials[attacker.index]
 		victim.status_steps = data.stun_steps
-		_push(victim, attacker.facing * data.knockback * UNITS_PER_PIXEL, PUSH_STEPS)
+		HitEffects.push(victim, attacker.facing * data.knockback * UNITS_PER_PIXEL, PUSH_STEPS)
 
 
 func _is_held(fighter: FighterState) -> bool:
@@ -550,11 +567,11 @@ func _is_over_a_hole(fighter: FighterState) -> bool:
 
 ## What is left of the bar is kept for the next round.
 func _stop_specials(state: FightState) -> void:
-	FloorFlames.stop(state)
-	PetalDance.stop(state)
+	SongEffects.stop(state, _stage)
 	for fighter in state.fighters:
 		fighter.drag_speed = 0
 		fighter.ball_speed = 0
+		WindMove.calm(fighter.wind)
 		if fighter.status == FighterState.Status.DANCING:
 			fighter.status = FighterState.Status.FREE
 		for fan in fighter.fans:
@@ -567,6 +584,8 @@ func _stop_specials(state: FightState) -> void:
 			FireballMove.stop(fighter, fireball)
 		elif _get_fans(fighter):
 			FanMove.stop(fighter, _get_fans(fighter))
+		elif _get_wind(fighter):
+			WindMove.stop(fighter, _get_wind(fighter))
 		else:
 			SpecialMove.stop(fighter, _specials[fighter.index])
 
@@ -582,7 +601,7 @@ func _resolve_balls(fighters: Array[FighterState], events: Array[FightEvent]) ->
 		owner.ball_x += owner.ball_speed
 		if owner.ball_x < 0 or owner.ball_x > _stage.width * UNITS_PER_PIXEL:
 			owner.ball_speed = 0
-		elif _can_be_hit(victim):
+		elif can_be_hit(victim):
 			if FireballMove.get_area(owner, data).intersects(get_body_rect(victim)):
 				events.append(_connect_ball(i, owner, victim, data))
 
@@ -594,30 +613,7 @@ func _connect_ball(
 	owner.ball_speed = 0
 	owner.ball_burst_steps = 1
 	var damage := data.get_damage(owner.ball_power)
-	return _connect_throw(index, victim, data, FireballMove.ATTACK, damage, side)
-
-
-## What a thrown fire or fan does to who receives it.
-func _connect_throw(
-	index: int, victim: FighterState, data: SpecialData, attack: int, damage: int, side: int
-) -> FightEvent:
-	var blocked := victim.status == FighterState.Status.BLOCKING
-	var hit := FightEvent.new(FightEvent.Type.BLOCK if blocked else FightEvent.Type.HIT, index)
-	hit.attack = attack
-	if victim.has_hay:
-		hit.type = FightEvent.Type.HAY
-		victim.has_hay = false
-		return hit
-	hit.damage = DamageCalculator.get_damage(damage, 0, blocked)
-	victim.health = maxi(victim.health - hit.damage, 0)
-	var distance := side * data.knockback * UNITS_PER_PIXEL
-	if blocked:
-		@warning_ignore("integer_division")
-		_push(victim, distance / 2, PUSH_STEPS)
-	else:
-		_interrupt(victim, data.stun_steps)
-		_push(victim, distance, PUSH_STEPS)
-	return hit
+	return HitEffects.connect_throw(index, victim, data, FireballMove.ATTACK, damage, side)
 
 
 ## They also move between rounds, but only hurt during them.
@@ -630,91 +626,14 @@ func _resolve_fans(state: FightState, events: Array[FightEvent]) -> void:
 		FanMove.move(owner, data, _stage)
 		var victim := state.fighters[1 - i]
 		for fan in owner.fans:
-			if fan.status != FanState.Status.FLYING or not _can_be_hit(victim):
+			if fan.status != FanState.Status.FLYING or not can_be_hit(victim):
 				continue
 			if FanMove.get_area(fan, data).intersects(get_body_rect(victim)):
 				var side := signi(fan.speed)
 				FanMove.hit(fan)
-				events.append(_connect_throw(i, victim, data, FanMove.ATTACK, data.damage, side))
-
-
-## The drum sounds alone, without its wave pushing anybody.
-func _advance_dance(state: FightState, events: Array[FightEvent]) -> void:
-	if not PetalDance.advance_beat(state, _stage):
-		return
-	Drum.sound(state, state.dance_owner)
-	state.wave_has_pushed = true
-	events.append(FightEvent.new(FightEvent.Type.DRUM, state.dance_owner))
-
-
-## They cannot be blocked. The dance ends a bit after the last one.
-func _resolve_gusts(state: FightState, events: Array[FightEvent]) -> void:
-	if state.dance_owner == FightState.NOBODY:
-		return
-	var dancer := state.fighters[state.dance_owner]
-	if state.dance_beats and dancer.status == FighterState.Status.DANCING:
-		dancer.status_steps = PetalDance.END_STEPS
-	var victim := state.fighters[1 - state.dance_owner]
-	var body := get_body_rect(victim) if _can_be_hit(victim) else Rect2i()
-	if not PetalDance.move(state, _stage, body):
-		return
-	var event := FightEvent.new(FightEvent.Type.PETALS, state.dance_owner)
-	event.damage = state.dance_damage
-	victim.health = maxi(victim.health - event.damage, 0)
-	_interrupt(victim, PetalDance.STUN_STEPS)
-	_push(victim, -victim.facing * PetalDance.PUSH_DISTANCE, PUSH_STEPS)
-	events.append(event)
-
-
-## They cannot be blocked and do not hurt who started them.
-func _resolve_flames(state: FightState, events: Array[FightEvent]) -> void:
-	FloorFlames.advance(state, _stage)
-	if not state.flame_steps:
-		return
-	var victim := state.fighters[1 - state.flame_owner]
-	if not _can_be_hit(victim) or not FloorFlames.reaches(state, _stage, victim):
-		return
-	state.flame_has_hit = true
-	var event := FightEvent.new(FightEvent.Type.BURN, victim.index)
-	event.damage = state.flame_damage
-	victim.health = maxi(victim.health - event.damage, 0)
-	_interrupt(victim, FloorFlames.STUN_STEPS)
-	victim.velocity_y = -FloorFlames.LIFT
-	events.append(event)
-
-
-func _complete_pattern(state: FightState, hit: FightEvent) -> FightEvent:
-	if hit.pattern.effect == SongPattern.Effect.BURST:
-		return _burst(state, hit)
-	var attacker := state.fighters[hit.fighter]
-	if hit.pattern.effect == SongPattern.Effect.PETALS:
-		_end_attack(attacker, FighterState.Status.DANCING)
-		attacker.status_steps = PetalDance.END_STEPS
-		PetalDance.start(state, hit.fighter, hit.pattern.bonus_damage)
-	else:
-		_end_attack(attacker, FighterState.Status.CASTING)
-		attacker.status_steps = FloorFlames.CAST_STEPS
-		FloorFlames.start(state, hit.fighter, _stage)
-		state.flame_damage = hit.pattern.bonus_damage
-	var event := FightEvent.new(FightEvent.Type.SONG_COMBO, hit.fighter)
-	event.pattern = hit.pattern
-	return event
-
-
-## The stage throws the rival up. Its damage is not multiplied.
-func _burst(state: FightState, hit: FightEvent) -> FightEvent:
-	var victim := state.fighters[1 - hit.fighter]
-	var event := FightEvent.new(FightEvent.Type.SONG_COMBO, hit.fighter)
-	event.pattern = hit.pattern
-	event.damage = hit.pattern.bonus_damage
-	victim.health = maxi(victim.health - event.damage, 0)
-	victim.status_steps = PatternTracker.BURST_STUN_STEPS
-	victim.velocity_y = -PatternTracker.BURST_LIFT
-	state.burst_steps = 1
-	# The hit is pushing them: it comes out where they will be.
-	state.burst_x = _clamp_to_arena(victim.x + victim.push_speed * victim.push_steps)
-	state.burst_y = _stage.get_floor_y(state.burst_x, victim.y)
-	return event
+				events.append(
+					HitEffects.connect_throw(i, victim, data, FanMove.ATTACK, data.damage, side)
+				)
 
 
 func _take_hay(state: FightState) -> void:
@@ -744,9 +663,11 @@ func _play_drum(state: FightState, events: Array[FightEvent]) -> void:
 		return
 	var rival := state.fighters[1 - state.wave_owner]
 	if Drum.advance_wave(state, _stage, get_body_rect(rival).get_center()):
-		if _can_be_hit(rival):
+		if can_be_hit(rival):
 			var side := signi(rival.x - Drum.get_area(_stage).get_center().x)
-			_push(rival, (side if side else -rival.facing) * Drum.PUSH_DISTANCE, Drum.PUSH_STEPS)
+			HitEffects.push(
+				rival, (side if side else -rival.facing) * Drum.PUSH_DISTANCE, Drum.PUSH_STEPS
+			)
 
 
 ## The lava cannot be blocked and throws them out of it.
@@ -766,29 +687,20 @@ func _burn_fighters(state: FightState, events: Array[FightEvent]) -> void:
 			events.append(event)
 			fighter.health = maxi(fighter.health - LavaFalls.DAMAGE, 0)
 			fighter.burn_steps = LavaFalls.IMMUNE_STEPS
-			_interrupt(fighter, LavaFalls.STUN_STEPS)
+			HitEffects.interrupt(fighter, LavaFalls.STUN_STEPS)
 			if _specials[j]:
 				SpecialMove.add_burn(fighter, _specials[j])
 			var side := signi(fighter.x - area.get_center().x)
-			_push(
+			HitEffects.push(
 				fighter,
 				(side if side else -fighter.facing) * LavaFalls.PUSH_DISTANCE,
 				LavaFalls.PUSH_STEPS
 			)
 
 
-func _interrupt(fighter: FighterState, steps: int) -> void:
-	_end_attack(fighter, FighterState.Status.HIT)
-	fighter.status_steps = steps
-	fighter.combo = 0
-	fighter.special_rest = 0
-	fighter.charge_steps = 0
-	fighter.drag_speed = 0
-
-
 func _stun(attacker: FighterState, victim: FighterState, data: AttackData) -> void:
-	_interrupt(victim, data.stun_steps)
-	_push(victim, attacker.facing * data.knockback * UNITS_PER_PIXEL, PUSH_STEPS)
+	HitEffects.interrupt(victim, data.stun_steps)
+	HitEffects.push(victim, attacker.facing * data.knockback * UNITS_PER_PIXEL, PUSH_STEPS)
 
 
 ## Counts a blocked hit. Returns whether it broke the guard.
@@ -797,7 +709,7 @@ func _wear_guard(attacker: FighterState, victim: FighterState, data: AttackData)
 	victim.guard_memory_steps = GUARD_MEMORY_STEPS
 	if victim.guard_hits < GUARD_HITS:
 		@warning_ignore("integer_division")
-		_push(victim, attacker.facing * data.knockback * UNITS_PER_PIXEL / 2, PUSH_STEPS)
+		HitEffects.push(victim, attacker.facing * data.knockback * UNITS_PER_PIXEL / 2, PUSH_STEPS)
 		return false
 
 	victim.guard_hits = 0
@@ -806,16 +718,10 @@ func _wear_guard(attacker: FighterState, victim: FighterState, data: AttackData)
 	victim.status_steps = LAUNCH_STEPS
 	victim.velocity_y = -LAUNCH_JUMP_SPEED
 	# The wall may leave no room: the attacker moves back what is missing.
-	var room := absi(_clamp_to_arena(victim.x + attacker.facing * LAUNCH_DISTANCE) - victim.x)
-	_push(victim, attacker.facing * room, LAUNCH_STEPS)
-	_push(attacker, -attacker.facing * (LAUNCH_DISTANCE - room), LAUNCH_STEPS)
+	var room := absi(_stage.clamp_x(victim.x + attacker.facing * LAUNCH_DISTANCE) - victim.x)
+	HitEffects.push(victim, attacker.facing * room, LAUNCH_STEPS)
+	HitEffects.push(attacker, -attacker.facing * (LAUNCH_DISTANCE - room), LAUNCH_STEPS)
 	return true
-
-
-func _push(fighter: FighterState, distance: int, steps: int) -> void:
-	@warning_ignore("integer_division")
-	fighter.push_speed = distance / steps
-	fighter.push_steps = steps
 
 
 ## Moves both fighters at once, so that neither of them has priority over the other.
@@ -843,9 +749,10 @@ func _move(a: FighterState, b: FighterState, commands: Array[FighterCommand]) ->
 	_finish_fall(b, falls[1], free_falls[1])
 
 
-## Nobody stops a fighter who flies away or who is under the ground.
+## Nobody stops a fighter who flies away or who is under the ground or in the sky.
 func _is_solid(fighter: FighterState) -> bool:
-	return fighter.status != FighterState.Status.KO and not Burrow.is_hidden(fighter)
+	var is_away := Burrow.is_hidden(fighter) or SkyHunt.is_hunting(fighter)
+	return fighter.status != FighterState.Status.KO and not is_away
 
 
 ## A held rival does not fall before the attacker also leaves the floor.
@@ -882,7 +789,7 @@ func _get_move_x(fighter: FighterState, command: FighterCommand) -> int:
 	if fighter.push_steps:
 		fighter.push_steps -= 1
 		move += fighter.push_speed
-	return _clamp_to_arena(fighter.x + move) - fighter.x
+	return _stage.clamp_x(fighter.x + move) - fighter.x
 
 
 ## Attacking on the floor is the same for all of them.
@@ -903,12 +810,6 @@ func _get_usual_speed(fighter: FighterState) -> int:
 		FighterState.Status.ATTACKING:
 			return WALK_SPEED
 	return 0
-
-
-func _clamp_to_arena(x: int) -> int:
-	@warning_ignore("integer_division")
-	var margin := BODY_WIDTH / 2
-	return clampi(x, margin, _stage.width * UNITS_PER_PIXEL - margin)
 
 
 func _get_move_y(fighter: FighterState, command: FighterCommand) -> int:

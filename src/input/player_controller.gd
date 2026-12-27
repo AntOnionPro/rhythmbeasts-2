@@ -35,6 +35,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func take_command() -> FighterCommand:
 	var command := _next
 	command.move = roundi(Input.get_axis(&"move_left", &"move_right"))
+	command.glide = Input.is_action_pressed(&"jump")
 	command.block = Input.is_action_pressed(&"block")
 	command.charge = SPECIALS.all(
 		func(action: StringName) -> bool: return Input.is_action_pressed(action)

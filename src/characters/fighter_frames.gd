@@ -44,14 +44,15 @@ const TOP_SPEED := 0.3
 static func get_frame(
 	fighter: FighterState, attack: AttackData, beat: float, speed: float, distance: float
 ) -> int:
+	if attack and fighter.status == FighterState.Status.ATTACKING:
+		return _get_attack_frame(fighter, attack)
 	match fighter.status:
-		FighterState.Status.ATTACKING:
-			if attack:
-				return _get_attack_frame(fighter, attack)
 		FighterState.Status.BLOCKING:
 			return BLOCK + posmod(floori(beat * 2.0), 2)
 		FighterState.Status.HIT, FighterState.Status.LAUNCHED:
 			return _get_hurt_frame(fighter)
+		FighterState.Status.LIFTED, FighterState.Status.STUNNED:
+			return _get_caught_frame(fighter, beat)
 		FighterState.Status.KO:
 			return _get_spin_frame(fighter)
 	return _get_free_frame(fighter, beat, speed, distance)
@@ -72,6 +73,13 @@ static func _get_hurt_frame(fighter: FighterState) -> int:
 	if fighter.status == FighterState.Status.LAUNCHED:
 		return LAUNCHED + posmod(floori(fighter.status_steps / 5.0), 2)
 	return HIT if fighter.status_steps > 5 else HIT + 1
+
+
+## The wind holds it until its time is over.
+static func _get_caught_frame(fighter: FighterState, beat: float) -> int:
+	if fighter.status == FighterState.Status.LIFTED:
+		return LAUNCHED + posmod(floori(beat * 2.0), 2)
+	return HIT + posmod(floori(beat), 2)
 
 
 ## Turns backwards while it flies away.

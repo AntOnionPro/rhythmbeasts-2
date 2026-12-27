@@ -30,6 +30,8 @@ extends Resource
 @export var drum := Rect2i()
 ## Steps after which a fan on the floor goes back to its owner, or 0 if it never does.
 @export var fan_return_steps := 0
+## Whether who can fly goes higher and falls even slower.
+@export var has_high_winds := false
 ## Puddles in which nobody can run.
 @export var mud: Array[Rect2i] = []
 ## Hay that protects from one hit the fighter who takes it.
@@ -41,6 +43,13 @@ func get_patterns(character: CharacterData) -> Array[SongPattern]:
 	return patterns.filter(
 		func(pattern: SongPattern) -> bool: return pattern.character == character
 	)
+
+
+## Returns the closest place, in units of the simulation, in which a body fits.
+func clamp_x(x: int) -> int:
+	@warning_ignore("integer_division")
+	var margin := FightSimulation.BODY_WIDTH / 2
+	return clampi(x, margin, width * FightSimulation.UNITS_PER_PIXEL - margin)
 
 
 ## Returns the height of the first floor at or under some feet, in units of the simulation.

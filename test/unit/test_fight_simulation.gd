@@ -128,9 +128,12 @@ func test_continues_the_same_from_a_restored_state() -> void:
 
 
 func test_copies_every_value() -> void:
-	for state: RefCounted in [FightState.new(), FighterState.new()]:
+	for state: RefCounted in [FightState.new(), FighterState.new(), WindState.new()]:
 		for property in state.get_property_list():
-			if property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE and property.type != TYPE_ARRAY:
+			# The ones that are other states are tested apart.
+			if property.type in [TYPE_ARRAY, TYPE_OBJECT]:
+				continue
+			if property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
 				var value: Variant = state.get(property.name)
 				state.set(property.name, not value if value is bool else value + 5)
 				var copied: Variant = state.call("copy").get(property.name)

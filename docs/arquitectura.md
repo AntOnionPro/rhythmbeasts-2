@@ -130,6 +130,14 @@ daño = daño base × porcentaje / 100           (/ 3 si el rival bloquea)
 - El rival atrapado se mueve con `drag_speed`, la misma velocidad que el atacante, y no puede caer de una orilla antes que él.
 - Los arañazos usan los eventos `HIT` y `BLOCK` con el golpe 3.
 
+**Reglas del Águila:** cada una tiene su clase y solo usa `FightState` y `FighterState`.
+
+- `Flight` da el segundo brinco y el planeo a quien tenga `CharacterData.can_fly`, y no lo deja golpear al caer. `StageData.has_high_winds` lo hace subir más y caer más lento.
+- `WindMove` levanta o aturde al rival, con los valores de `WindData`, que extiende `SpecialData`. Cada peleador tiene un `WindState`. Usa el golpe 6 en los eventos. Los estados `LIFTED` y `STUNNED` no se cortan con un golpe.
+- `SkyHunt` lleva la caza: `x` y `y` son las de la sombra y `FighterState.altitude` la altura del Águila sobre ella. Empieza cuando se completa un `SongPattern` con el efecto `HUNT`.
+
+`HitEffects` tiene lo que le pasa a quien recibe un golpe y `SongEffects` lo que hacen los combos de la canción.
+
 **Reglas del Panda:** cada una tiene su clase y solo usa `FightState` y `FighterState`.
 
 - `FanMove` lanza, deja caer y devuelve los abanicos, con los valores de `FanData`, que extiende `SpecialData`. Cada peleador tiene dos `FanState`. Usa el golpe 5 en los eventos.
@@ -363,6 +371,7 @@ La dificultad también vive en `Settings`: se cambia al elegir rival, y la pelea
 | Barra y golpe especial | GUT: cómo sube, defensa, orillas, lava, CPU y copiar el estado a la mitad |
 | Cerdo | GUT: carga, defensa, pisos que arden, charcos, CPU y copiar el estado a la mitad |
 | Panda | GUT: velocidad, abanicos, baile, sentarse, CPU y copiar el estado a la mitad |
+| Águila | GUT: doble brinco, planeo, viento, caza, meditar, CPU y copiar el estado a la mitad |
 | Pausa, golpe final y resultados | GUT: no cambian la pelea y vuelven a su estado normal |
 | Diversión y balance | Jugando |
 

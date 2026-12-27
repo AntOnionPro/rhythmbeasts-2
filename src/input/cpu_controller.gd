@@ -38,6 +38,8 @@ const LAVA_MARGIN := 60 * FightSimulation.UNITS_PER_PIXEL
 @export var special: SpecialData
 ## Whether its character can go under the ground.
 @export var can_burrow := false
+## Whether its character can jump again in the air.
+@export var can_fly := false
 @export var stage := StageData.new():
 	set(value):
 		stage = value
@@ -84,7 +86,7 @@ func take_command(state: FightState) -> FighterCommand:
 		if _wants_special(me, rival):
 			_plan = Plan.SPECIAL
 		else:
-			_choose_plan(me)
+			_choose_plan(me, rival)
 
 	var command := FighterCommand.new()
 	command.move = _get_move(me, rival)
@@ -108,6 +110,13 @@ func take_command(state: FightState) -> FighterCommand:
 	if _reflexes.wants_to_block(me, rival):
 		command.block = true
 		command.attack = 0
+	var escape := _reflexes.get_escape_side(me, rival, stage)
+	if escape:
+		command.move = escape
+		command.block = false
+		command.attack = 0
+	if can_fly and _reflexes.wants_to_fly(me, rival):
+		command.jump = true
 	if _reflexes.wants_to_jump_gust(state, me):
 		command.block = false
 		command.jump = true
@@ -119,7 +128,9 @@ func take_command(state: FightState) -> FighterCommand:
 func _start_special(command: FighterCommand, me: FighterState, rival: FighterState) -> void:
 	var fireball := special as FireballData
 	var fans := special as FanData
-	if fans:
+	if special is WindData:
+		command.special = _reflexes.choose_wind(me, rival, special as WindData)
+	elif fans:
 		command.special = _reflexes.choose_fan(me, rival, fans)
 	elif fireball:
 		command.charge = _reflexes.can_throw(me, rival, fireball)
@@ -133,7 +144,10 @@ func _wants_special(me: FighterState, rival: FighterState) -> bool:
 		return false
 	var fireball := special as FireballData
 	var fans := special as FanData
-	if fans:
+	if special is WindData:
+		if not _reflexes.choose_wind(me, rival, special as WindData):
+			return false
+	elif fans:
 		if not _reflexes.choose_fan(me, rival, fans):
 			return false
 	elif fireball:
@@ -152,7 +166,7 @@ func _can_scratch(me: FighterState, rival: FighterState, reach: int) -> bool:
 ## Presses the other key at its own speed. It does not waste the bar on the air nor on a guard.
 func _continue_special(me: FighterState, rival: FighterState) -> FighterCommand:
 	var command := FighterCommand.new()
-	if special is FanData:
+	if special is FanData or special is WindData:
 		return command
 	var fireball := special as FireballData
 	if fireball:
@@ -165,9 +179,11 @@ func _continue_special(me: FighterState, rival: FighterState) -> FighterCommand:
 	return command
 
 
-func _choose_plan(me: FighterState) -> void:
-	var attacks_now := random.randf() < data.aggression
-	var blocks_now := random.randf() < data.defense and not me.guard_lock_steps
+func _choose_plan(me: FighterState, rival: FighterState) -> void:
+	# Who is held by the wind cannot answer.
+	var is_safe := WindMove.is_caught(rival)
+	var attacks_now := random.randf() < data.aggression or is_safe
+	var blocks_now := random.randf() < data.defense and not me.guard_lock_steps and not is_safe
 	# After being hit, defending comes first.
 	if blocks_now and (me.status == FighterState.Status.HIT or not attacks_now):
 		_plan = Plan.BLOCK
@@ -186,6 +202,9 @@ func _choose_plan(me: FighterState) -> void:
 
 
 func _can_throw(me: FighterState) -> bool:
+	var wind := special as WindData
+	if wind:
+		return WindMove.can_start(me, WindMove.STUN_KEY, wind)
 	var fans := special as FanData
 	if fans:
 		return (

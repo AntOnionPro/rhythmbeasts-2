@@ -78,7 +78,7 @@ func test_it_needs_the_bar_and_the_fan() -> void:
 func test_the_bar_is_not_spent_if_it_is_hit_before_throwing() -> void:
 	_panda.meter = SpecialMove.FULL
 	_press(SpecialMove.Hand.FIRST)
-	_simulation._interrupt(_panda, 10)
+	HitEffects.interrupt(_panda, 10)
 	_wait(40)
 	assert_eq(_panda.meter, SpecialMove.FULL)
 	assert_eq(_panda.fans[0].status, FanState.Status.HELD)

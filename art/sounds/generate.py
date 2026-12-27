@@ -177,6 +177,25 @@ SOUNDS = {
         (swell(sine(sweep(660, 990, 0.6)), 0.3), 0.18, 0),
         (notes([(1568, 0.07), (1760, 0.07), (2093, 0.07), (2637, 0.2)], 12), 0.16, 0.08),
     ),
+    # El Águila: aletea, sopla, pega con el viento y cae en picada con un grito.
+    "flap": lambda: mix(
+        (swell(noise(sweep(2600, 900, 0.13)), 0.3), 1.0, 0),
+        (swell(noise(sweep(1800, 700, 0.12)), 0.3), 0.5, 0.09),
+    ),
+    "wind": lambda: mix(
+        (swell(noise(sweep(900, 5200, 0.6)), 0.35), 1.0, 0),
+        (swell(sine(sweep(330, 740, 0.55)), 0.4), 0.3, 0),
+        (swell(sine(sweep(495, 1110, 0.5)), 0.5), 0.15, 0.05),
+    ),
+    "wind_hit": lambda: mix(
+        (fade(noise(sweep(7000, 1500, 0.22)), 15), 0.9, 0),
+        (fade(triangle(sweep(420, 90, 0.2, 3)), 14), 1.0, 0),
+        (notes([(1396.9, 0.06), (1174.7, 0.06), (880, 0.16)], 14), 0.22, 0.03),
+    ),
+    "dive": lambda: mix(
+        (swell(square(sweep(2300, 1350, 0.26, 2), 0.3), 0.15), 0.35, 0),
+        (swell(noise(sweep(9000, 1800, 0.3)), 0.5), 1.0, 0),
+    ),
     "guard_break": lambda: mix(
         (fade(square(sweep(1100, 90, 0.45, 2), 0.25), 6), 0.6, 0),
         (fade(noise(sweep(11000, 1200, 0.5, 2)), 8), 0.9, 0),

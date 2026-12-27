@@ -100,6 +100,7 @@ func _ready() -> void:
 	_cpu.attacks = _characters[1].attacks
 	_cpu.special = _characters[1].special
 	_cpu.can_burrow = _characters[1].can_burrow
+	_cpu.can_fly = _characters[1].can_fly
 	_cpu.stage = stage
 	_meter.window_ms = difficulty.window_ms
 	_meter.range_ms = beat_length * 1000.0 / 2.0
@@ -471,6 +472,10 @@ func _show_event(event: FightEvent) -> void:
 		FightEvent.Type.PETALS:
 			_huds[event.fighter].show_damage(event.damage)
 			victim.flash(PETALS_FLASH)
+		FightEvent.Type.HUNT:
+			_huds[event.fighter].show_damage(event.damage)
+			victim.flash(HIT_FLASH)
+			_shake = DRUM_SHAKE
 		FightEvent.Type.SONG_COMBO:
 			_huds[event.fighter].add_damage(event.damage)
 			if event.damage:

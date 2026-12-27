@@ -5,6 +5,8 @@ extends RefCounted
 ## -1 left, 0 still, 1 right.
 var move := 0
 var jump := false
+## Whether the key of the jump is held, to fall slowly.
+var glide := false
 ## Goes down to the floor below.
 var drop := false
 var block := false
