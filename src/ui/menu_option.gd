@@ -35,6 +35,12 @@ func place_middle_at(middle: Vector2) -> void:
 	position = middle - pivot_offset
 
 
+## Its color goes from blue, with 0, to green, with 1. The unavailable ones are always gray.
+func set_tint(tint: float) -> void:
+	material = material.duplicate()
+	(material as ShaderMaterial).set_shader_parameter("tint", tint)
+
+
 func _animate_scale(target: float) -> void:
 	if _tween:
 		_tween.kill()

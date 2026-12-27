@@ -79,7 +79,9 @@ func _arrange_options() -> void:
 		# Goes from -1 in the first option to 1 in the last one.
 		var t := 2.0 * i / last - 1.0
 		var anchor := Vector2(-CURVE_DEPTH * (1.0 - t * t), (i - last) * OPTION_SPACING)
-		(_options.get_child(i) as MenuOption).place_at(anchor)
+		var option: MenuOption = _options.get_child(i)
+		option.place_at(anchor)
+		option.set_tint(float(i) / last)
 
 
 func _light_up(song_position: float, beat_position: float) -> void:

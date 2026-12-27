@@ -88,3 +88,13 @@ func _move_mouse(to: Vector2) -> void:
 	event.position = to
 	event.global_position = to
 	_viewport.push_input(event)
+
+
+func test_the_options_go_from_blue_to_green() -> void:
+	var menu: Control = add_child_autofree(MENU_SCENE.instantiate())
+	var last := -1.0
+	for option: MenuOption in menu.get_node("%Options").get_children():
+		var tint: float = (option.material as ShaderMaterial).get_shader_parameter("tint")
+		assert_gt(tint, last)
+		last = tint
+	assert_eq(last, 1.0)

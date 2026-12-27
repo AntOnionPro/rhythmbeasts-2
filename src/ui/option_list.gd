@@ -10,9 +10,7 @@ func _ready() -> void:
 	for i in get_child_count():
 		var option: MenuOption = get_child(i)
 		option.place_middle_at(Vector2(size.x / 2.0, i * SPACING))
-		option.material = option.material.duplicate()
-		var tint := float(i) / maxi(get_child_count() - 1, 1)
-		(option.material as ShaderMaterial).set_shader_parameter("tint", tint)
+		option.set_tint(float(i) / maxi(get_child_count() - 1, 1))
 
 
 ## The mouse may leave every option without the focus.
