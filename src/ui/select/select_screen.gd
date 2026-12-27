@@ -20,6 +20,12 @@ const TITLES: Dictionary[Phase, String] = {
 	Phase.STAGE: "ELIGE EL ESCENARIO",
 	Phase.READY: "",
 }
+const HINT := "MOVER: A D    ELEGIR: J    VOLVER: ESC"
+const RIVAL_HINT := "MOVER: A D    DIFICULTAD: W S\nELEGIR: J    VOLVER: ESC"
+## The one with two lines starts higher.
+const HINT_Y := 1030.0
+const RIVAL_HINT_Y := 994.0
+const CPU_TAG := "CPU"
 ## All that is known about the locked ones.
 const LOCKED_TEXT := "?"
 const RANDOM_TEXT := "ALEATORIO"
@@ -82,6 +88,8 @@ var _hit_shake_distance := 0.0
 @onready var _stage_name: Label = %StageName
 @onready var _stage_info: Label = %StageInfo
 @onready var _hint: Label = %Hint
+@onready var _difficulty: DifficultyPicker = %Difficulty
+@onready var _rival_tag: Label = %RivalTag
 @onready var _bars: CinemaBars = %Bars
 @onready var _loading: Control = %Loading
 @onready var _paws: LoadingPaws = %Paws
@@ -101,6 +109,7 @@ func _ready() -> void:
 		row.colors = CURSOR_COLORS
 		row.hovered.connect(_point_at)
 		row.chosen.connect(_click)
+	_difficulty.picked.connect(_set_difficulty)
 	_music.set_song(song)
 	_music.play_from_beat(song.intense_parts[0].x if song.intense_parts else 0)
 	_open_phase(Phase.PLAYER, _find_slot(_character_slots, MatchSetup.player))
@@ -132,6 +141,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_choose()
 	elif event.is_action_pressed(&"ui_cancel"):
 		_go_back()
+	elif event.is_action_pressed(&"ui_up") or event.is_action_pressed(&"jump"):
+		_set_difficulty(Settings.difficulty + 1)
+	elif event.is_action_pressed(&"ui_down") or event.is_action_pressed(&"move_down"):
+		_set_difficulty(Settings.difficulty - 1)
 	else:
 		is_handled = false
 	if is_handled and is_inside_tree():
@@ -142,6 +155,17 @@ func _step(direction: int) -> void:
 	if _is_choosing():
 		UiSounds.play(UiSounds.move)
 		_move_to(posmod(_index + direction, _get_slots().size()), direction)
+
+
+## It is chosen together with the rival.
+func _set_difficulty(index: int) -> void:
+	if phase != Phase.RIVAL or _is_rolling:
+		return
+	var before := Settings.difficulty
+	Settings.set_difficulty(index)
+	if Settings.difficulty != before:
+		UiSounds.play(UiSounds.move)
+		_difficulty.pop()
 
 
 func _click(index: int) -> void:
@@ -344,6 +368,13 @@ func _open_phase(next: Phase, index: int) -> void:
 	_info.visible = phase in [Phase.PLAYER, Phase.RIVAL]
 	_versus.visible = false
 	_hint.visible = _is_choosing()
+	_hint.text = RIVAL_HINT if phase == Phase.RIVAL else HINT
+	_hint.position.y = RIVAL_HINT_Y if phase == Phase.RIVAL else HINT_Y
+	_difficulty.visible = phase == Phase.RIVAL
+	_rival_tag.visible = phase != Phase.RIVAL
+	_rival_tag.text = CPU_TAG
+	if phase == Phase.VERSUS:
+		_rival_tag.text += ": " + Settings.get_difficulty().title
 	_show_choice()
 
 

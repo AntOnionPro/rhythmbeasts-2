@@ -26,6 +26,7 @@
 [ext_resource type="Script" path="res://src/ui/transitions/loading_paws.gd" id="paws"]
 [ext_resource type="Texture2D" path="res://assets/select/stages.png" id="t_stages"]
 [ext_resource type="Shader" path="res://src/ui/golden_text.gdshader" id="golden_shader"]
+[ext_resource type="Script" path="res://src/ui/select/difficulty_picker.gd" id="difficulty"]
 
 [sub_resource type="ShaderMaterial" id="golden"]
 shader = ExtResource("golden_shader")
@@ -172,6 +173,7 @@ text = "JUGADOR"
 horizontal_alignment = 1
 
 [node name="RivalTag" type="Label" parent="CharactersPanel"]
+unique_name_in_owner = true
 modulate = Color(0.5, 0.8, 1, 1)
 layout_mode = 0
 offset_left = 1290.0
@@ -184,6 +186,16 @@ theme_override_fonts/font = ExtResource("font")
 theme_override_font_sizes/font_size = 14
 text = "CPU"
 horizontal_alignment = 1
+
+[node name="Difficulty" type="Control" parent="CharactersPanel"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 1290.0
+offset_top = 1032.0
+offset_right = 1890.0
+offset_bottom = 1074.0
+script = ExtResource("difficulty")
 
 [node name="Board" type="Control" parent="CharactersPanel"]
 unique_name_in_owner = true
@@ -561,7 +573,6 @@ mouse_filter = 2
 theme_override_constants/line_spacing = 0
 theme_override_fonts/font = ExtResource("font")
 theme_override_font_sizes/font_size = 14
-text = "MOVER: A D    ELEGIR: J    VOLVER: ESC"
 horizontal_alignment = 1
 
 [node name="Flash" type="ColorRect" parent="."]

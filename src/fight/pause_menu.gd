@@ -38,6 +38,7 @@ var _number_tween: Tween
 @onready var _options: OptionList = %PauseOptions
 @onready var _practice: MenuOption = %PracticeOption
 @onready var _number: Label = %Number
+@onready var _difficulty: Label = %DifficultyLabel
 @onready var _settings_option: MenuOption = %SettingsOption
 @onready var _settings: SettingsMenu = %SettingsMenu
 
@@ -75,6 +76,8 @@ func open(beat: float, beat_length: float, is_practice: bool) -> void:
 		_beat_part = fposmod(beat, 1.0)
 		_beat_length = beat_length
 	_practice.text = FIGHT_TEXT if is_practice else PRACTICE_TEXT
+	_difficulty.text = "DIFICULTAD: %s" % Settings.get_difficulty().title
+	_difficulty.modulate = Settings.get_difficulty().color
 	get_tree().paused = true
 	_open_options()
 
