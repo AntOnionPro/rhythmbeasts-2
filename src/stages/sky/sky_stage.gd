@@ -10,6 +10,8 @@ const RESTING_TINT := Color(0.62, 0.62, 0.72)
 @onready var _flame: Sprite2D = %Flame
 @onready var _bell: Sprite2D = %Bell
 @onready var _wave: DrumWave = %Wave
+@onready var _bell_hint: DrumHint = %BellHint
+@onready var _arrows: HintArrows = %Arrows
 
 
 func show_state(state: FightState, beat: float) -> void:
@@ -28,3 +30,5 @@ func show_state(state: FightState, beat: float) -> void:
 	elif is_ready and fposmod(beat, 1.0) < 0.2:
 		_bell.frame = 1 + posmod(floori(beat), 2)
 	_wave.show_state(state)
+	_bell_hint.show_state(is_ready and not state.wave_steps, beat)
+	_arrows.show_beat(beat)
