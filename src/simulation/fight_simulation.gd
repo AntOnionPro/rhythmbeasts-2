@@ -9,7 +9,8 @@ const STEPS_PER_SECOND := 60
 const UNITS_PER_PIXEL := 100
 
 const BODY_WIDTH := 110 * UNITS_PER_PIXEL
-const BODY_HEIGHT := 220 * UNITS_PER_PIXEL
+## Up to the head, without the ears: whoever lands on it does not float.
+const BODY_HEIGHT := 180 * UNITS_PER_PIXEL
 ## How far from the edge of a floor it can still stand.
 const FEET_MARGIN := 25 * UNITS_PER_PIXEL
 

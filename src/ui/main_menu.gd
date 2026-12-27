@@ -25,6 +25,7 @@ var _timeline: MenuTimeline
 
 @onready var _options: Control = %Options
 @onready var _versus_option: MenuOption = %VersusOption
+@onready var _practice_option: MenuOption = %PracticeOption
 @onready var _settings_option: MenuOption = %SettingsOption
 @onready var _quit_option: MenuOption = %QuitOption
 @onready var _settings: SettingsMenu = %SettingsMenu
@@ -37,7 +38,8 @@ var _timeline: MenuTimeline
 
 
 func _ready() -> void:
-	_versus_option.pressed.connect(Transition.change_scene.bind(SELECT_SCENE, _music))
+	_versus_option.pressed.connect(_open_selection.bind(false))
+	_practice_option.pressed.connect(_open_selection.bind(true))
 	_settings_option.pressed.connect(_open_settings)
 	_settings.closed.connect(_close_settings)
 	_quit_option.pressed.connect(get_tree().quit)
@@ -57,6 +59,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		_select(0)
 	elif event.is_action_pressed("ui_up"):
 		_select(-1)
+
+
+func _open_selection(is_practice: bool) -> void:
+	MatchSetup.is_practice = is_practice
+	Transition.change_scene(SELECT_SCENE, _music)
 
 
 func _open_settings() -> void:

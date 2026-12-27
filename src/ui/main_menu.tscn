@@ -201,6 +201,13 @@ layout_mode = 0
 text = "COMBATE 1VS1"
 script = ExtResource("2_option")
 
+[node name="PracticeOption" type="Button" parent="Options"]
+unique_name_in_owner = true
+material = SubResource("Material_available")
+layout_mode = 0
+text = "PRÁCTICA"
+script = ExtResource("2_option")
+
 [node name="OnlineOption" type="Button" parent="Options"]
 material = SubResource("Material_unavailable")
 layout_mode = 0

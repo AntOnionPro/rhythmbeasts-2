@@ -316,6 +316,10 @@ Una población que sean robots o aliens, para alargar la historia, aquí, presas
 
 Menú → Combate 1vs1 → Elegir peleador → Elegir rival → Elegir escenario → Combate → Resultados
 
+Menú → Práctica → la misma elección → Práctica
+
+**Práctica:** suena la canción del combate, sin tiempo ni rounds, y nadie pierde. El rival puede quedarse quieto, bloquear o golpear a cada beat, y se ven las teclas y qué tan a tiempo fue cada golpe.
+
 Entre la elección y la pelea no hay cortes: el escenario elegido crece hasta llenar la pantalla, se lee un consejo mientras carga y los peleadores entran corriendo. Los demás cambios de pantalla se tapan con un zarpazo.
 
 **Elección:** la opción del centro es aleatoria, tanto en peleadores como en escenarios. Los bloqueados solo muestran "?".

@@ -94,10 +94,12 @@ func _ready() -> void:
 	_pause.selection_requested.connect(_open_selection)
 	_pause.zoom_changed.connect(_place_world)
 	_update_calibration_label()
-	if _entrance:
-		_set_state(_rules.create_match())
+	if not _entrance:
+		_start()
+	elif MatchSetup.is_practice:
+		_set_state(FightSimulation.create_state(stage))
 	else:
-		_start_match()
+		_set_state(_rules.create_match())
 	_show_entrance()
 	_shake_world(0.0)
 	_show_state()
@@ -260,7 +262,7 @@ func _advance_entrance(delta: float) -> void:
 	_entrance.advance(delta)
 	if _entrance.is_finished():
 		_entrance = null
-		_start_match()
+		_start()
 	_show_entrance()
 
 
@@ -268,6 +270,13 @@ func _show_entrance() -> void:
 	var amount := _entrance.get_texts_amount() if _entrance else 1.0
 	_hud.modulate.a = amount
 	_bars.amount = 1.0 - amount
+
+
+func _start() -> void:
+	if MatchSetup.is_practice:
+		_start_training(TrainingController.Mode.STILL)
+	else:
+		_start_match()
 
 
 func _start_match() -> void:
@@ -278,6 +287,9 @@ func _start_match() -> void:
 func _start_training(mode: TrainingController.Mode) -> void:
 	_trainer.mode = mode
 	_set_state(FightSimulation.create_state(stage))
+	# There is no rhythm to practice without a song.
+	if not _music.playing:
+		_play_round_music()
 
 
 func _set_state(state: FightState) -> void:
@@ -354,6 +366,7 @@ func _open_menu() -> void:
 
 
 func _open_selection() -> void:
+	MatchSetup.is_practice = _is_training()
 	Transition.change_scene(SELECT_SCENE, _music)
 
 
