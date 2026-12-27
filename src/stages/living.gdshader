@@ -18,6 +18,19 @@ float fold(float x, float width) {
 	return x < width ? x : 2.0 * width - 1.0 - x;
 }
 
+// Under the art, the last rows of the ground repeat, up and down.
+const float GROUND_ROWS = 15.0;
+// Rows in which the ground gets as dark as it can.
+const float DARK_ROWS = 90.0;
+
+float fold_ground(float y, float height) {
+	if (y < height) {
+		return max(y, 0.0);
+	}
+	float row = mod(y - height, GROUND_ROWS * 2.0);
+	return height - 1.0 - (row < GROUND_ROWS ? row : GROUND_ROWS * 2.0 - 1.0 - row);
+}
+
 void fragment() {
 	vec2 size = 1.0 / TEXTURE_PIXEL_SIZE;
 	vec2 corner;
@@ -26,7 +39,7 @@ void fragment() {
 	vec4 near[4];
 	for (int i = 0; i < 4; i++) {
 		vec2 pixel = corner - vec2(float(1 - i % 2), float(1 - i / 2));
-		pixel = vec2(fold(pixel.x, size.x), clamp(pixel.y, 0.0, size.y - 1.0));
+		pixel = vec2(fold(pixel.x, size.x), fold_ground(pixel.y, size.y));
 		vec4 color = texelFetch(TEXTURE, ivec2(pixel), 0);
 		if (is_alive(color.rgb)) {
 			float shift = round(sin(pixel.y * 0.45 + TIME * speed) * 1.3
@@ -41,4 +54,5 @@ void fragment() {
 		near[i] = color;
 	}
 	COLOR = blend_corner(near[0], near[1], near[2], near[3], part);
+	COLOR.rgb *= 1.0 - 0.6 * clamp((corner.y - size.y) / DARK_ROWS, 0.0, 1.0);
 }

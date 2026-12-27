@@ -5,10 +5,11 @@ extends Node2D
 ## Size of a pixel of the art in the simulation.
 const PIXEL_SIZE := 3.75
 
-## Pixels of the art that repeat, as in a mirror, past each side. They are seen in a window
-## wider than the stage, and when it shakes.
-const LEFT_MARGIN := 10
-const RIGHT_MARGIN := 210
+## Pixels of the art that repeat, as in a mirror, past each side and under the ground. They
+## are seen in a window with another shape, when it shakes and when the camera moves away.
+const LEFT_MARGIN := 50
+const RIGHT_MARGIN := 280
+const BOTTOM_MARGIN := 100
 
 ## How much the pixels that move, like the lava, light up with the beat.
 @export var beat_glow := 0.16
@@ -20,7 +21,9 @@ const RIGHT_MARGIN := 210
 func _ready() -> void:
 	var size := _base.texture.get_size()
 	_base.region_enabled = true
-	_base.region_rect = Rect2(-LEFT_MARGIN, 0, LEFT_MARGIN + size.x + RIGHT_MARGIN, size.y)
+	_base.region_rect = Rect2(
+		-LEFT_MARGIN, 0, LEFT_MARGIN + size.x + RIGHT_MARGIN, size.y + BOTTOM_MARGIN
+	)
 	_base.offset.x = -LEFT_MARGIN
 
 

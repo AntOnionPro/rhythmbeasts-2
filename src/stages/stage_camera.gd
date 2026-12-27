@@ -13,3 +13,11 @@ const PIVOT := Vector2(960, 996)
 static func place(world: Node2D, zoom: float, offset := Vector2.ZERO) -> void:
 	world.scale = Vector2.ONE * WORLD_SCALE * zoom
 	world.position = PIVOT * (1.0 - zoom) + offset
+
+
+## Moves a world that was already placed away from the screen, or closer to it. Its top stays
+## still, because there is nothing over the stages.
+static func move_away(world: Node2D, zoom: float) -> void:
+	var pivot := Vector2(PIVOT.x, 0.0)
+	world.scale *= zoom
+	world.position = pivot + (world.position - pivot) * zoom

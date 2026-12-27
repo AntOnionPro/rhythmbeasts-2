@@ -40,6 +40,7 @@ var _state: FightState
 var _previous: FightState
 var _stage_view: StageView
 var _shake := 0.0
+var _shake_offset := Vector2.ZERO
 ## Only when coming from the selection, until the first round starts.
 var _entrance: MatchEntrance
 
@@ -55,6 +56,7 @@ var _entrance: MatchEntrance
 @onready var _bars: CinemaBars = %Bars
 @onready var _match_hud: MatchHud = %MatchHud
 @onready var _meter: TimingMeter = %TimingMeter
+@onready var _pause: PauseMenu = %PauseMenu
 @onready var _practice: Control = %Practice
 @onready var _hit_label: Label = %HitLabel
 @onready var _calibration_label: Label = %CalibrationLabel
@@ -77,6 +79,11 @@ func _ready() -> void:
 	_match_hud.rematch_requested.connect(_start_match)
 	_match_hud.menu_requested.connect(_open_menu)
 	_match_hud.selection_requested.connect(_open_selection)
+	_pause.restart_requested.connect(_reset)
+	_pause.practice_requested.connect(_switch_practice)
+	_pause.menu_requested.connect(_open_menu)
+	_pause.selection_requested.connect(_open_selection)
+	_pause.zoom_changed.connect(_place_world)
 	_update_calibration_label()
 	if _entrance:
 		_set_state(_rules.create_match())
@@ -117,6 +124,7 @@ func _physics_process(_delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	_match_hud.set_announcements_visible(true)
 	if _entrance:
 		_advance_entrance(delta)
 	_shake_world(delta)
@@ -127,7 +135,10 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
-		_open_menu()
+		if _state.phase == FightState.Phase.MATCH_END:
+			_open_menu()
+		else:
+			_open_pause()
 	elif _entrance:
 		return
 	elif event.is_action_pressed(&"calibration_down", true):
@@ -171,7 +182,13 @@ func _shake_world(delta: float) -> void:
 	_shake = maxf(_shake - delta / SHAKE_TIME, 0.0)
 	var reach := _shake * _shake * SHAKE_DISTANCE
 	var offset := Vector2(randf_range(-reach, reach), randf_range(-reach, reach))
-	StageCamera.place(_world, _entrance.get_zoom() if _entrance else 1.0, offset.snappedf(3.0))
+	_shake_offset = offset.snappedf(3.0)
+	_place_world()
+
+
+func _place_world() -> void:
+	StageCamera.place(_world, _entrance.get_zoom() if _entrance else 1.0, _shake_offset)
+	StageCamera.move_away(_world, _pause.zoom)
 
 
 func _advance_entrance(delta: float) -> void:
@@ -221,6 +238,8 @@ func _is_training() -> bool:
 
 
 func _reset() -> void:
+	_entrance = null
+	_show_entrance()
 	if _is_training():
 		_start_training(_trainer.mode)
 	else:
@@ -235,6 +254,27 @@ func _change_rival() -> void:
 		_start_match()
 	else:
 		_start_training((_trainer.mode + 1) as TrainingController.Mode)
+
+
+## Leaving the window also stops the fight.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready():
+		if _state.phase != FightState.Phase.MATCH_END and not Transition.is_covering:
+			_open_pause()
+
+
+func _open_pause() -> void:
+	_match_hud.set_announcements_visible(false)
+	_pause.open(_meter.beat, BeatClock.seconds_per_beat(song.bpm), _is_training())
+
+
+func _switch_practice() -> void:
+	_entrance = null
+	_show_entrance()
+	if _is_training():
+		_start_match()
+	else:
+		_start_training(TrainingController.Mode.STILL)
 
 
 func _open_menu() -> void:

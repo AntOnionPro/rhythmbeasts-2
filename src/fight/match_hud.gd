@@ -40,6 +40,12 @@ func show_state(state: FightState) -> void:
 	_end_menu.visible = ended
 
 
+## They are in the way of the pause.
+func set_announcements_visible(are_visible: bool) -> void:
+	_banner.visible = are_visible
+	_detail.visible = are_visible
+
+
 func _show_time(state: FightState) -> void:
 	_time_label.text = ""
 	if state.phase != FightState.Phase.FIGHT:

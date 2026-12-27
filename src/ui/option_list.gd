@@ -1,13 +1,18 @@
 class_name OptionList
 extends Control
-## Options like the ones of the main menu, one under the other and centered.
+## Options like the ones of the main menu, one under the other and centered. Each one is a bit
+## greener than the one over it.
 
 const SPACING := 84.0
 
 
 func _ready() -> void:
 	for i in get_child_count():
-		(get_child(i) as MenuOption).place_middle_at(Vector2(size.x / 2.0, i * SPACING))
+		var option: MenuOption = get_child(i)
+		option.place_middle_at(Vector2(size.x / 2.0, i * SPACING))
+		option.material = option.material.duplicate()
+		var tint := float(i) / maxi(get_child_count() - 1, 1)
+		(option.material as ShaderMaterial).set_shader_parameter("tint", tint)
 
 
 ## The mouse may leave every option without the focus.

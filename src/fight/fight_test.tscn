@@ -21,6 +21,7 @@
 [ext_resource type="Script" path="res://src/ui/option_list.gd" id="options"]
 [ext_resource type="Script" path="res://src/ui/menu_option.gd" id="option_script"]
 [ext_resource type="Shader" path="res://src/ui/menu_option.gdshader" id="option_shader"]
+[ext_resource type="PackedScene" path="res://src/fight/pause_menu.tscn" id="pause"]
 
 [sub_resource type="ShaderMaterial" id="option"]
 shader = ExtResource("option_shader")
@@ -336,3 +337,6 @@ material = SubResource("option")
 layout_mode = 0
 text = "MENÚ"
 script = ExtResource("option_script")
+
+[node name="PauseMenu" parent="." instance=ExtResource("pause")]
+unique_name_in_owner = true
