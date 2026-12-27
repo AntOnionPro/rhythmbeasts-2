@@ -90,6 +90,7 @@ func _ready() -> void:
 	)
 	_cpu.data = difficulty.cpu
 	_cpu.attacks = attacks
+	_cpu.special = special
 	_cpu.stage = stage
 	_meter.window_ms = difficulty.window_ms
 	_meter.range_ms = beat_length * 1000.0 / 2.0

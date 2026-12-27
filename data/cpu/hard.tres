@@ -7,3 +7,5 @@ script = ExtResource("1_cpu")
 aggression = 0.75
 defense = 0.6
 timing_error_ms = 25
+special_chance = 0.5
+special_press_steps = 6

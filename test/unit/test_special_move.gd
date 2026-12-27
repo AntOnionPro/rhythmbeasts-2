@@ -228,6 +228,58 @@ func test_it_can_be_repeated_and_continued_in_the_middle() -> void:
 	assert_eq(_state.to_array(), expected)
 
 
+func test_the_cpu_uses_it_and_is_faster_if_it_is_harder() -> void:
+	var damages: Array[int] = []
+	for level: String in ["easy", "normal", "hard"]:
+		before_each()
+		_player.meter = SpecialMove.FULL
+		var cpu := _create_cpu(load("res://data/cpu/%s.tres" % level))
+		for i in 1200:
+			if not _player.meter or _player.special_rest:
+				break
+			_advance(1, cpu.take_command(_state))
+		var swipes := _events.filter(
+			func(event: FightEvent) -> bool:
+				return event.type == FightEvent.Type.HIT and event.attack == SpecialMove.ATTACK
+		)
+		damages.append(swipes.size() * DATA.damage)
+	assert_gt(damages[0], 20)
+	assert_gt(damages[1], damages[0])
+	assert_gt(damages[2], damages[1])
+
+
+func test_the_cpu_stops_if_it_is_blocked_and_saves_a_small_bar() -> void:
+	var cpu := _create_cpu(preload("res://data/cpu/hard.tres"))
+	_player.meter = SpecialMove.FULL
+	var block := FighterCommand.new()
+	block.block = true
+	SpecialMove.start(_player, SpecialMove.Hand.FIRST, DATA)
+	_advance(1, null, block)
+	for i in 40:
+		_advance(1, cpu.take_command(_state), block)
+	assert_gt(_player.meter, SpecialMove.FULL / 2)
+	before_each()
+	_player.meter = CpuController.SPECIAL_METER - 1
+	assert_false(cpu._wants_special(_player, _rival))
+
+
+## Without attacks on the beat nor blocks, only the special move is left.
+func _create_cpu(base: CpuData) -> CpuController:
+	var cpu: CpuController = autofree(CpuController.new())
+	cpu.data = base.duplicate()
+	cpu.data.aggression = 0.0
+	cpu.data.defense = 0.0
+	cpu.data.special_chance = 1.0
+	cpu.conductor = autofree(Conductor.new())
+	cpu.conductor.bpm = 140.0
+	cpu.attacks = ATTACKS
+	cpu.special = DATA
+	cpu.fighter_index = 0
+	# The song does not advance here, so it has to choose at once.
+	cpu._target_beat = -1
+	return cpu
+
+
 func _start(stage: StageData) -> void:
 	_simulation = FightSimulation.new(
 		BeatJudge.new(140, FIRST_BEAT_MS, 80), ATTACKS, MatchRules.new(0), stage, null, DATA

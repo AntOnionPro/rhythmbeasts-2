@@ -93,12 +93,12 @@ Quien guste del arte digital, diseño, dibujo y pintura. Además, quien disfrute
 - **Saltar:** espacio, w o flecha arriba
 - **Golpe 1:** j
 - **Golpe 2:** i
-- **Golpe 3 (movimiento propio):** o
+- **Golpe 3 (movimiento propio):** o; el del Lobo, o y k alternadas
 - **Bloquear:** p
 
 Todos configurables.
 
-Cada personaje tiene sus propios golpes, uno por tecla. El golpe 3 es siempre su movimiento propio: es más lento o tiene tiempo de espera antes de poder repetirse.
+Cada personaje tiene sus propios golpes, uno por tecla. El golpe 3 es siempre su movimiento propio y gasta la barra de ritmo (4.5).
 
 ### 4.2 Movimiento
 
@@ -133,6 +133,29 @@ Cada combo consiste en haber golpeado al ritmo de la música debida. No pide tec
 - **Combos de la canción:** cada canción tiene 2 o 3 patrones rítmicos propios, definidos a mano (por ejemplo "ta, ta, ta-ta, ta"). Completar uno da daño extra y una reacción fuerte del escenario. El jugador los descubre jugando y después aparecen en la ayuda visual.
 - **Golpes entre beats:** un golpe a medio beat solo cuenta a tiempo si es la siguiente nota de un patrón de la canción que el jugador ya viene siguiendo. En otro caso, está fuera de ritmo.
 - **Inicio y abandono de un patrón:** puede empezar en cualquier beat. Dejarlo a medias y seguir sobre el beat no rompe el combo.
+
+### 4.5 Barra de ritmo y golpe especial
+
+Cada jugador tiene una barra pequeña debajo de la vida. Se gana peleando al ritmo y se gasta en el golpe especial.
+
+- **Cómo sube:** con cada golpe a tiempo que conecta, desde el 3ro del combo. Con 8 se llena. Llena, cambia de color y parpadea.
+- **Qué no la mueve:** fallar el ritmo, pegar al aire o que el rival bloquee.
+- **Entre rounds:** se conserva. Cada partida empieza vacía.
+- **Uso:** se puede usar con lo que tenga, sin mínimo. Lo que sobra se guarda.
+- **Ritmo:** el golpe especial es el único que no depende del beat. No suma combo, no llena la barra y su daño no se multiplica.
+
+Todos los personajes tienen la barra; cada uno la usa con su propio movimiento.
+
+**Golpe especial del Lobo:** araña muy rápido con ambos brazos mientras avanza y se lleva al rival casi hasta la orilla.
+
+- **Teclas:** o y k, una y una, lo más rápido posible. Cada una es un arañazo. Repetir la misma no cuenta.
+- **Duración:** unos 2 segundos con la barra llena. Termina al dejar de alternar o al vaciarse la barra.
+- **Daño:** 3 por arañazo, cerca de 60 de 300 con la barra llena y buen ritmo de teclas.
+- **Rival:** si el primer arañazo conecta, no puede moverse hasta que termine.
+- **Bloqueo:** si ya se cubría, recibe un tercio del daño, lo empuja menos y no le rompe la guardia.
+- **Si falla:** el Lobo sigue de largo y queda expuesto medio segundo.
+- **Orillas:** en la del escenario se detiene y sigue arañando. En la de una plataforma, ambos caen y termina.
+- **Choque:** si dos Lobos se arañan a la vez, los dos golpes se cortan.
 - **Encadenar golpes:** si un golpe 1 o 2 conecta, el siguiente puede interrumpir su final para alcanzar el medio beat.
 - **Variedad:** alternar los golpes 1, 2 y 3 da una pequeña bonificación, repetir siempre el mismo no.
 
@@ -203,8 +226,8 @@ Dentro de la ventana el golpe cuenta a tiempo, fuera de ella no. Entre un beat y
 - **Fortalezas:** es rapido al moverse y golpear.
 - **Debilidades:** no vuela, no salta muy alto.
 - **Identidad musical:** dubstep
-- **Movimientos propios:** ataque rápido con ambas garras que impide al contrincante moverse
-- **Ventaja de escenario:** solo en el de volcanes y lava, sus garras se calientan con cada golpe y va aumentando su daño.
+- **Movimientos propios:** ataque rápido con ambas garras que impide al contrincante moverse (4.5)
+- **Ventaja de escenario:** solo en el de volcanes y lava, quemarse le quita vida, pero le calienta los puños y le sube 40% la barra de ritmo. Los puños quedan al rojo vivo mientras le quede barra ganada con lava.
 - **Silueta, colores y rasgos:** es gris con blanco, estilo dibujo animado
 
 #### Panda
@@ -291,7 +314,7 @@ Dentro de la ventana el golpe cuenta a tiempo, fuera de ella no. Entre un beat y
 
 **CPU (niveles y comportamiento):**
 
-Debe atacar, moverse y cubrirse, hace ataques especiales y usa el escenario a su favor.
+Debe atacar, moverse y cubrirse, hace ataques especiales y usa el escenario a su favor. Guarda la barra de ritmo hasta la mitad, y a mayor dificultad usa más el golpe especial y araña más rápido.
 
 **Desbloqueables:**
 
@@ -329,7 +352,7 @@ Menú → Combate 1vs1 → Elegir peleador → Elegir rival → Elegir escenario
 
 Menú → Práctica → la misma elección → Práctica
 
-**Práctica:** suena la canción del combate, sin tiempo ni rounds, y nadie pierde. El rival puede quedarse quieto, bloquear o golpear a cada beat, y se ven las teclas y qué tan a tiempo fue cada golpe.
+**Práctica:** suena la canción del combate, sin tiempo ni rounds, y nadie pierde. La barra de ritmo se llena sola. El rival puede quedarse quieto, bloquear o golpear a cada beat, y se ven las teclas y qué tan a tiempo fue cada golpe.
 
 Entre la elección y la pelea no hay cortes: el escenario elegido crece hasta llenar la pantalla, se lee un consejo mientras carga y los peleadores entran corriendo. Los demás cambios de pantalla se tapan con un zarpazo.
 
@@ -349,7 +372,7 @@ Entre la elección y la pelea no hay cortes: el escenario elegido crece hasta ll
 
 **HUD (qué se muestra y dónde):**
 
-En la parte superior: cara, nombre, vida y rounds ganados de cada jugador (P1 y P2), y al centro el tiempo del round y el medidor del ritmo. El combo aparece solo cuando existe. Ayuda visual de combos ya descubiertos abajo a la izquierda. Las teclas o botones no se muestran durante el combate, solo en la práctica.
+En la parte superior: cara, nombre, vida, barra de ritmo y rounds ganados de cada jugador (P1 y P2), y al centro el tiempo del round y el medidor del ritmo. El combo aparece solo cuando existe. Ayuda visual de combos ya descubiertos abajo a la izquierda. Las teclas o botones no se muestran durante el combate, solo en la práctica.
 
 **Opciones:**
 
