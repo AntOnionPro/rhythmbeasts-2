@@ -2,6 +2,9 @@
 
 [ext_resource type="Script" path="res://src/simulation/stage_data.gd" id="1_stage"]
 [ext_resource type="PackedScene" path="res://src/stages/sky/sky_stage.tscn" id="3_scene"]
+[ext_resource type="Script" path="res://src/simulation/song_pattern.gd" id="4_pattern"]
+[ext_resource type="Resource" path="res://data/patterns/hunt.tres" id="5_hunt"]
+[ext_resource type="Resource" path="res://data/songs/rapid_response.tres" id="6_song"]
 
 [resource]
 script = ExtResource("1_stage")
@@ -12,6 +15,9 @@ tip = "SALTA FRENTE AL FUEGO PARA LLEGAR MUY ALTO"
 scene = ExtResource("3_scene")
 width = 2400
 floor_y = 1245
+song = ExtResource("6_song")
+patterns = Array[ExtResource("4_pattern")]([ExtResource("5_hunt")])
+has_high_winds = true
 springs = Array[Rect2i]([Rect2i(1140, 1165, 120, 80)])
 drum = Rect2i(1399, 589, 71, 94)
 platforms = Array[Rect2i]([Rect2i(214, 1080, 82, 40), Rect2i(390, 964, 64, 40), Rect2i(664, 915, 67, 40), Rect2i(788, 956, 123, 40), Rect2i(1882, 1012, 64, 40), Rect2i(1669, 926, 63, 40), Rect2i(1549, 878, 105, 40), Rect2i(1496, 851, 68, 40), Rect2i(150, 716, 2119, 40), Rect2i(652, 555, 154, 40), Rect2i(1361, 555, 158, 40), Rect2i(225, 368, 607, 40), Rect2i(1575, 368, 637, 40), Rect2i(1012, 266, 387, 40)])

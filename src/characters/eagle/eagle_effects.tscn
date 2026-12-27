@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/characters/eagle/eagle_effects.gd" id="1_effects"]
+[ext_resource type="Resource" path="res://data/specials/eagle_special.tres" id="2_wind"]
+[ext_resource type="Texture2D" path="res://assets/characters/eagle/whirl.png" id="3_whirl"]
+[ext_resource type="Texture2D" path="res://assets/characters/eagle/gust.png" id="4_gust"]
+[ext_resource type="Texture2D" path="res://assets/characters/eagle/dizzy.png" id="5_dizzy"]
+[ext_resource type="Texture2D" path="res://assets/characters/eagle/shadow.png" id="6_shadow"]
+
+[node name="EagleEffects" type="Node2D"]
+z_index = 1
+texture_filter = 1
+script = ExtResource("1_effects")
+wind = ExtResource("2_wind")
+
+[node name="Shadow" type="Sprite2D" parent="."]
+visible = false
+z_index = -2
+texture = ExtResource("6_shadow")
+scale = Vector2(3.75, 3.75)
+hframes = 3
+
+[node name="Whirl" type="Sprite2D" parent="."]
+visible = false
+texture = ExtResource("3_whirl")
+scale = Vector2(3.75, 3.75)
+offset = Vector2(0, -39)
+hframes = 6
+vframes = 2
+
+[node name="Gust" type="Sprite2D" parent="."]
+visible = false
+texture = ExtResource("4_gust")
+scale = Vector2(3.75, 3.75)
+hframes = 6
+
+[node name="Dizzy" type="Sprite2D" parent="."]
+visible = false
+texture = ExtResource("5_dizzy")
+scale = Vector2(3.75, 3.75)
+hframes = 6

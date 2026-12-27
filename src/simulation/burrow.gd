@@ -47,18 +47,14 @@ static func advance(
 	if command.move and command.move != fighter.last_move:
 		_go_to(fighter, stage, _find_puddle(fighter, stage) + command.move)
 	if fighter.burrow_beats <= 0 or command.drop or command.jump:
-		emerge(fighter, rival)
+		emerge(fighter, rival, stage)
 
 
-static func emerge(fighter: FighterState, rival: FighterState) -> void:
+static func emerge(fighter: FighterState, rival: FighterState, stage: StageData) -> void:
 	fighter.status = FighterState.Status.EMERGING
 	fighter.status_steps = EMERGE_STEPS
 	fighter.burrow_beats = 0
-	var is_beside := absi(fighter.y - rival.y) < FightSimulation.BODY_HEIGHT
-	if is_beside and absi(fighter.x - rival.x) < FightSimulation.BODY_WIDTH:
-		# Both do not fit in the same place.
-		var side := 1 if fighter.x >= rival.x else -1
-		fighter.x = rival.x + side * FightSimulation.BODY_WIDTH
+	HitEffects.make_room(fighter, rival, stage)
 
 
 static func is_hidden(fighter: FighterState) -> bool:

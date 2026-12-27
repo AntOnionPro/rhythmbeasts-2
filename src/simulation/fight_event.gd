@@ -20,6 +20,8 @@ enum Type {
 	BURN,
 	## The petals of the fighter reached the rival. It has [member damage].
 	PETALS,
+	## The fighter fell from the sky over the rival. It has [member damage].
+	HUNT,
 	## The drum of the stage sounded, hit on the beat or in the dance of the fighter.
 	DRUM,
 	## The fighter lost all the health and flies away from the stage.

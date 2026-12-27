@@ -6,6 +6,7 @@ const LAVA := 0
 const PANDA := 1
 const RANDOM := 2
 const PIG := 3
+const EAGLE := 4
 
 var _screen: Control
 
@@ -45,9 +46,11 @@ func test_chooses_fighter_rival_and_stage() -> void:
 
 
 func test_what_is_locked_cannot_be_chosen() -> void:
+	# Now all of them can be chosen, so one is locked for this.
+	_screen._character_slots[EAGLE] = CharacterData.new()
 	for i in range(1, 5):
 		_press("ui_right")
-		if i in [PANDA, RANDOM, PIG]:
+		if i != EAGLE:
 			continue
 		_press("ui_accept")
 		assert_null(MatchSetup.player)

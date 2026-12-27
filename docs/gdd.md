@@ -143,13 +143,15 @@ Cada combo consiste en haber golpeado al ritmo de la música debida. No pide tec
 | Erupción | Lobo | Steel Resolve, volcanes y lava | ta, ta, ta, ta-ta, ta | beats 1, 2, 3, 4, 4 y medio, 1 siguiente | 20 de daño extra: una explosión de lava, con su nube, lanza al rival hacia arriba y el volcán hace erupción |
 | Oinc infernal | Cerdo | Cerezos y Bambú, granja | ta-ta, (pausa) ta-ta, ta | beats 1, 1 y medio, 3, 3 y medio, 1 siguiente | Salen llamas de 3 pisos, uno a la vez y 2 segundos cada uno. Cada llama quita 25 |
 | Danza de pétalos | Panda | Cerezos y Bambú, cerezos | ta, ta, ta-ta-ta | beats 1, 2, 3, 3 y medio, 4 | El Panda baila y el tambor suena solo 3 veces, cada 2 beats. Cada vez, una ráfaga de pétalos cruza la pantalla y quita 25 |
+| Caza del alba | Águila | Rapid Response, cielo y montañas | ta, ta-ta, ta, ta | beats 1, 2, 2 y medio, 3, 4 | Suena la campana y el Águila sale volando de la pantalla. Su sombra sigue al rival y cae 3 veces con las garras, cada 2 beats. Cada vez quita 25 |
 
 - Cada combo es de un solo personaje y de su escenario.
 - El rival puede cubrirse entre los golpes. Si bloquea uno, el combo no se completa.
 - **Ayuda visual:** abajo a la izquierda, con una huella por golpe, separadas como suenan. Aparece al descubrirlo y se recuerda para siempre. En la práctica se ve desde el inicio. Las notas a medio beat llegan en naranja al medidor del ritmo.
 - **Llamas:** empiezan por el piso donde está el rival y siguen con otros dos. Medio segundo antes, cada piso suelta chispas. No se pueden bloquear, pero se esquivan saltando a otro piso. Cada piso quema una sola vez y no daña al Cerdo.
 - **Pétalos:** cada ráfaga sale del lado del Panda, a la altura del piso donde está el rival. No se bloquean, pero se esquivan saltando. Al empezar el baile, los abanicos vuelven a sus manos, y mientras baila los pétalos lo protegen de los golpes.
-- La CPU todavía no los hace, pero intenta escapar de las llamas y saltar los pétalos.
+- **Caza:** la sombra se detiene y se marca en rojo un beat antes de cada caída. No se bloquea ni se salta, pero se esquiva saliendo de la sombra. Mientras vuela, el Águila no recibe daño, y al final baja junto al rival.
+- La CPU todavía no los hace, pero intenta escapar de las llamas, saltar los pétalos y salir de la sombra.
 
 ### 4.5 Barra de ritmo y golpe especial
 
@@ -285,11 +287,18 @@ Dentro de la ventana el golpe cuenta a tiempo, fuera de ella no. Entre un beat y
 - **Personalidad:** Sabia, Serena.
 - **Estilo de juego:** Pelea a distancia.
 - **Fortalezas:** doble brinco, caída lenta (Planea)
-- **Debilidades:** No ataca mientras cae de su salto.
+- **Debilidades:** no puede golpear mientras cae o planea. Mientras sube, sí.
 - **Identidad musical:** Ambiental, coros.
-- **Movimientos propios:** Controla el viento, puede hacer levitar a su contrincante o aturdirlo. El aturdimiento dura 1.5 segundos y es exclusivo de este personaje.
-- **Ventaja de escenario:** solo en el de cielo, nubes y montañas puede volar o planear más alto.
-- **Silueta, colores y rasgos:** color gris con detalles en varios colores, estilo acuarela.
+- **Movimientos propios:** controla el viento y vuela por momentos.
+  - **Golpe 1, aletazo:** 10 de daño, con un poco más de alcance que el del Lobo.
+  - **Golpe 2, garras:** 14 de daño. Se echa hacia atrás y ataca con las dos garras; empuja al rival.
+  - **Doble brinco:** salta otra vez en el aire, una sola vez por salto.
+  - **Planear:** con saltar presionado, cae a un tercio de la velocidad.
+- **Golpe especial, viento:** o levanta y k aturde. Cada uno gasta media barra y se puede bloquear.
+  - **Levantar:** un remolino sale bajo el rival, hasta a media pantalla. Avisa un tercio de segundo antes y se esquiva caminando. Lo deja flotando 1 segundo, se le puede golpear y al caer pierde 20.
+  - **Aturdir:** una ráfaga recta que se puede saltar. Quita 5 y deja al rival 1.5 segundos sin poder hacer nada, aunque lo golpeen. Es exclusivo de este personaje.
+- **Ventaja de escenario:** solo en el de cielo, nubes y montañas, su segundo brinco sube 50% más y planea todavía más lento.
+- **Silueta, colores y rasgos:** gris con detalles en varios colores, estilo acuarela. Cuerpo atlético con pecho grande, patas muy cortas, alas grandes de una sola pieza y cola gris. Al estar quieta medita, y a veces se acomoda las plumas.
 
 ## 7. Escenarios
 
@@ -426,6 +435,7 @@ Pendiente: calidad gráfica, idioma y lo siguiente:
 |---|---|---|---|
 | Lobo | "¿AUUUÚN crees que podrás ganar?", "Te voy a dejar ¡AUUULLANDO!" | "¡A morder el polvo!" | "¡AUUUÚN te falta ritmo!" |
 | Panda | "¿BAILAMOS? Intenta seguir mis pasos.", "Hoy bailas ¡A MI RITMO!" | "¡Fin de la danza!" | "¡BRAVO! Ahora, a comer." |
+| Águila | "El viento sabe ¡QUIÉN GANA!", "Respira hondo... ¡Y VUELA!" | "¡Que te lleve el viento!" | "LA CALMA también golpea." |
 | Cerdo | "¡OINC, OINC! ¿Eso es todo lo que traes?", "Hoy sales de aquí ¡BIEN FRITO!" | "¡Directo al lodo!" | "¡OINC! ¡Te quemaste solo!" |
 
 - **Estilo y referencias:** Varía por personaje.

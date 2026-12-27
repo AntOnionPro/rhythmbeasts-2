@@ -10,6 +10,8 @@ enum Effect {
 	FLAMES,
 	## Sends gusts of petals, one after another. The damage is of each one.
 	PETALS,
+	## The fighter flies away and falls over them again and again. The damage is of each time.
+	HUNT,
 }
 
 ## It is also how the ones already discovered are remembered.

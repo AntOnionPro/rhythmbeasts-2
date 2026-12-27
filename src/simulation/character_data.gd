@@ -12,6 +12,8 @@ extends Resource
 @export_range(50, 150, 5, "suffix:%") var speed_percent := 100
 ## Whether it can go under the ground from a puddle.
 @export var can_burrow := false
+## Whether it jumps again in the air and falls slowly, but without attacking. See [Flight].
+@export var can_fly := false
 ## Move that spends the bar. It may be empty.
 @export var special: SpecialData
 ## Art of the fighter, that must be a [FighterSkin].

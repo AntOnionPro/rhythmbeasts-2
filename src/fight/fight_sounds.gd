@@ -3,7 +3,7 @@ extends SoundPlayer
 ## Chooses the sounds of each step of the fight. It only reads the fight.
 
 ## One for each attack. The third one is of each swipe of the wolf, the fourth one of the fire
-## of the pig and the fifth one of the fans of the panda.
+## of the pig, the fifth one of the fans of the panda and the sixth one of the wind of the eagle.
 @export var swings: Array[SoundData] = []
 @export var hits: Array[SoundData] = []
 ## Over the swing of an attack on the beat. It is heard when the attack starts, because when it
@@ -23,6 +23,8 @@ extends SoundPlayer
 @export var mud: SoundData
 @export var fan_pick: SoundData
 @export var petals: SoundData
+@export var flap: SoundData
+@export var dive: SoundData
 
 ## Fighter whose rhythm is heard: the one of the player.
 var listener := 0
@@ -55,6 +57,8 @@ func get_sounds(
 		_add(found, flames)
 	if current.gusts.size() > previous.gusts.size():
 		_add(found, petals)
+	if current.hunt_steps == 1:
+		_add(found, dive)
 	if FightSimulation.SPRING_STEPS in current.spring_steps:
 		_add(found, stage.spring_sound)
 	for event in events:
@@ -77,6 +81,10 @@ func _add_fighter(
 		_add(found, _get_of_attack(swings, FireballMove.ATTACK))
 	for i in after.fans.size():
 		_add_fan(found, before.fans[i].status, after.fans[i].status)
+	if after.has_air_jumped and not before.has_air_jumped:
+		_add(found, flap)
+	if (after.wind.whirl_steps == 1) or (after.wind.gust_speed and not before.wind.gust_speed):
+		_add(found, _get_of_attack(swings, WindMove.ATTACK))
 	if after.status != before.status:
 		if after.status in [FighterState.Status.DIVING, FighterState.Status.EMERGING]:
 			_add(found, mud)
@@ -100,6 +108,8 @@ func _get_event_sound(event: FightEvent, state: FightState, stage: StageView) ->
 			sound = _get_of_attack(hits, event.attack)
 		FightEvent.Type.PETALS:
 			sound = _get_of_attack(hits, FanMove.ATTACK)
+		FightEvent.Type.HUNT:
+			sound = _get_of_attack(hits, WindMove.ATTACK)
 		FightEvent.Type.BLOCK:
 			sound = block
 		FightEvent.Type.HAY:

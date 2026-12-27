@@ -20,6 +20,12 @@ enum Status {
 	EMERGING,
 	## In the combo of the petals, that protect it.
 	DANCING,
+	## Out of the screen, looking for the rival with its shadow. See [SkyHunt].
+	HUNTING,
+	## In the air, held by a whirl. See [WindMove].
+	LIFTED,
+	## Without being able to do anything, even if it is hit.
+	STUNNED,
 }
 enum Contact { NONE, HIT, BLOCKED }
 
@@ -121,6 +127,15 @@ var burrow_beats := 0
 ## The ones that it throws, if its character has them. See [FanMove].
 var fans: Array[FanState] = [FanState.new(), FanState.new()]
 
+## Whether it has already jumped in the air, and whether it is falling slowly. See [Flight].
+var has_air_jumped := false
+var is_gliding := false
+## How far over its shadow it is while it hunts.
+var altitude := 0
+## Steps since a whirl lifted it.
+var lift_steps := 0
+var wind := WindState.new()
+
 
 func copy() -> FighterState:
 	var other := FighterState.new()
@@ -179,6 +194,11 @@ func copy() -> FighterState:
 	other.burrow_beats = burrow_beats
 	for i in fans.size():
 		other.fans[i] = fans[i].copy()
+	other.has_air_jumped = has_air_jumped
+	other.is_gliding = is_gliding
+	other.altitude = altitude
+	other.lift_steps = lift_steps
+	other.wind = wind.copy()
 	return other
 
 
@@ -239,4 +259,9 @@ func to_array() -> Array:
 		burrow_count,
 		burrow_beats,
 		fans.map(func(fan: FanState) -> Array: return fan.to_array()),
+		has_air_jumped,
+		is_gliding,
+		altitude,
+		lift_steps,
+		wind.to_array(),
 	]

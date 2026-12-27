@@ -47,6 +47,7 @@ func test_the_pause_sounds_once_when_it_opens_and_then_counts() -> void:
 func test_fighters_and_stages_have_their_own_sound() -> void:
 	var screen: Control = add_child_autofree(SELECT_SCENE.instantiate())
 	assert_eq(_heard.size(), 0, "nothing sounds when it opens")
+	screen._character_slots[-1] = CharacterData.new()
 	screen._step(-1)
 	screen._choose()
 	assert_eq(_heard, [UiSounds.move, UiSounds.locked] as Array[SoundData])
