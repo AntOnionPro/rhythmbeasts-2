@@ -35,6 +35,7 @@ func cover(change: Callable) -> void:
 	if is_covering:
 		return
 	is_covering = true
+	UiSounds.play(UiSounds.wipe)
 	_start(false)
 	await _tween.finished
 	change.call()

@@ -25,7 +25,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func open() -> void:
 	show()
-	_select(0)
+	(get_child(0) as MenuOption).grab_focus_quietly()
 
 
 func _select(index: int) -> void:

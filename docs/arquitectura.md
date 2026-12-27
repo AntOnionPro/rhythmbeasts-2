@@ -222,7 +222,7 @@ Son recursos de Godot (`.tres`) con clases propias que extienden `Resource`:
 
 | Recurso | Contenido |
 |---|---|
-| `SongData` | Audio, BPM, inicio del primer beat, beat en que empieza la pelea en el primer round y en los siguientes, partes intensas en beats, género, patrones en medios beats y audio del choque |
+| `SongData` | Audio, BPM, inicio del primer beat, beat en que empieza la pelea de cada round, partes intensas en beats, género, patrones en medios beats y audio del choque |
 | `AttackData` | Daño base, pasos de cada fase del golpe, alcance y tiempo de espera |
 | `CpuData` | Agresividad, defensa y error de ritmo de la CPU |
 | `CharacterData` | Nombre, velocidad, salto, sus tres `AttackData` y su escena visual |

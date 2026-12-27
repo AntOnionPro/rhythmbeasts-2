@@ -85,6 +85,16 @@ def bell():
     )
 
 
+def notes(melody, speed, duty=0.25):
+    """Notas seguidas (frecuencia, segundos)."""
+    at = 0.0
+    layers = []
+    for frequency, time in melody:
+        layers.append((fade(square(sweep(frequency, frequency, time), duty), speed), 1.0, at))
+        at += time
+    return mix(*layers)
+
+
 SOUNDS = {
     "swing_1": lambda: swell(noise(sweep(3500, 9000, 0.11)), 0.35),
     "swing_2": lambda: swell(noise(sweep(1800, 6000, 0.17)), 0.45),
@@ -159,6 +169,30 @@ SOUNDS = {
         (fade(noise(sweep(4000, 1200, 0.05)), 70), 0.6, 0),
     ),
     "bell": bell,
+    "ui_move": lambda: fade(square(sweep(988, 988, 0.04), 0.25), 45),
+    "ui_choose": lambda: notes([(659.3, 0.05), (988, 0.12)], 16),
+    "ui_back": lambda: notes([(659.3, 0.05), (440, 0.11)], 18),
+    "ui_locked": lambda: notes([(130, 0.07), (110, 0.12)], 10, 0.5),
+    "ui_fighter": lambda: mix(
+        (notes([(329.6, 0.05), (493.9, 0.05), (659.3, 0.05), (988, 0.22)], 9), 0.6, 0),
+        (swell(noise(sweep(2500, 11000, 0.14)), 0.3), 0.7, 0),
+        (fade(triangle(sweep(260, 60, 0.2, 3)), 13), 1.0, 0.1),
+    ),
+    "ui_stage": lambda: mix(
+        (notes([(329.6, 0.07), (493.9, 0.07), (659.3, 0.07), (988, 0.07), (1318.5, 0.4)], 6), 0.7, 0),
+        (swell(noise(sweep(700, 7000, 0.6)), 0.5), 0.5, 0),
+    ),
+    "ui_versus": lambda: mix(
+        (fade(noise(sweep(12000, 900, 0.8, 2)), 6), 0.9, 0),
+        (fade(triangle(sweep(240, 40, 0.8, 4)), 4), 1.0, 0),
+        (fade(square(sweep(1244, 1230, 0.5), 0.25), 9), 0.25, 0),
+        (fade(square(sweep(1661, 1640, 0.5), 0.25), 11), 0.2, 0),
+    ),
+    "ui_wipe": lambda: mix(
+        *[(swell(noise(sweep(3000, 13000, 0.13)), 0.25), 1.0, at) for at in (0.0, 0.07, 0.14)]
+    ),
+    "ui_pause": lambda: notes([(988, 0.06), (659.3, 0.06), (329.6, 0.2)], 11),
+    "ui_count": lambda: fade(square(sweep(659.3, 659.3, 0.14), 0.25), 16),
 }
 
 

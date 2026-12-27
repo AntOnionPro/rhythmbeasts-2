@@ -56,6 +56,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	if step == Step.OPEN:
+		UiSounds.play(UiSounds.back)
 		resume()
 	else:
 		_open_options()
@@ -92,6 +93,7 @@ func resume() -> void:
 
 func _open_options() -> void:
 	step = Step.OPEN
+	UiSounds.play(UiSounds.pause)
 	_number.hide()
 	_menu.show()
 	_restart_tween()
@@ -117,6 +119,7 @@ func _close() -> void:
 
 
 func _show_number(number: int) -> void:
+	UiSounds.play(UiSounds.count)
 	_number.text = str(number)
 	_number.show()
 	if _number_tween:

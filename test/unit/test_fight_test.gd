@@ -64,7 +64,7 @@ func test_changes_what_the_rival_does() -> void:
 func test_the_music_enters_each_round_at_its_moment() -> void:
 	var music: Conductor = _scene.get_node("%Music")
 	await _press("training_rival", 3)
-	assert_almost_eq(music.get_beat_position(), 0.0, 0.7, "first round")
+	assert_almost_eq(music.get_beat_position(), 60.0, 0.7, "first round")
 	var start := FightEvent.new(FightEvent.Type.ROUND_START, FightState.NOBODY)
 	_scene._show_event(start)
 	await wait_process_frames(2)

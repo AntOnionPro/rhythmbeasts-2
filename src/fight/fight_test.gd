@@ -272,7 +272,7 @@ func _show_entrance() -> void:
 
 func _start_match() -> void:
 	_set_state(_rules.create_match())
-	_play_round_music(song.first_round_beat)
+	_play_round_music()
 
 
 func _start_training(mode: TrainingController.Mode) -> void:
@@ -301,8 +301,8 @@ func _set_state(state: FightState) -> void:
 
 
 ## The intro is played before the beat in which the fight starts.
-func _play_round_music(fight_beat: int) -> void:
-	_music.play_from_beat(fight_beat - INTRO_BEATS)
+func _play_round_music() -> void:
+	_music.play_from_beat(song.fight_beat - INTRO_BEATS)
 
 
 func _is_training() -> bool:
@@ -391,7 +391,7 @@ func _show_event(event: FightEvent) -> void:
 				_finish = RoundFinish.new(_state, get_viewport_rect().size.x)
 		FightEvent.Type.ROUND_START:
 			_previous = _state
-			_play_round_music(song.next_rounds_beat)
+			_play_round_music()
 
 
 func _show_press(event: FightEvent) -> void:

@@ -140,7 +140,7 @@ Cada combo consiste en haber golpeado al ritmo de la música debida. No pide tec
 
 - **Vida:** 300 puntos por jugador
 - **Duración y rondas:** al mejor de 3 rondas, cada una durando 120 segundos a lo mucho.
-- **Música en cada round:** el primero empieza con la canción desde el inicio. En los siguientes, la canción salta rápido a un momento propio de cada una, casi siempre un drop, que suena justo cuando empieza la pelea. Los 4 beats anteriores son la entrada del round.
+- **Música en cada round:** la canción empieza en un momento propio de cada una, casi siempre un drop, que suena justo cuando empieza la pelea. Es el mismo en todos los rounds. Los 4 beats anteriores son la entrada del round.
 - **Qué pasa al acabarse el tiempo:** quien tenga mayor vida gana el round.
 - **Golpe final:** el golpe que termina el round se ve en cámara lenta. La cámara se acerca a los dos, el fondo queda gris y oscuro y solo ellos conservan su color. Después el derrotado sale volando del escenario mientras vuelve el color.
   - El golpe que gana la partida se acerca más y dura más.

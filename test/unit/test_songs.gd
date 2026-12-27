@@ -22,5 +22,5 @@ func test_every_song_has_valid_data() -> void:
 		# It must be dark again before the next song.
 		var dark_at := song.get_beat_time(previous_end) + MenuTimeline.FADE_OUT_TIME
 		assert_lt(dark_at, song.stream.get_length(), file)
-		for beat: int in [song.first_round_beat, song.next_rounds_beat]:
+		for beat: int in [song.fight_beat]:
 			assert_between(song.get_beat_time(beat), 0.0, song.stream.get_length(), file)

@@ -24,7 +24,7 @@ func test_every_sound_has_a_file_and_does_not_repeat() -> void:
 	for file in ResourceLoader.list_directory(SOUNDS_DIR):
 		var sound: SoundData = load(SOUNDS_DIR.path_join(file))
 		assert_not_null(sound.stream, file)
-		assert_between(sound.stream.get_length(), 0.05, 2.5, file)
+		assert_between(sound.stream.get_length(), 0.02, 2.5, file)
 		var wav := sound.stream as AudioStreamWAV
 		assert_true(not wav or wav.loop_mode == AudioStreamWAV.LOOP_DISABLED, file)
 

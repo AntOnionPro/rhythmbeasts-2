@@ -2,6 +2,8 @@ class_name SoundPlayer
 extends Node
 ## Plays sound effects. Those of a scene stop with it, for example during the pause.
 
+signal played(sound: SoundData)
+
 const BUS := &"Effects"
 
 var _players: Dictionary[SoundData, AudioStreamPlayer] = {}
@@ -14,6 +16,7 @@ func play(sound: SoundData) -> void:
 	if not _players.has(sound):
 		_players[sound] = _create_player(sound)
 	_players[sound].play()
+	played.emit(sound)
 
 
 func _create_player(sound: SoundData) -> AudioStreamPlayer:
