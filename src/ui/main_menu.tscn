@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://src/ui/main_menu.gd" id="1_menu"]
 [ext_resource type="Script" path="res://src/ui/menu_option.gd" id="2_option"]
 [ext_resource type="Script" path="res://src/rhythm/conductor.gd" id="3_conductor"]
-[ext_resource type="FontFile" path="res://assets/fonts/menu/menu_font.fnt" id="4_font"]
+[ext_resource type="Theme" path="res://src/ui/menu_options.tres" id="23_theme"]
 [ext_resource type="Script" path="res://src/rhythm/song_data.gd" id="5_song"]
 [ext_resource type="Resource" path="res://data/songs/steel_resolve.tres" id="20_steel_resolve"]
 [ext_resource type="Resource" path="res://data/songs/cerezos_y_bambu.tres" id="21_cerezos_y_bambu"]
@@ -43,23 +43,6 @@ shader_parameter/brightness = 0.5
 shader = ExtResource("7_option")
 shader_parameter/available = true
 shader_parameter/brightness = 1.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBox_empty"]
-
-[sub_resource type="Theme" id="Theme_options"]
-Button/colors/font_color = Color(1, 1, 1, 1)
-Button/colors/font_focus_color = Color(1, 1, 1, 1)
-Button/colors/font_hover_color = Color(1, 1, 1, 1)
-Button/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
-Button/colors/font_pressed_color = Color(1, 1, 1, 1)
-Button/font_sizes/font_size = 14
-Button/fonts/font = ExtResource("4_font")
-Button/styles/disabled = SubResource("StyleBox_empty")
-Button/styles/focus = SubResource("StyleBox_empty")
-Button/styles/hover = SubResource("StyleBox_empty")
-Button/styles/hover_pressed = SubResource("StyleBox_empty")
-Button/styles/normal = SubResource("StyleBox_empty")
-Button/styles/pressed = SubResource("StyleBox_empty")
 
 [node name="MainMenu" type="Control"]
 texture_filter = 1
@@ -208,7 +191,7 @@ offset_right = -30.0
 offset_bottom = -70.0
 grow_horizontal = 0
 grow_vertical = 0
-theme = SubResource("Theme_options")
+theme = ExtResource("23_theme")
 
 [node name="VersusOption" type="Button" parent="Options"]
 unique_name_in_owner = true

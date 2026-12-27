@@ -1,6 +1,7 @@
 class_name TimingMeter
 extends Control
-## Shows the beat and how far from it the last hits were.
+## Marks run to the paw in the middle and get there on each beat: that is when to hit. In the
+## practice it also shows how far from the beat the last hits were.
 
 const MAX_HITS := 16
 const COLORS: Dictionary[BeatJudge.Timing, Color] = {
@@ -8,20 +9,42 @@ const COLORS: Dictionary[BeatJudge.Timing, Color] = {
 	BeatJudge.Timing.ON_TIME: Color("5dff8f"),
 	BeatJudge.Timing.LATE: Color("ff8a4c"),
 }
+const TEXTS: Dictionary[BeatJudge.Timing, String] = {
+	BeatJudge.Timing.EARLY: "TEMPRANO",
+	BeatJudge.Timing.ON_TIME: "¡A TIEMPO!",
+	BeatJudge.Timing.LATE: "TARDE",
+}
 const BEATS_PER_BAR := 4
-const LIGHT_SIZE := 44.0
-const LIGHT_GAP := 24.0
+## Beats that each side of the track shows.
+const SEEN_BEATS := 2
+const PIXEL := 3.0
+const DARK := Color("0c0916")
+const FRAME_COLOR := Color("dc9a3a")
+const TRACK_COLOR := Color("241a34")
+const MARK_COLOR := Color("cfc4e6")
+## The first beat of each bar.
+const BAR_COLOR := Color("ffd25a")
+const TRACK_HEIGHT := 36.0
+const MARK_WIDTH := 9.0
+const PAW_PIXEL := 6.0
+const PAW_PULSE := 3.0
+const TEXT_TIME := 0.6
+const TEXT_Y := 64.0
+const HISTORY_RECT := Rect2(0, 84, 540, 27)
 
 var window_ms := 0
 ## Half of a beat: no hit can be farther.
 var range_ms := 1.0
 var beat := 0.0
+var shows_history := false
 
 var _offsets: Array[int] = []
-var _last_color := Color.WHITE
+var _last_timing := BeatJudge.Timing.ON_TIME
+var _text_time := 0.0
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_text_time = maxf(_text_time - delta, 0.0)
 	queue_redraw()
 
 
@@ -29,7 +52,8 @@ func add_hit(offset_ms: int, timing: BeatJudge.Timing) -> void:
 	_offsets.append(offset_ms)
 	if _offsets.size() > MAX_HITS:
 		_offsets.pop_front()
-	_last_color = COLORS[timing]
+	_last_timing = timing
+	_text_time = TEXT_TIME
 
 
 func clear() -> void:
@@ -50,32 +74,74 @@ func get_average_ms() -> int:
 
 
 func _draw() -> void:
-	_draw_beat_lights()
-	var bar := Rect2(0, size.y - 60, size.x, 60)
-	draw_rect(bar, Color(0, 0, 0, 0.6))
-	var window := size.x * window_ms / range_ms
-	draw_rect(
-		Rect2(size.x / 2 - window / 2, bar.position.y, window, bar.size.y),
-		Color(COLORS[BeatJudge.Timing.ON_TIME], 0.25)
-	)
-	_draw_mark(bar, 0, Color.WHITE, 4.0)
+	var track := Rect2(0, 0, size.x, TRACK_HEIGHT)
+	draw_rect(track.grow(PIXEL), DARK)
+	draw_rect(track, FRAME_COLOR)
+	draw_rect(track.grow(-PIXEL), TRACK_COLOR)
+	_draw_window(track.grow(-PIXEL))
+	for i in range(1, SEEN_BEATS + 1):
+		_draw_marks(floori(beat) + i)
+	_draw_paw()
+	if _text_time > 0.0:
+		var text_color := Color(COLORS[_last_timing], minf(_text_time * 4.0, 1.0))
+		MenuText.draw(self, TEXTS[_last_timing], Vector2(size.x / 2.0, TEXT_Y), 2.0, text_color)
+	if shows_history:
+		_draw_history()
+
+
+func _get_beat_width() -> float:
+	return size.x / 2.0 / SEEN_BEATS
+
+
+## Where the marks are when a hit counts as being on time.
+func _draw_window(inside: Rect2) -> void:
+	var reach := roundf(_get_beat_width() * window_ms / (range_ms * 2.0) / PIXEL) * PIXEL
+	var middle := inside.get_center().x
+	var window := Rect2(middle - reach, inside.position.y, reach * 2.0, inside.size.y)
+	draw_rect(window, Color(COLORS[BeatJudge.Timing.ON_TIME], 0.3))
+
+
+## One mark comes from each side.
+func _draw_marks(index: int) -> void:
+	var distance := (index - beat) * _get_beat_width()
+	var is_bar := posmod(index, BEATS_PER_BAR) == 0
+	# They appear little by little at the ends.
+	var alpha := clampf((SEEN_BEATS - (index - beat)) * 3.0, 0.0, 1.0)
+	var mark_color := Color(BAR_COLOR if is_bar else MARK_COLOR, alpha)
+	var height := TRACK_HEIGHT - (6.0 if is_bar else 15.0)
+	for side: int in [-1, 1]:
+		var x := size.x / 2.0 + side * distance - MARK_WIDTH / 2.0
+		x = clampf(roundf(x / PIXEL) * PIXEL, PIXEL, size.x - MARK_WIDTH - PIXEL)
+		draw_rect(Rect2(x, (TRACK_HEIGHT - height) / 2.0, MARK_WIDTH, height), mark_color)
+
+
+## It grows and lights up on the beat, and with the color of a hit when there is one.
+func _draw_paw() -> void:
+	var pulse := pow(1.0 - fposmod(beat, 1.0), 3.0)
+	var pixel := PAW_PIXEL + roundf(PAW_PULSE * pulse)
+	var paw_color := MARK_COLOR.lerp(BAR_COLOR, 0.4 + 0.6 * pulse)
+	if _text_time > 0.0:
+		paw_color = COLORS[_last_timing]
+	var corner := Vector2(size.x, TRACK_HEIGHT) / 2.0 - Paw.SIZE * pixel / 2.0
+	for offset: Vector2 in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]:
+		Paw.draw(self, corner + offset * PIXEL, pixel, DARK)
+	Paw.draw(self, corner, pixel, paw_color)
+
+
+## Early hits are at the left and late ones at the right.
+func _draw_history() -> void:
+	var rect := HISTORY_RECT
+	draw_rect(rect, Color(DARK, 0.75))
+	var window := rect.size.x * window_ms / range_ms
+	var window_rect := Rect2(rect.get_center().x - window / 2, rect.position.y, window, 27)
+	draw_rect(window_rect, Color(COLORS[BeatJudge.Timing.ON_TIME], 0.25))
+	_draw_hit(0, Color.WHITE, PIXEL)
 	for i in _offsets.size():
 		var newest := i == _offsets.size() - 1
-		var mark_color := _last_color if newest else Color(1, 1, 1, 0.35)
-		_draw_mark(bar, _offsets[i], mark_color, 10.0 if newest else 4.0)
+		var hit_color := COLORS[_last_timing] if newest else Color(1, 1, 1, 0.35)
+		_draw_hit(_offsets[i], hit_color, PIXEL * (3.0 if newest else 1.0))
 
 
-func _draw_mark(bar: Rect2, offset_ms: int, color: Color, width: float) -> void:
-	var x := size.x / 2 * (1.0 + offset_ms / range_ms)
-	draw_line(Vector2(x, bar.position.y), Vector2(x, bar.end.y), color, width)
-
-
-## One light per beat of the bar. The current one shines on the beat and fades out.
-func _draw_beat_lights() -> void:
-	var width := BEATS_PER_BAR * LIGHT_SIZE + (BEATS_PER_BAR - 1) * LIGHT_GAP
-	var current := posmod(floori(beat), BEATS_PER_BAR)
-	for i in BEATS_PER_BAR:
-		var x := (size.x - width) / 2 + i * (LIGHT_SIZE + LIGHT_GAP)
-		var light := 1.0 - fposmod(beat, 1.0) if i == current else 0.0
-		var light_color := Color(0.25, 0.25, 0.3).lerp(Color("ffdc4a"), light)
-		draw_rect(Rect2(x, 0, LIGHT_SIZE, LIGHT_SIZE), light_color)
+func _draw_hit(offset_ms: int, hit_color: Color, width: float) -> void:
+	var x := HISTORY_RECT.size.x / 2.0 * (1.0 + offset_ms / range_ms) - width / 2.0
+	draw_rect(Rect2(x, HISTORY_RECT.position.y, width, HISTORY_RECT.size.y), hit_color)

@@ -1,27 +1,157 @@
 class_name FighterHud
 extends Control
-## Shows the health and the combo of a fighter.
+## Face, name, health, won rounds and combo of a fighter. The one of the rival is drawn as in
+## a mirror.
 
-@export var title := ""
+## Size of the pixels of the drawing.
+const PIXEL := 3.0
+const DARK := Color("0c0916")
+const GOLD := Color("dc9a3a")
+const GOLD_SHADOW := Color("6e3a26")
+const EMPTY_COLOR := Color("2c1a30")
+const LOST_COLOR := Color("fff0b0")
+const PAW_REST_COLOR := Color("6a5880")
+const PAW_COLOR := Color("ffd25a")
+## Health colors, from more to less, and the part of the health where each one ends.
+const HEALTH_COLORS: Array[Color] = [Color("54dc64"), Color("f7cc42"), Color("f0483c")]
+const HEALTH_LIMITS: Array[float] = [0.5, 0.25, 0.0]
+const FACE_RECT := Rect2(0, 0, 120, 120)
+const BAR_RECT := Rect2(126, 54, 514, 39)
+const PAW_PIXEL := 6.0
+const PAW_GAP := 42.0
+## The health that was just lost stays for a moment and then leaves.
+const LOST_WAIT := 0.4
+const LOST_SPEED := 0.6
+const MIN_COMBO := 2
+const COMBO_POP := 1.5
+const COMBO_POP_TIME := 0.15
 
+@export var tag := "P1"
+@export var color := Color("ff5a4a")
+@export var is_mirrored := false
+
+var _health := 1.0
+var _shown_health := 1.0
+var _wait := 0.0
+var _rounds_won := 0
+var _combo := 0
+var _tween: Tween
+
+@onready var _face: TextureRect = %Face
 @onready var _name_label: Label = %NameLabel
-@onready var _health_bar: ProgressBar = %HealthBar
 @onready var _combo_label: Label = %ComboLabel
 @onready var _damage_label: Label = %DamageLabel
 
 
 func _ready() -> void:
-	_health_bar.max_value = FighterState.MAX_HEALTH
+	_face.flip_h = is_mirrored
+	_face.position = _mirror(Rect2(_face.position, _face.size)).position
+	for label: Label in [_name_label, _combo_label, _damage_label]:
+		if is_mirrored:
+			label.position.x = size.x - label.position.x - label.size.x * label.scale.x
+			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	if is_mirrored:
+		# It grows from its right side, that has to stay where it is.
+		_combo_label.pivot_offset.x = _combo_label.size.x
+		_combo_label.position.x += _combo_label.size.x * (PIXEL - 1.0)
 	show_damage(0)
 
 
+func _process(delta: float) -> void:
+	if _shown_health > _health:
+		_wait -= delta
+		if _wait <= 0.0:
+			_shown_health = maxf(_shown_health - LOST_SPEED * delta, _health)
+			queue_redraw()
+
+
+func set_character(character: CharacterData, is_alternate: bool) -> void:
+	_name_label.text = character.title
+	_face.texture = character.portrait
+	(_face.material as ShaderMaterial).set_shader_parameter("alternate", is_alternate)
+
+
 func show_state(fighter: FighterState) -> void:
-	var rounds := "%d / %d" % [fighter.rounds_won, MatchRules.ROUNDS_TO_WIN]
-	_name_label.text = "%s   %d     Rounds: %s" % [title, fighter.health, rounds]
-	_health_bar.value = fighter.health
-	var multiplier := DamageCalculator.get_percent(fighter.combo) / 100.0
-	_combo_label.text = "Combo %d   x%.1f" % [fighter.combo, multiplier]
+	var health := float(fighter.health) / FighterState.MAX_HEALTH
+	if health != _health or fighter.rounds_won != _rounds_won:
+		if health < _health:
+			_wait = LOST_WAIT
+		else:
+			_shown_health = health
+		_health = health
+		_rounds_won = fighter.rounds_won
+		queue_redraw()
+	if fighter.combo != _combo:
+		_show_combo(fighter.combo)
 
 
 func show_damage(damage: int) -> void:
-	_damage_label.text = "Último daño: %d" % damage
+	_damage_label.text = "DAÑO: %d" % damage
+
+
+## Only the practice needs the numbers.
+func show_details(are_shown: bool) -> void:
+	_damage_label.visible = are_shown
+
+
+func _show_combo(combo: int) -> void:
+	_combo_label.visible = combo >= MIN_COMBO
+	if combo > _combo and _combo_label.visible:
+		if _tween:
+			_tween.kill()
+		_tween = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		var rest := Vector2.ONE * PIXEL
+		_tween.tween_property(_combo_label, "scale", rest, COMBO_POP_TIME).from(rest * COMBO_POP)
+	_combo = combo
+	var multiplier := DamageCalculator.get_percent(combo) / 100.0
+	_combo_label.text = "COMBO %d  X%.1f" % [combo, multiplier]
+
+
+func _draw() -> void:
+	_draw_box(FACE_RECT, color.darkened(0.55), color)
+	_draw_box(BAR_RECT, EMPTY_COLOR, GOLD)
+	var inside := BAR_RECT.grow(-PIXEL * 2.0)
+	_draw_health(inside, _shown_health, LOST_COLOR)
+	_draw_health(inside, _health, _get_health_color())
+	for i in MatchRules.ROUNDS_TO_WIN:
+		var corner := Vector2(BAR_RECT.end.x - PAW_GAP * (i + 1) + 6.0, 9.0)
+		var paw := _mirror(Rect2(corner, Paw.SIZE * PAW_PIXEL)).position
+		Paw.draw(self, paw + Vector2.ONE * PIXEL, PAW_PIXEL, DARK)
+		Paw.draw(self, paw, PAW_PIXEL, PAW_COLOR if i < _rounds_won else PAW_REST_COLOR)
+	var tag_at := _mirror(Rect2(FACE_RECT.position.x, FACE_RECT.end.y - 6.0, 120, 30))
+	MenuText.draw(self, tag, tag_at.get_center(), 2.0, color.lightened(0.35))
+
+
+## Dark edge, frame and background.
+func _draw_box(rect: Rect2, background: Color, frame: Color) -> void:
+	var box := _mirror(rect)
+	draw_rect(box.grow(PIXEL), DARK)
+	draw_rect(box, frame)
+	draw_rect(box.grow_individual(0, -box.size.y / 2.0, 0, 0), frame.lerp(GOLD_SHADOW, 0.6))
+	draw_rect(box.grow(-PIXEL), DARK)
+	draw_rect(box.grow(-PIXEL * 2.0), background)
+
+
+## It empties towards the face, with a light over it and a shadow under it.
+func _draw_health(inside: Rect2, part: float, fill: Color) -> void:
+	var width := ceilf(inside.size.x * part / PIXEL) * PIXEL
+	if width <= 0.0:
+		return
+	var rect := Rect2(inside.position, Vector2(minf(width, inside.size.x), inside.size.y))
+	draw_rect(_mirror(rect), fill)
+	draw_rect(_mirror(Rect2(rect.position, Vector2(rect.size.x, 6))), fill.lightened(0.45))
+	var shadow := Rect2(rect.position.x, rect.end.y - 6, rect.size.x, 6)
+	draw_rect(_mirror(shadow), fill.darkened(0.3))
+
+
+func _get_health_color() -> Color:
+	for i in HEALTH_LIMITS.size():
+		if _health > HEALTH_LIMITS[i]:
+			return HEALTH_COLORS[i]
+	return HEALTH_COLORS.back()
+
+
+func _mirror(rect: Rect2) -> Rect2:
+	if is_mirrored:
+		rect.position.x = size.x - rect.end.x
+	return rect

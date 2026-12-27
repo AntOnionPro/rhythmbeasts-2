@@ -226,7 +226,7 @@ Son recursos de Godot (`.tres`) con clases propias que extienden `Resource`:
 | `AttackData` | Daño base, pasos de cada fase del golpe, alcance y tiempo de espera |
 | `CpuData` | Agresividad, defensa y error de ritmo de la CPU |
 | `CharacterData` | Nombre, velocidad, salto, sus tres `AttackData` y su escena visual |
-| `StageData` | Nombre, género, canciones, rectángulos de pisos y paredes, y escena visual |
+| `StageData` | Nombre, género, consejo, escena visual y rectángulos de pisos, cascadas de lava, impulsos para saltar, tambor o campana, lodo y paja |
 
 - El menú elige al azar una de las canciones de su lista, y sus luces siguen las partes intensas de cada una. Para agregar otra basta con crear su `SongData` y añadirla a la lista en `main_menu.tscn`.
 - Las canciones deben tener **BPM constante**, y no más de 180 para que el pulso no pase de 3 destellos por segundo. Si una generada con Suno varía, se corrige o se descarta.
@@ -245,20 +245,44 @@ src/
                  DamageCalculator
   input/         FighterCommand, PlayerController, CpuController, TrainingController
   rhythm/        Conductor, SongClock, BeatClock
-  fight/         escena de combate y sus vistas
+  fight/         escena de combate, vistas, HUD, pausa, golpe final y resultados
   characters/    vista de cada personaje
   stages/        vista de cada escenario
-  ui/            menú, HUD y opciones
+  ui/            menú, elección de peleador y escenario, transiciones y piezas comunes
 test/unit/       pruebas
 ```
 
 `simulation/` no puede depender de las carpetas de presentación.
 
-**Autoloads:** solo `Settings`, para la configuración guardada en `user://`. Se agrega otro únicamente si varias escenas lo necesitan de verdad.
+**Autoloads:** `Transition`, para cambiar de pantalla (8.1), y a futuro `Settings`, para la configuración guardada en `user://`. Se agrega otro únicamente si varias escenas lo necesitan de verdad.
 
 **Nombres:** código y comentarios en inglés, documentación en español.
 
-## 8. Pruebas
+## 8. Pantallas
+
+Nada de esta sección cambia la simulación: solo decide qué se muestra y cuándo avanza.
+
+### 8.1 Transiciones
+
+`Transition` es un autoload porque debe seguir en pantalla mientras cambia la escena. `change_scene()` tapa la pantalla con un zarpazo, abre la escena y la descubre. `cover()` hace lo mismo con cualquier cambio, como la revancha. Mientras tapa, ignora las teclas.
+
+### 8.2 De la elección a la pelea
+
+`MatchSetup` guarda los peleadores y el escenario elegidos. Para que no haya cortes, también entrega la vista del escenario que ya está en pantalla, y la pelea sigue sobre ella. `MatchEntrance` muestra a los peleadores corriendo a su lugar antes de que la partida empiece.
+
+`StageCamera` calcula dónde va el mundo en la pantalla. La usan ambas escenas, así la imagen no salta.
+
+### 8.3 Pausa
+
+`PauseMenu` pausa el árbol de Godot, que detiene a la vez la simulación y el audio. Es el único nodo de la pelea que sigue activo. La cuenta termina en la misma fracción de beat en que se detuvo la canción, para que la música entre a ritmo.
+
+### 8.4 Golpe final y resultados
+
+- `RoundFinish` da la cámara lenta: la escena avanza la simulación menos veces por segundo. Los pasos son los mismos, así que el resultado no cambia. **En línea** ambos equipos deberán frenar a la vez.
+- `MatchStats` cuenta las estadísticas leyendo cada paso y sus eventos. Con rollback solo deberá contar pasos confirmados.
+- `MatchResults` las muestra al terminar la partida.
+
+## 9. Pruebas
 
 | Qué | Cómo |
 |---|---|
@@ -266,11 +290,12 @@ test/unit/       pruebas
 | **Determinismo** | GUT: repetir la misma lista de órdenes da el mismo estado final |
 | **Volver atrás** | GUT: restaurar un estado y repetir los pasos da el mismo resultado |
 | Sincronía entre audio e imagen | A mano, con una escena que muestre el desfase de cada golpe |
+| Pausa, golpe final y resultados | GUT: no cambian la pelea y vuelven a su estado normal |
 | Diversión y balance | Jugando |
 
 Las dos pruebas marcadas se escriben desde el primer paso de la simulación. Si se dejan para después, es difícil encontrar qué rompió el determinismo.
 
-## 9. Alcance del prototipo
+## 10. Alcance del prototipo
 
 Debe responder una pregunta: **¿es divertido pelear al ritmo?**
 
@@ -288,7 +313,7 @@ Debe responder una pregunta: **¿es divertido pelear al ritmo?**
 6. CPU sencilla.
 7. Pruebas de juego y ajuste de ventanas.
 
-## 10. Decisiones
+## 11. Decisiones
 
 | Decisión | Alternativa descartada | Motivo |
 |---|---|---|
@@ -302,6 +327,6 @@ Debe responder una pregunta: **¿es divertido pelear al ritmo?**
 
 **Costo asumido:** hay que programar movimiento y colisiones propias, y separar cada función en simulación y vista.
 
-## 11. Pendientes
+## 12. Pendientes
 
 No hay reglas pendientes que afecten la arquitectura. Por ajustar jugando: daño base, tiempos de cada golpe, daño extra por patrón y bonificación por variedad.

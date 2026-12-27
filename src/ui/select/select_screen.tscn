@@ -25,6 +25,10 @@
 [ext_resource type="Script" path="res://src/ui/transitions/cinema_bars.gd" id="bars"]
 [ext_resource type="Script" path="res://src/ui/transitions/loading_paws.gd" id="paws"]
 [ext_resource type="Texture2D" path="res://assets/select/stages.png" id="t_stages"]
+[ext_resource type="Shader" path="res://src/ui/golden_text.gdshader" id="golden_shader"]
+
+[sub_resource type="ShaderMaterial" id="golden"]
+shader = ExtResource("golden_shader")
 
 [sub_resource type="Gradient" id="gradient"]
 offsets = PackedFloat32Array(0, 0.22, 0.55, 0.8, 1)
@@ -371,7 +375,7 @@ pivot_offset = Vector2(350, 150)
 mouse_filter = 2
 
 [node name="Text" type="Label" parent="CharactersPanel/Versus"]
-modulate = Color(1, 0.82, 0.35, 1)
+material = SubResource("golden")
 layout_mode = 0
 offset_right = 50.0
 offset_bottom = 20.0
@@ -532,7 +536,7 @@ mouse_filter = 2
 
 [node name="Title" type="Label" parent="Middle"]
 unique_name_in_owner = true
-modulate = Color(1, 0.82, 0.35, 1)
+material = SubResource("golden")
 layout_mode = 0
 offset_left = 10.0
 offset_top = 24
@@ -548,15 +552,16 @@ horizontal_alignment = 1
 [node name="Hint" type="Label" parent="Middle"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 640
+offset_left = 480.0
 offset_top = 1030
-offset_right = 1280
-offset_bottom = 1066
+offset_right = 960.0
+offset_bottom = 1050.0
+scale = Vector2(2, 2)
 mouse_filter = 2
-theme_override_colors/font_outline_color = Color(0.05, 0.03, 0.1, 1)
-theme_override_constants/outline_size = 10
-theme_override_font_sizes/font_size = 24
-text = "A D: mover     Enter o J: elegir     Esc: volver"
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+text = "MOVER: A D    ELEGIR: J    VOLVER: ESC"
 horizontal_alignment = 1
 
 [node name="Flash" type="ColorRect" parent="."]

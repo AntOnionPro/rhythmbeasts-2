@@ -5,8 +5,8 @@ enum Phase { PLAYER, RIVAL, VERSUS, STAGE, READY }
 
 const MENU_SCENE := "res://src/ui/main_menu.tscn"
 const FIGHT_SCENE := "res://src/fight/fight_test.tscn"
-const PLAYER_CURSOR := "1P"
-const RIVAL_CURSOR := "CPU"
+const PLAYER_CURSOR := "P1"
+const RIVAL_CURSOR := "P2"
 const STAGE_CURSOR := ""
 const CURSOR_COLORS: Dictionary[String, Color] = {
 	PLAYER_CURSOR: Color("ff5a4a"),

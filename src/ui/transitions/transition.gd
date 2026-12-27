@@ -63,6 +63,8 @@ func fade_out_copy(music: AudioStreamPlayer, time: float) -> void:
 
 
 func _open_scene(path: String) -> void:
+	# It may come from the pause.
+	get_tree().paused = false
 	get_tree().change_scene_to_packed(ResourceLoader.load_threaded_get(path))
 
 

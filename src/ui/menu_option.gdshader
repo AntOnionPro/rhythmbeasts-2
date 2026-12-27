@@ -3,6 +3,8 @@ shader_type canvas_item;
 // and become a turquoise palette for the ones that are.
 
 uniform bool available = false;
+// From blue to green, to tell apart the options of a list.
+uniform float tint : hint_range(0.0, 1.0) = 0.0;
 uniform float brightness : hint_range(0.0, 1.0) = 1.0;
 
 vec3 turquoise(float gray) {
@@ -16,7 +18,19 @@ vec3 turquoise(float gray) {
 	return vec3(0.94, 1.00, 0.97);
 }
 
+// The same steps of light, in green.
+vec3 green(float gray) {
+	if (gray < 0.10) return vec3(0.00, 0.00, 0.00);
+	if (gray < 0.30) return vec3(0.02, 0.24, 0.24);
+	if (gray < 0.55) return vec3(0.04, 0.60, 0.42);
+	if (gray < 0.65) return vec3(0.10, 0.76, 0.48);
+	if (gray < 0.77) return vec3(0.24, 0.88, 0.56);
+	if (gray < 0.88) return vec3(0.48, 0.96, 0.66);
+	if (gray < 0.96) return vec3(0.72, 1.00, 0.80);
+	return vec3(0.95, 1.00, 0.95);
+}
+
 void fragment() {
 	vec4 glyph = texture(TEXTURE, UV);
-	COLOR = vec4(available ? turquoise(glyph.r) : vec3(glyph.r * brightness), glyph.a);
+	COLOR = vec4(available ? mix(turquoise(glyph.r), green(glyph.r), tint) : vec3(glyph.r * brightness), glyph.a);
 }

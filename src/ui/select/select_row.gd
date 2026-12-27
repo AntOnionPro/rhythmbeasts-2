@@ -10,7 +10,6 @@ const LOCKED_TINT := Color(0.5, 0.5, 0.56)
 const REST_TINT := Color(0.78, 0.78, 0.82)
 const EDGE_COLOR := Color("a8652c")
 const DARK := Color("0c0916")
-const TAG_SIZE := 30
 
 ## All the pictures, one after the other.
 @export var atlas: Texture2D
@@ -93,9 +92,7 @@ func _draw_tag(cursor: String) -> void:
 	var tag := Rect2(rect.end.x - width if is_right else rect.position.x, rect.end.y - 6, width, 36)
 	draw_rect(tag.grow(3.0), DARK)
 	draw_rect(tag, colors[cursor])
-	var font := ThemeDB.fallback_font
-	var at := tag.position + Vector2(0, 28)
-	draw_string(font, at, cursor, HORIZONTAL_ALIGNMENT_CENTER, width, TAG_SIZE, DARK)
+	MenuText.draw(self, cursor, tag.get_center(), 2.0)
 
 
 func _draw_lock(at: Vector2) -> void:

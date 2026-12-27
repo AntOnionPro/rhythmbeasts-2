@@ -76,14 +76,40 @@ func test_the_end_menu_starts_a_rematch() -> void:
 	var state: FightState = _scene._state
 	state.phase = FightState.Phase.MATCH_END
 	state.round_winner = 0
-	await wait_process_frames(2)
-	assert_eq(_scene.get_node("%Banner").text, "GANA JUGADOR")
+	await wait_seconds(MatchResults.PANEL_DELAY + 0.2)
+	assert_eq(_scene.get_node("%WinnerLabel").text, "GANA P1")
 	var button: Button = _scene.get_node("%RematchButton")
 	assert_true(button.is_visible_in_tree() and button.has_focus())
 	button.pressed.emit()
-	await wait_process_frames(2)
+	await wait_seconds(1.0)
 	assert_false(button.is_visible_in_tree())
 	assert_string_starts_with(_scene.get_node("%Banner").text, "ROUND 1")
+
+
+func test_the_combo_is_only_shown_when_there_is_one() -> void:
+	var hud: FighterHud = _scene.get_node("%RivalHud")
+	var label: Label = hud.get_node("%ComboLabel")
+	var fighter: FighterState = _scene._state.fighters[1]
+	for combo: int in [0, 1, 2, 12, 0]:
+		fighter.combo = combo
+		hud.show_state(fighter)
+		assert_eq(label.visible, combo >= FighterHud.MIN_COMBO, "combo %d" % combo)
+		if label.visible:
+			assert_string_starts_with(label.text, "COMBO %d " % combo)
+
+
+func test_the_help_is_only_shown_in_the_practice() -> void:
+	var practice: Control = _scene.get_node("%Practice")
+	assert_true(practice.visible)
+	await _press("training_rival", 3)
+	assert_false(practice.visible)
+	assert_false(_scene.get_node("%TimingMeter").shows_history)
+
+
+func test_every_text_has_its_signs_in_the_font() -> void:
+	var font := MenuText.FONT
+	for sign: String in "¡!¿?,.:+-/()%áéíóúñüÁÉÍÓÚÑÜazAZ09":
+		assert_true(font.has_char(sign.unicode_at(0)), sign)
 
 
 func test_blocks_while_the_key_is_held() -> void:

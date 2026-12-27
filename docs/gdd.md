@@ -1,7 +1,7 @@
 # Rhythm Beasts: documento de diseño de juego (GDD)
 
-- **Versión:** 0.3
-- **Última actualización:** Diciembre 26, 2026
+- **Versión:** 0.4
+- **Última actualización:** Diciembre 27, 2026
 - **Autor(es):** Antonio Zamorano
 - **Estado:** Borrador
 - **Motor:** Godot 4.7.1 (GDScript)
@@ -74,7 +74,7 @@ Quien guste del arte digital, diseño, dibujo y pintura. Además, quien disfrute
 #### Mortal Kombat
 
 - **Qué tomamos:** Cámara
-- **Qué hacemos distinto:** Nuestra cámara no tiene ligeras rotaciones que hace ver 3d el combate, solo animaciones de entrada al iniciar un round o al finalizarlo.
+- **Qué hacemos distinto:** Nuestra cámara no tiene ligeras rotaciones que hace ver 3d el combate, solo se mueve al entrar a la pelea, en el golpe final de cada round, al mostrar al ganador y en la pausa.
 
 #### Metal Hellsinger
 
@@ -83,7 +83,7 @@ Quien guste del arte digital, diseño, dibujo y pintura. Además, quien disfrute
 
 ## 3. Bucles de juego
 
-- **Por partida:** pantalla de carga → animación de round 1 → combate → animación de round 2 → combate → tras dos victorias de un mismo jugador se finaliza, tras ir empatados en rounds ganados se van al tercero y último → un jugador ve game over y el otro la pantalla dedicada a haber ganado → menú para repelis combate, cambiar personajes, ir a menú principal
+- **Por partida:** los peleadores entran corriendo al escenario → round 1 → combate → golpe final → round 2 → combate → golpe final → si van empatados, tercer y último round → resultados: el ganador de cerca y las estadísticas de ambos → revancha, elegir peleador o menú
 
 ## 4. Combate
 
@@ -106,7 +106,7 @@ Cada personaje tiene sus propios golpes, uno por tecla. El golpe 3 es siempre su
 
 - tocar para moverse → caminar
 - tocar 2 veces rapido para moverse → correr
-- **Plataformas y límites del escenario:** todo el escenario siempre está visible en pantalla, si se distancian los jugadores, se hace zoom out.
+- **Plataformas y límites del escenario:** todo el escenario siempre está visible en pantalla y la cámara no sigue a los jugadores. Debe cubrir pantallas 16:9, 16:10 y 21:9 sin mostrar sus orillas.
 - **Caídas:** se cae de un piso al inmediato inferior, como en un edificio (del 5to al 4to, etc.). Desde el piso 1 no se puede caer al vacío.
 
 ### 4.3 Defensa
@@ -142,6 +142,9 @@ Cada combo consiste en haber golpeado al ritmo de la música debida. No pide tec
 - **Duración y rondas:** al mejor de 3 rondas, cada una durando 120 segundos a lo mucho.
 - **Música en cada round:** el primero empieza con la canción desde el inicio. En los siguientes, la canción salta rápido a un momento propio de cada una, casi siempre un drop, que suena justo cuando empieza la pelea. Los 4 beats anteriores son la entrada del round.
 - **Qué pasa al acabarse el tiempo:** quien tenga mayor vida gana el round.
+- **Golpe final:** el golpe que termina el round se ve en cámara lenta. La cámara se acerca a los dos, el fondo queda gris y oscuro y solo ellos conservan su color. Después el derrotado sale volando del escenario mientras vuelve el color.
+  - El golpe que gana la partida se acerca más y dura más.
+  - Si el round termina por tiempo, no hay efecto.
 - **Empate:** no hay. Si se acaba el tiempo y ambos tienen la misma vida, comienza la muerte súbita: el próximo jugador en recibir daño pierde el round. Si ambos lo reciben a la vez, continúa hasta que solo uno lo reciba. El escenario empieza a colapsar y también trata de hacer daño, de forma distinta en cada escenario.
 
 ## 5. Ritmo y música
@@ -212,6 +215,9 @@ Dentro de la ventana el golpe cuenta a tiempo, fuera de ella no. Entre un beat y
 - **Debilidades:** lento para cubrirse.
 - **Identidad musical:** 8-bit o mas retro.
 - **Movimientos propios:** Dispara a distancia bolas de fuego o hace surgir llamas del suelo, cuando hay lodo en el piso (depende del escenario) se puede mover de un lado a otro bajo tierra.
+- **Bajo tierra:** entra por un charco de lodo y puede salir por cualquiera de los dos.
+  - Mientras está dentro, una flecha que ven ambos jugadores indica por dónde saldrá. Aparece en el otro charco, no en el que entró. Al moverse, la flecha salta de un charco al otro, no recorre el camino.
+  - Dura 4 beats como máximo. Al cumplirse, sale por el charco donde esté la flecha.
 - **Ventaja de escenario:** solo en la granja puede desplazarse bajo tierra.
 - **Silueta, colores y rasgos:** Es rosado, pixel art. suelta partículas con algunos movimientos.
 
@@ -235,27 +241,35 @@ Dentro de la ventana el golpe cuenta a tiempo, fuera de ella no. Entre un beat y
 - **Visual:** Dibujo animación 2d
 - **Distribución:** 3 pisos
 - **Peligros o interacciones:** 2 cascadas de lava aleatorias.
+  - Avisan 2 beats antes, caen durante 4 y descansan entre 6 y 16.
+  - Quitan 12 puntos de vida y empujan hacia afuera. No se pueden bloquear.
 - **Género:** Dubstep
 
 #### Cielo, nubes y montañas
 
-- **Visual:** Acuarela
+- **Visual:** Pixel art con paleta de acuarela
 - **Distribución:** 6 pisos
-- **Peligros o interacciones:** Pisos cortos en longitud o pequeños saltos, no todo jugador logra subir nuevamente a un piso superior
+- **Peligros o interacciones:** Pisos cortos en longitud o pequeños saltos, no todo jugador logra subir nuevamente a un piso superior.
+  - **Fuego:** saltar frente a él lleva mucho más alto.
+  - **Campana:** golpearla a ritmo empuja al rival, sin daño. Descansa 8 beats.
 - **Género:** Ambiental y coros.
 
 #### Bosque con cerezos y bambú
 
 - **Visual:** Chubby
-- **Distribución:** 1 piso
-- **Peligros o interacciones:** Se puede esquivar un golpe subiéndose a un árbol y saltar desde él.
+- **Distribución:** 3 pisos
+- **Peligros o interacciones:**
+  - **Bambús doblados:** hay 2, y saltar desde ellos lleva más alto.
+  - **Tambor:** golpearlo a ritmo empuja al rival, sin daño. Descansa 8 beats.
 - **Género:** Future Funk y Jpop.
 
 #### Granja
 
 - **Visual:** Pixel art.
-- **Distribución:** 1 piso
-- **Peligros o interacciones:** Hay lodo y la paja funciona como escudo de un solo uso.
+- **Distribución:** 4 pisos
+- **Peligros o interacciones:**
+  - **Lodo:** hay 2 charcos. En ellos no se puede correr y se camina a la mitad de velocidad.
+  - **Paja:** hay 2 montones. Protege de un solo golpe y vuelve a aparecer después de 24 beats.
 - **Género:** 8 bit o mas retro.
 
 ## 8. Modos y progresión
@@ -300,13 +314,25 @@ Una población que sean robots o aliens, para alargar la historia, aquí, presas
 
 **Flujo de pantallas:**
 
-Menú → Combate 1vs1 → Elegir personaje → Elegir escenario → Pantalla de carga y combate
+Menú → Combate 1vs1 → Elegir peleador → Elegir rival → Elegir escenario → Combate → Resultados
+
+Entre la elección y la pelea no hay cortes: el escenario elegido crece hasta llenar la pantalla, se lee un consejo mientras carga y los peleadores entran corriendo. Los demás cambios de pantalla se tapan con un zarpazo.
+
+**Elección:** la opción del centro es aleatoria, tanto en peleadores como en escenarios. Los bloqueados solo muestran "?".
+
+**Pausa:** detiene la pelea, el tiempo y la música. También se activa sola al salir de la ventana.
+
+- La pantalla queda gris y oscura, como el menú, y la cámara se aleja un poco.
+- Opciones: continuar, reiniciar, práctica, elegir peleador y menú principal.
+- Al continuar hay una cuenta de 3, 2, 1 al ritmo de la canción. Luego vuelven la cámara, el color y la música, y la pelea sigue en el mismo punto.
+
+**Resultados:** el ganador aparece de cerca a la izquierda. A la derecha, el tiempo de pelea y, de cada jugador, rounds ganados, mejor combo, porcentaje de golpes a tiempo y daño recibido.
 
 **Música del menú:** una canción al azar, distinta de la anterior. Al terminar empieza otra. Las luces y el color siguen los momentos de cada canción.
 
 **HUD (qué se muestra y dónde):**
 
-Vida de ambos jugadores y tiempo del round en la parte superior de la pantalla. Ayuda visual de combos ya descubiertos abajo a la izquierda. Las teclas o botones no se muestran durante el combate.
+En la parte superior: cara, nombre, vida y rounds ganados de cada jugador (P1 y P2), y al centro el tiempo del round y el medidor del ritmo. El combo aparece solo cuando existe. Ayuda visual de combos ya descubiertos abajo a la izquierda. Las teclas o botones no se muestran durante el combate, solo en la práctica.
 
 **Opciones:**
 

@@ -8,6 +8,8 @@ extends Resource
 @export var attacks: Array[AttackData] = []
 ## Art of the fighter, that must be a [WolfSkin] until there are more.
 @export var skin: PackedScene
+## Face shown during the fight.
+@export var portrait: Texture2D
 
 @export_group("Description")
 @export var style := ""

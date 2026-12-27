@@ -7,17 +7,14 @@ const SELECT_SCENE := "res://src/ui/select/select_screen.tscn"
 const WINDOW_MS := 80
 const CALIBRATION_STEP_MS := 5
 const INTRO_BEATS := 4
-const TIMING_TEXTS: Dictionary[BeatJudge.Timing, String] = {
-	BeatJudge.Timing.EARLY: "TEMPRANO",
-	BeatJudge.Timing.ON_TIME: "A TIEMPO",
-	BeatJudge.Timing.LATE: "TARDE",
-}
 const RIVAL_TEXTS: Dictionary[TrainingController.Mode, String] = {
-	TrainingController.Mode.STILL: "quieto",
-	TrainingController.Mode.BLOCK: "bloquea",
-	TrainingController.Mode.ATTACK: "golpea a cada beat",
+	TrainingController.Mode.STILL: "QUIETO",
+	TrainingController.Mode.BLOCK: "BLOQUEA",
+	TrainingController.Mode.ATTACK: "GOLPEA A CADA BEAT",
 }
 const HIT_FLASH := Color.WHITE
+## Decibels that the music goes down during the last hit of a round.
+const FINISH_MUSIC_DROP := 12.0
 ## Seconds and pixels that the stage shakes with a KO.
 const SHAKE_TIME := 0.45
 const SHAKE_DISTANCE := 26.0
@@ -27,7 +24,7 @@ const GUARD_BREAK_FLASH := Color("ff5a5a")
 const DRUM_SHAKE := 0.5
 const HAY_FLASH := Color("ffd866")
 ## A fighter over this height is behind the meter, that lets see through.
-const METER_AREA := Rect2(640, 0, 1120, 440)
+const METER_AREA := Rect2(800, 0, 800, 450)
 const METER_ALPHA := 0.3
 const BURN_FLASH := Color("ff8a2a")
 
@@ -45,21 +42,30 @@ var _state: FightState
 var _previous: FightState
 var _stage_view: StageView
 var _shake := 0.0
+var _shake_offset := Vector2.ZERO
 ## Only when coming from the selection, until the first round starts.
 var _entrance: MatchEntrance
+## Only after the last hit of a round.
+var _finish: RoundFinish
+var _stats := MatchStats.new()
 
 @onready var _music: Conductor = %Music
 @onready var _player: PlayerController = %Player
 @onready var _cpu: CpuController = %Cpu
 @onready var _trainer: TrainingController = %Trainer
 @onready var _world: Node2D = %World
+@onready var _shade: ColorRect = %Shade
+@onready var _music_volume: float = %Music.volume_db
 @onready var _views: Array[FighterView] = [%PlayerView, %RivalView]
 @onready var _huds: Array[FighterHud] = [%PlayerHud, %RivalHud]
 @onready var _bursts: Array[KnockoutBurst] = [%PlayerBurst, %RivalBurst]
 @onready var _hud: Control = %Hud
 @onready var _bars: CinemaBars = %Bars
 @onready var _match_hud: MatchHud = %MatchHud
+@onready var _results: MatchResults = %Results
 @onready var _meter: TimingMeter = %TimingMeter
+@onready var _pause: PauseMenu = %PauseMenu
+@onready var _practice: Control = %Practice
 @onready var _hit_label: Label = %HitLabel
 @onready var _calibration_label: Label = %CalibrationLabel
 @onready var _rival_label: Label = %RivalLabel
@@ -78,9 +84,14 @@ func _ready() -> void:
 	_cpu.stage = stage
 	_meter.window_ms = WINDOW_MS
 	_meter.range_ms = beat_length * 1000.0 / 2.0
-	_match_hud.rematch_requested.connect(_start_match)
-	_match_hud.menu_requested.connect(_open_menu)
-	_match_hud.selection_requested.connect(_open_selection)
+	_results.rematch_requested.connect(Transition.cover.bind(_start_match))
+	_results.menu_requested.connect(_open_menu)
+	_results.selection_requested.connect(_open_selection)
+	_pause.restart_requested.connect(_reset)
+	_pause.practice_requested.connect(_switch_practice)
+	_pause.menu_requested.connect(_open_menu)
+	_pause.selection_requested.connect(_open_selection)
+	_pause.zoom_changed.connect(_place_world)
 	_update_calibration_label()
 	if _entrance:
 		_set_state(_rules.create_match())
@@ -99,6 +110,8 @@ func _prepare_match() -> void:
 	attacks = player.attacks
 	_views[0].set_character(player, false)
 	_views[1].set_character(rival, player == rival)
+	_huds[0].set_character(player, false)
+	_huds[1].set_character(rival, player == rival)
 	_stage_view = MatchSetup.take_stage_view()
 	if _stage_view:
 		_entrance = MatchEntrance.new()
@@ -108,19 +121,26 @@ func _prepare_match() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if _entrance:
+	if _entrance or (_finish and not _finish.take_step()):
 		return
 	_previous = _state.copy()
 	var rival := _trainer.take_command() if _is_training() else _cpu.take_command(_state)
 	var commands: Array[FighterCommand] = [_player.take_command(), rival]
 	var beat := floori(_music.get_beat_position())
-	for event in _simulation.advance(_state, commands, beat):
+	var events := _simulation.advance(_state, commands, beat)
+	_stats.add_step(_previous, _state, events)
+	for event in events:
 		_show_event(event)
 
 
 func _process(delta: float) -> void:
 	if _entrance:
 		_advance_entrance(delta)
+	if _finish:
+		_advance_finish(delta)
+	if _state.phase == FightState.Phase.MATCH_END:
+		_show_results()
+	_match_hud.set_announcements_visible(not _finish or not _finish.is_slow())
 	_shake_world(delta)
 	_meter.beat = _entrance.get_beat(song.bpm) if _entrance else _music.get_beat_position()
 	_show_state()
@@ -129,7 +149,10 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
-		_open_menu()
+		if _state.phase == FightState.Phase.MATCH_END:
+			_open_menu()
+		else:
+			_open_pause()
 	elif _entrance:
 		return
 	elif event.is_action_pressed(&"calibration_down", true):
@@ -153,8 +176,10 @@ func _show_state() -> void:
 			var feet := Vector2(fighter.x, fighter.y) / FightSimulation.UNITS_PER_PIXEL
 			return METER_AREA.has_point(feet)
 	)
-	_meter.modulate.a = METER_ALPHA if is_covered else 1.0
+	_meter.modulate.a = (METER_ALPHA if is_covered else 1.0) * (1.0 - _results.amount)
 	var weight := Engine.get_physics_interpolation_fraction()
+	if _finish and _finish.is_slow():
+		weight = _finish.get_step_part()
 	for i in _views.size():
 		var fighter := _state.fighters[i]
 		var attack := attacks[fighter.attack - 1] if fighter.attack else null
@@ -163,7 +188,14 @@ func _show_state() -> void:
 			var before := _entrance.get_previous_fighter(fighter)
 			_views[i].show_state(before, _entrance.get_fighter(fighter), 1.0, null)
 		else:
-			_views[i].show_state(_previous.fighters[i], fighter, weight, attack)
+			var shown := fighter
+			if i == _results.winner:
+				# It looks at the results.
+				shown = fighter.copy()
+				shown.facing = 1
+			_views[i].show_state(_previous.fighters[i], shown, weight, attack)
+		_views[i].modulate.a = 1.0 if i == _results.winner else 1.0 - _results.amount
+		_huds[i].modulate.a = 1.0 - _results.amount
 		_bursts[i].show_state(fighter, stage)
 		_huds[i].show_state(fighter)
 
@@ -173,7 +205,53 @@ func _shake_world(delta: float) -> void:
 	_shake = maxf(_shake - delta / SHAKE_TIME, 0.0)
 	var reach := _shake * _shake * SHAKE_DISTANCE
 	var offset := Vector2(randf_range(-reach, reach), randf_range(-reach, reach))
-	StageCamera.place(_world, _entrance.get_zoom() if _entrance else 1.0, offset.snappedf(3.0))
+	_shake_offset = offset.snappedf(3.0)
+	_place_world()
+
+
+func _place_world() -> void:
+	StageCamera.place(_world, _entrance.get_zoom() if _entrance else 1.0, _shake_offset)
+	if _finish:
+		var size := Vector2(stage.width, StageView.HEIGHT * StageView.PIXEL_SIZE)
+		var amount := _finish.get_amount()
+		var middle := get_viewport_rect().size / 2.0
+		var area := Rect2(Vector2.ZERO, size)
+		StageCamera.move_closer(_world, _finish.focus, middle, _finish.zoom, amount, area)
+	if _results.is_open():
+		var at := get_viewport_rect().size * MatchResults.WINNER_PLACE
+		var feet := _views[_results.winner].position
+		var area := _stage_view.get_drawn_area()
+		StageCamera.move_closer(_world, feet, at, MatchResults.ZOOM, _results.amount, area)
+	StageCamera.move_away(_world, _pause.zoom)
+
+
+## Slow motion, camera, gray and a lower music.
+func _advance_finish(delta: float) -> void:
+	_finish.advance(delta)
+	if _finish.is_finished():
+		_finish = null
+	_show_finish()
+
+
+func _show_finish() -> void:
+	var amount := _finish.get_amount() if _finish else 0.0
+	_show_gray(amount)
+	_hud.modulate.a = 1.0 - amount
+	_music.volume_db = _music_volume - FINISH_MUSIC_DROP * amount
+
+
+func _show_results() -> void:
+	if not _results.is_open():
+		_results.open(_state, _stats)
+	_show_gray(_results.amount)
+
+
+## Only the fighters keep their color.
+func _show_gray(amount: float) -> void:
+	_shade.visible = amount > 0.0
+	_shade.size = get_viewport_rect().size
+	(_shade.material as ShaderMaterial).set_shader_parameter("amount", amount)
+	_stage_view.shade_front(amount)
 
 
 func _advance_entrance(delta: float) -> void:
@@ -201,12 +279,23 @@ func _start_training(mode: TrainingController.Mode) -> void:
 
 
 func _set_state(state: FightState) -> void:
+	if _finish:
+		_finish = null
+		_show_finish()
+	if _results.is_open():
+		_results.close()
+		_show_gray(0.0)
+	_stats = MatchStats.new()
 	_state = state
 	_state.random_seed = randi()
 	_previous = state
 	for hud in _huds:
 		hud.show_damage(0)
 	_update_rival_label()
+	_practice.visible = _is_training()
+	_meter.shows_history = _is_training()
+	for hud in _huds:
+		hud.show_details(_is_training())
 
 
 ## The intro is played before the beat in which the fight starts.
@@ -219,6 +308,8 @@ func _is_training() -> bool:
 
 
 func _reset() -> void:
+	_entrance = null
+	_show_entrance()
 	if _is_training():
 		_start_training(_trainer.mode)
 	else:
@@ -233,6 +324,27 @@ func _change_rival() -> void:
 		_start_match()
 	else:
 		_start_training((_trainer.mode + 1) as TrainingController.Mode)
+
+
+## Leaving the window also stops the fight.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready():
+		if _state.phase != FightState.Phase.MATCH_END and not Transition.is_covering:
+			_open_pause()
+
+
+func _open_pause() -> void:
+	_match_hud.set_announcements_visible(false)
+	_pause.open(_meter.beat, BeatClock.seconds_per_beat(song.bpm), _is_training())
+
+
+func _switch_practice() -> void:
+	_entrance = null
+	_show_entrance()
+	if _is_training():
+		_start_match()
+	else:
+		_start_training(TrainingController.Mode.STILL)
 
 
 func _open_menu() -> void:
@@ -273,6 +385,8 @@ func _show_event(event: FightEvent) -> void:
 		FightEvent.Type.KNOCKOUT:
 			_shake = 1.0
 			_views[event.fighter].flash(HIT_FLASH)
+			if not _finish:
+				_finish = RoundFinish.new(_state, get_viewport_rect().size.x)
 		FightEvent.Type.ROUND_START:
 			_previous = _state
 			_play_round_music(song.next_rounds_beat)
@@ -280,9 +394,7 @@ func _show_event(event: FightEvent) -> void:
 
 func _show_press(event: FightEvent) -> void:
 	_meter.add_hit(event.offset_ms, event.timing)
-	_hit_label.text = (
-		"GOLPE %d   %+d ms   %s" % [event.attack, event.offset_ms, TIMING_TEXTS[event.timing]]
-	)
+	_hit_label.text = ("GOLPE %d:  %+d MS" % [event.attack, event.offset_ms])
 	_hit_label.modulate = TimingMeter.COLORS[event.timing]
 	# The art shows it with the trail of the attack.
 	if not _views[event.fighter].skin:
@@ -292,11 +404,11 @@ func _show_press(event: FightEvent) -> void:
 
 func _update_rival_label() -> void:
 	var rival := RIVAL_TEXTS[_trainer.mode] if _is_training() else "CPU"
-	_rival_label.text = "Rival: %s (F3)     Reiniciar: F4     Cajas: F5" % rival
+	_rival_label.text = "RIVAL: %s (F3)" % rival
 
 
 func _update_calibration_label() -> void:
 	_calibration_label.text = (
-		"Calibración: %+d ms (F1 / F2)     Promedio de los últimos %d golpes: %+d ms"
-		% [_player.calibration_ms, _meter.get_hit_count(), _meter.get_average_ms()]
+		"CALIBRACIÓN: %+d MS (F1 / F2)    PROMEDIO: %+d MS"
+		% [_player.calibration_ms, _meter.get_average_ms()]
 	)
