@@ -230,7 +230,7 @@ Son recursos de Godot (`.tres`) con clases propias que extienden `Resource`:
 | `AttackData` | Daño base, pasos de cada fase del golpe, alcance y tiempo de espera |
 | `CpuData` | Agresividad, defensa y error de ritmo de la CPU |
 | `DifficultyData` | Nombre, color, ventana del jugador y `CpuData` |
-| `CharacterData` | Nombre, velocidad, salto, sus tres `AttackData` y su escena visual |
+| `CharacterData` | Nombre, velocidad, salto, sus tres `AttackData`, su escena visual, sus frases y sus dibujos de cómic |
 | `SoundData` | Archivo, volumen, variación de tono y voces de un efecto |
 | `StageData` | Nombre, género, consejo, escena visual y rectángulos de pisos, cascadas de lava, impulsos para saltar, tambor o campana, lodo y paja |
 
@@ -252,6 +252,7 @@ src/
   input/         FighterCommand, PlayerController, CpuController, TrainingController
   rhythm/        Conductor, SongClock, BeatClock
   audio/         efectos de sonido
+  comic/         letras, globos y viñetas del inicio y del final
   fight/         escena de combate, vistas, HUD, pausa, golpe final y resultados
   characters/    vista de cada personaje
   stages/        vista de cada escenario
@@ -261,7 +262,7 @@ test/unit/       pruebas
 
 `simulation/` no puede depender de las carpetas de presentación.
 
-**Autoloads:** `Transition`, para cambiar de pantalla (8.1), `UiSounds`, para los sonidos de los menús (8.5), y `Settings`, para la configuración guardada en `user://` (8.6). Se agrega otro únicamente si varias escenas lo necesitan de verdad.
+**Autoloads:** `Transition`, para cambiar de pantalla (8.1), `UiSounds`, para los sonidos de los menús (8.6), y `Settings`, para la configuración guardada en `user://` (8.7). Se agrega otro únicamente si varias escenas lo necesitan de verdad.
 
 **Nombres:** código y comentarios en inglés, documentación en español.
 
@@ -289,7 +290,16 @@ Nada de esta sección cambia la simulación: solo decide qué se muestra y cuán
 - `MatchStats` cuenta las estadísticas leyendo cada paso y sus eventos. Con rollback solo deberá contar pasos confirmados.
 - `MatchResults` las muestra al terminar la partida.
 
-### 8.5 Sonidos
+### 8.5 Efectos de cómic
+
+`ComicEffects` reúne los retos, el estallido de cada round, la viñeta del golpe que gana y la del ganador. Solo cambian lo que se ve: mientras hay retos o viñeta, la escena no avanza la simulación.
+
+- **Letras:** `ComicFont` guarda cada letra en cinco partes (borde, contorno, lado, relleno y fuego), y `ComicText` pinta una parte completa antes de la siguiente para que ninguna letra tape a la de al lado. `ComicLook` define colores y tamaño.
+- **Frases:** están en `CharacterData`. Una línea que empieza con `*` se escribe en grande. Una prueba revisa que quepan y que existan todas sus letras.
+- **Dibujos:** cada personaje tiene una hoja con tres cuadros: golpe, golpeado y victoria. Los dos primeros van en tonos de gris y el juego los pinta con el color del jugador.
+- **Regenerar el arte:** `art/comic/scripts/go.sh` y el `go.sh` de cada personaje.
+
+### 8.6 Sonidos
 
 - Cada efecto es un `SoundData` en `data/sounds/`: archivo, volumen, variación de tono y cuántas veces puede sonar a la vez. **Para cambiar uno no se toca código.**
 - `SoundPlayer` los reproduce por el bus `Effects`. La música va por `Music`.
@@ -298,7 +308,7 @@ Nada de esta sección cambia la simulación: solo decide qué se muestra y cuán
 - Un golpe tarda en conectar, así que el sonido de "a tiempo" suena al empezarlo, no al conectar.
 - `art/sounds/generate.py` los crea.
 
-### 8.6 Configuración
+### 8.7 Configuración
 
 `Settings` aplica y guarda cada cambio en `user://settings.json`. Lo que falte o esté dañado usa su valor inicial. Las pruebas usan otro archivo.
 
@@ -312,6 +322,7 @@ La dificultad también vive en `Settings`: se cambia al elegir rival, y la pelea
 | **Determinismo** | GUT: repetir la misma lista de órdenes da el mismo estado final |
 | **Volver atrás** | GUT: restaurar un estado y repetir los pasos da el mismo resultado |
 | Sincronía entre audio e imagen | A mano, con una escena que muestre el desfase de cada golpe |
+| Efectos de cómic | GUT: frases completas, orden, saltos y que la pelea no avance |
 | Pausa, golpe final y resultados | GUT: no cambian la pelea y vuelven a su estado normal |
 | Diversión y balance | Jugando |
 

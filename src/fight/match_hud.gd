@@ -2,8 +2,6 @@ class_name MatchHud
 extends Control
 ## Shows the time and the announcements of each round.
 
-## Steps of the fight in which its start is still announced.
-const START_STEPS := 45
 const LAST_SECONDS := 10
 const LAST_SECONDS_COLOR := Color("ff6a5a")
 const BANNER_SCALE := 9.0
@@ -66,9 +64,6 @@ func _get_banner_text(state: FightState) -> String:
 	match state.phase:
 		FightState.Phase.INTRO:
 			return "ROUND %d" % state.round_number
-		FightState.Phase.FIGHT:
-			var started := MatchRules.ROUND_STEPS - state.phase_steps
-			return "¡PELEA!" if started < START_STEPS else ""
 		FightState.Phase.ROUND_END:
 			if state.round_winner == FightState.NOBODY:
 				return "EMPATE"

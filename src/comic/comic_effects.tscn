@@ -1,0 +1,171 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/comic/comic_effects.gd" id="effects"]
+[ext_resource type="Script" path="res://src/comic/comic_bubble.gd" id="bubble"]
+[ext_resource type="Script" path="res://src/comic/comic_start.gd" id="start"]
+[ext_resource type="Script" path="res://src/comic/comic_finish.gd" id="finish"]
+[ext_resource type="Script" path="res://src/comic/comic_phrase.gd" id="phrase"]
+[ext_resource type="Script" path="res://src/comic/comic_winner.gd" id="winner"]
+[ext_resource type="Shader" path="res://src/comic/comic_tones.gdshader" id="tones"]
+[ext_resource type="Shader" path="res://src/characters/wolf/flash.gdshader" id="wolf"]
+[ext_resource type="Texture2D" path="res://assets/comic/bubble.png" id="t_bubble"]
+[ext_resource type="Texture2D" path="res://assets/comic/burst.png" id="t_burst"]
+[ext_resource type="Texture2D" path="res://assets/comic/lines.png" id="t_lines"]
+[ext_resource type="Texture2D" path="res://assets/comic/finish.png" id="t_finish"]
+[ext_resource type="Texture2D" path="res://assets/comic/winner.png" id="t_winner"]
+[ext_resource type="Resource" path="res://data/comic/start.tres" id="l_start"]
+[ext_resource type="Resource" path="res://data/comic/finish.tres" id="l_finish"]
+[ext_resource type="Resource" path="res://data/comic/winner.tres" id="l_winner"]
+[ext_resource type="Resource" path="res://data/comic/winner_small.tres" id="l_winner_small"]
+[ext_resource type="Resource" path="res://data/comic/taunt_1.tres" id="l_taunt_1"]
+[ext_resource type="Resource" path="res://data/comic/taunt_2.tres" id="l_taunt_2"]
+[ext_resource type="Resource" path="res://data/comic/taunt_small.tres" id="l_taunt_small"]
+
+[sub_resource type="ShaderMaterial" id="m_win"]
+shader = ExtResource("tones")
+
+[sub_resource type="ShaderMaterial" id="m_lose"]
+shader = ExtResource("tones")
+
+[sub_resource type="ShaderMaterial" id="m_figure"]
+shader = ExtResource("wolf")
+
+[node name="ComicEffects" type="Control"]
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("effects")
+
+[node name="Start" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("start")
+burst = ExtResource("t_burst")
+lines = ExtResource("t_lines")
+look = ExtResource("l_start")
+
+[node name="PlayerBubble" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+script = ExtResource("bubble")
+texture = ExtResource("t_bubble")
+big_look = ExtResource("l_taunt_1")
+small_look = ExtResource("l_taunt_small")
+player = 0
+
+[node name="RivalBubble" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+script = ExtResource("bubble")
+texture = ExtResource("t_bubble")
+big_look = ExtResource("l_taunt_2")
+small_look = ExtResource("l_taunt_small")
+player = 1
+
+[node name="WinnerSide" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("winner")
+
+[node name="WinnerPanel" type="Sprite2D" parent="WinnerSide"]
+unique_name_in_owner = true
+scale = Vector2(3, 3)
+texture = ExtResource("t_winner")
+centered = false
+hframes = 2
+
+[node name="WinnerShadow" type="Sprite2D" parent="WinnerSide/WinnerPanel"]
+unique_name_in_owner = true
+modulate = Color(0.1, 0, 0.1, 0.45)
+position = Vector2(140, 192)
+scale = Vector2(3.3333333, 3.3333333)
+hframes = 3
+frame = 2
+
+[node name="WinnerFigure" type="Sprite2D" parent="WinnerSide/WinnerPanel"]
+unique_name_in_owner = true
+material = SubResource("m_figure")
+position = Vector2(135, 187)
+scale = Vector2(3.3333333, 3.3333333)
+hframes = 3
+frame = 2
+
+[node name="WinnerPhrase" type="Control" parent="WinnerSide/WinnerPanel"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 0
+offset_left = 143.0
+offset_top = 55.0
+scale = Vector2(0.33333334, 0.33333334)
+mouse_filter = 2
+script = ExtResource("phrase")
+big_look = ExtResource("l_winner")
+small_look = ExtResource("l_winner_small")
+
+[node name="Finish" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("finish")
+
+[node name="Edge" type="ColorRect" parent="Finish"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.086, 0.047, 0.133, 1)
+
+[node name="Panel" type="Control" parent="Finish"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Background" type="Sprite2D" parent="Finish/Panel"]
+unique_name_in_owner = true
+scale = Vector2(3, 3)
+texture = ExtResource("t_finish")
+centered = false
+
+[node name="Loser" type="Sprite2D" parent="Finish/Panel"]
+unique_name_in_owner = true
+material = SubResource("m_lose")
+position = Vector2(1290, 684)
+scale = Vector2(9, 9)
+flip_h = true
+hframes = 3
+frame = 1
+
+[node name="Winner" type="Sprite2D" parent="Finish/Panel"]
+unique_name_in_owner = true
+material = SubResource("m_win")
+position = Vector2(576, 648)
+scale = Vector2(9, 9)
+hframes = 3
+
+[node name="FinishPhrase" type="Control" parent="Finish/Panel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 960.0
+offset_top = 246.0
+mouse_filter = 2
+script = ExtResource("phrase")
+big_look = ExtResource("l_finish")
+small_look = ExtResource("l_finish")

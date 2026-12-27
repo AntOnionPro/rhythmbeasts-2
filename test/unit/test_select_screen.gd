@@ -129,6 +129,8 @@ func test_the_fight_starts_over_the_chosen_stage() -> void:
 	assert_gt(fight.get_node("%Bars").size.x, 0.0)
 	assert_lt(fight.get_node("%PlayerView").position.x, 0.0, "it comes from outside")
 	await wait_seconds(MatchEntrance.TIME + 0.1)
+	fight.get_node("%Comic").skip_taunts()
+	await wait_process_frames(2)
 	assert_eq(fight.get_node("%Hud").modulate.a, 1.0)
 	assert_eq(fight.get_node("%World").scale, Vector2.ONE * StageCamera.WORLD_SCALE)
 	assert_string_starts_with(fight.get_node("%Banner").text, "ROUND 1")

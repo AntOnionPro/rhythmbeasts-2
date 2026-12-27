@@ -83,7 +83,7 @@ Quien guste del arte digital, diseño, dibujo y pintura. Además, quien disfrute
 
 ## 3. Bucles de juego
 
-- **Por partida:** los peleadores entran corriendo al escenario → round 1 → combate → golpe final → round 2 → combate → golpe final → si van empatados, tercer y último round → resultados: el ganador de cerca y las estadísticas de ambos → revancha, elegir peleador o menú
+- **Por partida:** los peleadores entran corriendo al escenario → se retan → round 1 → combate → golpe final → round 2 → combate → golpe final → si van empatados, tercer y último round → resultados: el ganador de cerca y las estadísticas de ambos → revancha, elegir peleador o menú
 
 ## 4. Combate
 
@@ -142,6 +142,7 @@ Cada combo consiste en haber golpeado al ritmo de la música debida. No pide tec
 - **Duración y rondas:** al mejor de 3 rondas, cada una durando 120 segundos a lo mucho.
 - **Música en cada round:** la canción empieza en un momento propio de cada una, casi siempre un drop, que suena justo cuando empieza la pelea. Es el mismo en todos los rounds. Los 4 beats anteriores son la entrada del round.
 - **Qué pasa al acabarse el tiempo:** quien tenga mayor vida gana el round.
+- **Golpe que gana la partida:** antes de la cámara lenta, una viñeta de cómic congela la pelea un segundo, con ambos en el color de su jugador y una frase del ganador. No sale si el derrotado cayó por quemarse o por tiempo.
 - **Golpe final:** el golpe que termina el round se ve en cámara lenta. La cámara se acerca a los dos, el fondo queda gris y oscuro y solo ellos conservan su color. Después el derrotado sale volando del escenario mientras vuelve el color.
   - El golpe que gana la partida se acerca más y dura más.
   - Si el round termina por tiempo, no hay efecto.
@@ -342,7 +343,7 @@ Entre la elección y la pelea no hay cortes: el escenario elegido crece hasta ll
 - Opciones: continuar, reiniciar, práctica, elegir peleador y menú principal.
 - Al continuar hay una cuenta de 3, 2, 1 al ritmo de la canción. Luego vuelven la cámara, el color y la música, y la pelea sigue en el mismo punto.
 
-**Resultados:** el ganador aparece de cerca a la izquierda. A la derecha, el tiempo de pelea y, de cada jugador, rounds ganados, mejor combo, porcentaje de golpes a tiempo y daño recibido.
+**Resultados:** el ganador aparece a la izquierda en una viñeta de cómic, roja si es P1 y azul si es P2, con su pose de victoria y su frase. A la derecha, el tiempo de pelea y, de cada jugador, rounds ganados, mejor combo, porcentaje de golpes a tiempo y daño recibido.
 
 **Música del menú:** una canción al azar, distinta de la anterior. Al terminar empieza otra. Las luces y el color siguen los momentos de cada canción.
 
@@ -367,6 +368,14 @@ Pendiente: calidad gráfica, idioma y lo siguiente:
 - Reasignación de controles
 
 ## 11. Arte
+
+**Estilo cómic:** solo al inicio y al final de la pelea, para que siga siendo especial: los retos, "¡A PELEAR!" en cada round, la viñeta del golpe que gana y la del ganador. Durante la pelea no hay palabras ni viñetas.
+
+**Frases:** retadoras y distintas por personaje. Cada uno tiene dos o más para el inicio, una para el golpe que gana y una para la victoria. Son texto, no dibujo, para poder traducirlas. Los retos salen una vez, antes del primer round, y se saltan con cualquier botón.
+
+| Personaje | Inicio | Golpe que gana | Victoria |
+|---|---|---|---|
+| Lobo | "¿AUUUÚN crees que podrás ganar?", "Te voy a dejar ¡AUUULLANDO!" | "¡A morder el polvo!" | "¡AUUUÚN te falta ritmo!" |
 
 - **Estilo y referencias:** Varía por personaje.
 - **Paleta:** Varía por personaje, pero en menú y demás pantallas del juego es muy saturado y colores vivos, aunque se mezclan estilos.
