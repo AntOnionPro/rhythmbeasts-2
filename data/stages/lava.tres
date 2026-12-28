@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://src/simulation/stage_data.gd" id="1_stage"]
+[ext_resource type="PackedScene" path="res://src/stages/lava/lava_stage.tscn" id="3_scene"]
+[ext_resource type="Script" path="res://src/simulation/song_pattern.gd" id="4_pattern"]
+[ext_resource type="Resource" path="res://data/patterns/eruption.tres" id="5_eruption"]
+
+[resource]
+script = ExtResource("1_stage")
+title = "VOLCANES Y LAVA"
+genre = "DUBSTEP"
+is_available = true
+tip = "NO TOQUES LA LAVA QUE CAE. QUEMA!"
+scene = ExtResource("3_scene")
+width = 2400
+floor_y = 1245
+patterns = Array[ExtResource("4_pattern")]([ExtResource("5_eruption")])
+lava_falls = Array[Rect2i]([Rect2i(409, 998, 90, 247), Rect2i(1789, 0, 109, 484)])
+platforms = Array[Rect2i]([Rect2i(0, 979, 398, 40), Rect2i(510, 979, 579, 40), Rect2i(1241, 994, 240, 40), Rect2i(1601, 770, 799, 40), Rect2i(1275, 484, 1125, 40)])

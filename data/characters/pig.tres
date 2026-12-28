@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://src/simulation/character_data.gd" id="1_character"]
+[ext_resource type="Script" path="res://src/simulation/attack_data.gd" id="2_data"]
+[ext_resource type="Resource" path="res://data/attacks/pig_attack_1.tres" id="3_attack"]
+[ext_resource type="Resource" path="res://data/attacks/pig_attack_2.tres" id="4_attack"]
+[ext_resource type="PackedScene" path="res://src/characters/pig/pig_skin.tscn" id="5_skin"]
+[ext_resource type="Texture2D" path="res://assets/characters/pig/portrait.png" id="6_portrait"]
+[ext_resource type="Texture2D" path="res://assets/characters/pig/pig_comic.png" id="7_comic"]
+[ext_resource type="Resource" path="res://data/specials/pig_special.tres" id="8_special"]
+[ext_resource type="PackedScene" path="res://src/characters/pig/pig_effects.tscn" id="9_effects"]
+
+[resource]
+script = ExtResource("1_character")
+title = "CERDO"
+is_available = true
+attacks = Array[ExtResource("2_data")]([ExtResource("3_attack"), ExtResource("4_attack")])
+block_delay_steps = 8
+can_burrow = true
+special = ExtResource("8_special")
+skin = ExtResource("5_skin")
+effects = ExtResource("9_effects")
+portrait = ExtResource("6_portrait")
+comic = ExtResource("7_comic")
+intro_phrases = Array[String](["*¡OINC, OINC!
+¿ESO ES TODO
+LO QUE TRAES?", "HOY SALES DE AQUÍ
+*¡BIEN FRITO!"])
+finish_phrase = "¡DIRECTO
+AL LODO!"
+win_phrase = "*¡OINC!
+¡TE QUEMASTE SOLO!"
+style = "CERCA Y LEJOS"
+strength = "PODERES DE FUEGO"
+weakness = "TARDA EN CUBRIRSE"
+music = "8-BIT"

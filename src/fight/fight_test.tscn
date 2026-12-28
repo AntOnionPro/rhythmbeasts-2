@@ -1,0 +1,535 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/fight/fight_test.gd" id="1_fight"]
+[ext_resource type="Script" path="res://src/rhythm/conductor.gd" id="2_conductor"]
+[ext_resource type="Resource" path="res://data/songs/steel_resolve.tres" id="3_song"]
+[ext_resource type="Script" path="res://src/input/player_controller.gd" id="4_player"]
+[ext_resource type="Script" path="res://src/fight/fighter_view.gd" id="5_view"]
+[ext_resource type="Script" path="res://src/fight/timing_meter.gd" id="6_meter"]
+[ext_resource type="PackedScene" path="res://src/fight/fighter_hud.tscn" id="10_hud"]
+[ext_resource type="Script" path="res://src/input/training_controller.gd" id="11_training"]
+[ext_resource type="Script" path="res://src/fight/match_hud.gd" id="12_match"]
+[ext_resource type="Script" path="res://src/input/cpu_controller.gd" id="13_cpu"]
+[ext_resource type="Script" path="res://src/fight/knockout_burst.gd" id="19_burst"]
+[ext_resource type="Texture2D" path="res://assets/effects/knockout_burst.png" id="20_burst"]
+[ext_resource type="Resource" path="res://data/characters/wolf.tres" id="18_wolf"]
+[ext_resource type="Resource" path="res://data/stages/lava.tres" id="17_stage"]
+[ext_resource type="Script" path="res://src/ui/transitions/cinema_bars.gd" id="21_bars"]
+[ext_resource type="FontFile" path="res://assets/fonts/menu/menu_font.fnt" id="font"]
+[ext_resource type="Theme" path="res://src/ui/menu_options.tres" id="theme"]
+[ext_resource type="Script" path="res://src/ui/option_list.gd" id="options"]
+[ext_resource type="Script" path="res://src/fight/clash_panel.gd" id="clash_panel"]
+[ext_resource type="Script" path="res://src/fight/beat_pulse.gd" id="beat_pulse"]
+[ext_resource type="Script" path="res://src/fight/tutorial_panel.gd" id="tutorial_panel"]
+[ext_resource type="Script" path="res://src/ui/menu_option.gd" id="option_script"]
+[ext_resource type="Shader" path="res://src/ui/menu_option.gdshader" id="option_shader"]
+[ext_resource type="PackedScene" path="res://src/fight/pause_menu.tscn" id="pause"]
+[ext_resource type="PackedScene" path="res://src/comic/comic_effects.tscn" id="comic"]
+[ext_resource type="Shader" path="res://src/ui/dark_gray.gdshader" id="gray"]
+[ext_resource type="Shader" path="res://src/ui/golden_text.gdshader" id="golden_shader"]
+[ext_resource type="Script" path="res://src/fight/match_results.gd" id="results"]
+[ext_resource type="Script" path="res://src/fight/fight_sounds.gd" id="sounds"]
+[ext_resource type="Script" path="res://src/audio/sound_data.gd" id="sound_data"]
+[ext_resource type="Script" path="res://src/fight/pattern_guide.gd" id="guide"]
+[ext_resource type="Resource" path="res://data/sounds/swing_1.tres" id="sound_swing_1"]
+[ext_resource type="Resource" path="res://data/sounds/swing_2.tres" id="sound_swing_2"]
+[ext_resource type="Resource" path="res://data/sounds/special_swing.tres" id="sound_special_swing"]
+[ext_resource type="Resource" path="res://data/sounds/special_hit.tres" id="sound_special_hit"]
+[ext_resource type="Resource" path="res://data/sounds/hit_1.tres" id="sound_hit_1"]
+[ext_resource type="Resource" path="res://data/sounds/hit_2.tres" id="sound_hit_2"]
+[ext_resource type="Resource" path="res://data/sounds/on_time.tres" id="sound_on_time"]
+[ext_resource type="Resource" path="res://data/sounds/weak_hit.tres" id="sound_weak_hit"]
+[ext_resource type="Script" path="res://src/fight/weak_spark.gd" id="weak_spark"]
+[ext_resource type="Resource" path="res://data/sounds/block.tres" id="sound_block"]
+[ext_resource type="Resource" path="res://data/sounds/guard_break.tres" id="sound_guard_break"]
+[ext_resource type="Resource" path="res://data/sounds/knockout.tres" id="sound_knockout"]
+[ext_resource type="Resource" path="res://data/sounds/final_knockout.tres" id="sound_final_knockout"]
+[ext_resource type="Resource" path="res://data/sounds/lava_warning.tres" id="sound_lava_warning"]
+[ext_resource type="Resource" path="res://data/sounds/lava_fall.tres" id="sound_lava_fall"]
+[ext_resource type="Resource" path="res://data/sounds/burn.tres" id="sound_burn"]
+[ext_resource type="Resource" path="res://data/sounds/hay_take.tres" id="sound_hay_take"]
+[ext_resource type="Resource" path="res://data/sounds/hay_break.tres" id="sound_hay_break"]
+[ext_resource type="Resource" path="res://data/sounds/fire_charge.tres" id="sound_fire_charge"]
+[ext_resource type="Resource" path="res://data/sounds/fire_throw.tres" id="sound_fire_throw"]
+[ext_resource type="Resource" path="res://data/sounds/fire_hit.tres" id="sound_fire_hit"]
+[ext_resource type="Resource" path="res://data/sounds/flames.tres" id="sound_flames"]
+[ext_resource type="Resource" path="res://data/sounds/mud.tres" id="sound_mud"]
+[ext_resource type="Resource" path="res://data/sounds/fan_throw.tres" id="sound_fan_throw"]
+[ext_resource type="Resource" path="res://data/sounds/fan_hit.tres" id="sound_fan_hit"]
+[ext_resource type="Resource" path="res://data/sounds/fan_pick.tres" id="sound_fan_pick"]
+[ext_resource type="Resource" path="res://data/sounds/petals.tres" id="sound_petals"]
+[ext_resource type="Resource" path="res://data/sounds/flap.tres" id="sound_flap"]
+[ext_resource type="Resource" path="res://data/sounds/wind.tres" id="sound_wind"]
+[ext_resource type="Resource" path="res://data/sounds/wind_hit.tres" id="sound_wind_hit"]
+[ext_resource type="Resource" path="res://data/sounds/dive.tres" id="sound_dive"]
+
+[sub_resource type="ShaderMaterial" id="golden"]
+shader = ExtResource("golden_shader")
+
+[sub_resource type="ShaderMaterial" id="shade"]
+shader = ExtResource("gray")
+shader_parameter/dark_shadow = Color(0.03, 0.03, 0.04, 1)
+shader_parameter/dark_highlight = Color(0.36, 0.36, 0.4, 1)
+
+[sub_resource type="ShaderMaterial" id="option"]
+shader = ExtResource("option_shader")
+shader_parameter/available = true
+shader_parameter/brightness = 1.0
+
+[node name="FightTest" type="Node2D"]
+script = ExtResource("1_fight")
+song = ExtResource("3_song")
+stage = ExtResource("17_stage")
+character = ExtResource("18_wolf")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+z_index = -10
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+color = Color(0.09, 0.07, 0.17, 1)
+
+[node name="Shade" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+z_index = -2
+material = SubResource("shade")
+mouse_filter = 2
+
+[node name="World" type="Node2D" parent="."]
+unique_name_in_owner = true
+scale = Vector2(0.8, 0.8)
+
+[node name="RivalView" type="Node2D" parent="World"]
+unique_name_in_owner = true
+z_index = -2
+script = ExtResource("5_view")
+color = Color(0.85, 0.35, 0.4, 1)
+
+[node name="PlayerView" type="Node2D" parent="World"]
+unique_name_in_owner = true
+z_index = -2
+script = ExtResource("5_view")
+color = Color(0.45, 0.7, 0.75, 1)
+
+[node name="PlayerBurst" type="Sprite2D" parent="World"]
+unique_name_in_owner = true
+visible = false
+z_index = -1
+texture_filter = 1
+scale = Vector2(7.5, 7.5)
+texture = ExtResource("20_burst")
+hframes = 8
+script = ExtResource("19_burst")
+
+[node name="RivalBurst" type="Sprite2D" parent="World"]
+unique_name_in_owner = true
+visible = false
+z_index = -1
+texture_filter = 1
+scale = Vector2(7.5, 7.5)
+texture = ExtResource("20_burst")
+hframes = 8
+script = ExtResource("19_burst")
+
+[node name="WeakSpark" type="Node2D" parent="World"]
+unique_name_in_owner = true
+visible = false
+z_index = -1
+script = ExtResource("weak_spark")
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+bus = &"Music"
+volume_db = -6.0
+script = ExtResource("2_conductor")
+
+[node name="ClashMusic" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+bus = &"Music"
+volume_db = -6.0
+
+[node name="Sounds" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("sounds")
+swings = Array[ExtResource("sound_data")]([ExtResource("sound_swing_1"), ExtResource("sound_swing_2"), ExtResource("sound_special_swing"), ExtResource("sound_fire_throw"), ExtResource("sound_fan_throw"), ExtResource("sound_wind")])
+hits = Array[ExtResource("sound_data")]([ExtResource("sound_hit_1"), ExtResource("sound_hit_2"), ExtResource("sound_special_hit"), ExtResource("sound_fire_hit"), ExtResource("sound_fan_hit"), ExtResource("sound_wind_hit")])
+on_time = ExtResource("sound_on_time")
+weak_hit = ExtResource("sound_weak_hit")
+block = ExtResource("sound_block")
+guard_break = ExtResource("sound_guard_break")
+knockout = ExtResource("sound_knockout")
+final_knockout = ExtResource("sound_final_knockout")
+lava_warning = ExtResource("sound_lava_warning")
+lava_fall = ExtResource("sound_lava_fall")
+burn = ExtResource("sound_burn")
+hay_take = ExtResource("sound_hay_take")
+hay_break = ExtResource("sound_hay_break")
+charge = ExtResource("sound_fire_charge")
+flames = ExtResource("sound_flames")
+mud = ExtResource("sound_mud")
+fan_pick = ExtResource("sound_fan_pick")
+petals = ExtResource("sound_petals")
+flap = ExtResource("sound_flap")
+dive = ExtResource("sound_dive")
+
+[node name="Player" type="Node" parent="." node_paths=PackedStringArray("conductor")]
+unique_name_in_owner = true
+script = ExtResource("4_player")
+conductor = NodePath("../Music")
+
+[node name="Trainer" type="Node" parent="." node_paths=PackedStringArray("conductor")]
+unique_name_in_owner = true
+script = ExtResource("11_training")
+conductor = NodePath("../Music")
+
+[node name="Cpu" type="Node" parent="." node_paths=PackedStringArray("conductor")]
+unique_name_in_owner = true
+script = ExtResource("13_cpu")
+conductor = NodePath("../Music")
+
+[node name="Screen" type="CanvasLayer" parent="."]
+
+[node name="Bars" type="Control" parent="Screen"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("21_bars")
+
+[node name="Hud" type="Control" parent="Screen"]
+unique_name_in_owner = true
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="PlayerHud" parent="Screen/Hud" instance=ExtResource("10_hud")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 39.0
+offset_top = 33.0
+offset_right = 679.0
+offset_bottom = 213.0
+
+[node name="RivalHud" parent="Screen/Hud" instance=ExtResource("10_hud")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -679.0
+offset_top = 33.0
+offset_right = -39.0
+offset_bottom = 213.0
+tag = "P2"
+color = Color(0.36, 0.7, 0.92, 1)
+is_mirrored = true
+
+[node name="TimingMeter" type="Control" parent="Screen/Hud"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -270.0
+offset_top = 138.0
+offset_right = 270.0
+offset_bottom = 252.0
+pivot_offset = Vector2(270, 0)
+mouse_filter = 2
+script = ExtResource("6_meter")
+
+[node name="BeatPulse" type="Control" parent="Screen/Hud"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("beat_pulse")
+
+[node name="ClashPanel" type="Control" parent="Screen/Hud"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 260.0
+offset_bottom = 520.0
+mouse_filter = 2
+script = ExtResource("clash_panel")
+
+[node name="PatternGuide" type="Control" parent="Screen/Hud"]
+unique_name_in_owner = true
+visible = false
+offset_left = 39.0
+mouse_filter = 2
+script = ExtResource("guide")
+
+[node name="Practice" type="Control" parent="Screen/Hud"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="HitLabel" type="Label" parent="Screen/Hud/Practice"]
+unique_name_in_owner = true
+modulate = Color(1, 0.82, 0.35, 1)
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -480.0
+offset_top = 258.0
+offset_right = 0.0
+offset_bottom = 278.0
+scale = Vector2(2, 2)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+
+[node name="CalibrationLabel" type="Label" parent="Screen/Hud/Practice"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -900.0
+offset_top = 294.0
+offset_right = 0.0
+offset_bottom = 314.0
+scale = Vector2(2, 2)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+
+[node name="RivalLabel" type="Label" parent="Screen/Hud/Practice"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -900.0
+offset_top = 330.0
+offset_right = 0.0
+offset_bottom = 350.0
+scale = Vector2(2, 2)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+
+[node name="ControlsLabel" type="Label" parent="Screen/Hud/Practice"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -960.0
+offset_top = -80.0
+offset_right = 0.0
+offset_bottom = -60.0
+scale = Vector2(2, 2)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+
+[node name="AttacksLabel" type="Label" parent="Screen/Hud/Practice"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -960.0
+offset_top = -42.0
+offset_right = 0.0
+offset_bottom = -22.0
+scale = Vector2(2, 2)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+
+[node name="MatchHud" type="Control" parent="Screen/Hud"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("12_match")
+
+[node name="TimeLabel" type="Label" parent="Screen/Hud/MatchHud"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -300.0
+offset_top = 18.0
+offset_right = -180.0
+offset_bottom = 38.0
+scale = Vector2(5, 5)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+
+[node name="Banner" type="Label" parent="Screen/Hud/MatchHud"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -900.0
+offset_top = -200.0
+offset_right = -700.0
+offset_bottom = -180.0
+scale = Vector2(9, 9)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+
+[node name="BannerDetail" type="Label" parent="Screen/Hud/MatchHud"]
+unique_name_in_owner = true
+modulate = Color(1, 0.82, 0.35, 1)
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -900.0
+offset_top = -30.0
+offset_right = -450.0
+offset_bottom = -10.0
+scale = Vector2(4, 4)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+
+[node name="Results" type="Control" parent="Screen/Hud"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("results")
+
+[node name="WinnerLabel" type="Label" parent="Screen/Hud/Results"]
+unique_name_in_owner = true
+material = SubResource("golden")
+layout_mode = 1
+anchor_left = 0.7
+anchor_top = 0.5
+anchor_right = 0.7
+anchor_bottom = 0.5
+offset_left = -540.0
+offset_top = -420.0
+offset_right = -420.0
+offset_bottom = -400.0
+scale = Vector2(9, 9)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+
+[node name="EndMenu" type="Control" parent="Screen/Hud/Results"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.7
+anchor_top = 0.5
+anchor_right = 0.7
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = 230.0
+offset_right = 400.0
+offset_bottom = 450.0
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("options")
+
+[node name="RematchButton" type="Button" parent="Screen/Hud/Results/EndMenu"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "REVANCHA"
+script = ExtResource("option_script")
+
+[node name="SelectButton" type="Button" parent="Screen/Hud/Results/EndMenu"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "ELEGIR PELEADOR"
+script = ExtResource("option_script")
+
+[node name="MenuButton" type="Button" parent="Screen/Hud/Results/EndMenu"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "MENÚ"
+script = ExtResource("option_script")
+
+[node name="TutorialPanel" type="Control" parent="Screen/Hud"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("tutorial_panel")
+
+[node name="TutorialMenu" type="Control" parent="Screen/Hud/TutorialPanel"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = 40.0
+offset_right = 400.0
+offset_bottom = 260.0
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("options")
+
+[node name="TutorialFightButton" type="Button" parent="Screen/Hud/TutorialPanel/TutorialMenu"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "COMBATE 1VS1"
+script = ExtResource("option_script")
+
+[node name="TutorialPracticeButton" type="Button" parent="Screen/Hud/TutorialPanel/TutorialMenu"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "PRÁCTICA"
+script = ExtResource("option_script")
+
+[node name="TutorialMenuButton" type="Button" parent="Screen/Hud/TutorialPanel/TutorialMenu"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "MENÚ"
+script = ExtResource("option_script")
+
+[node name="Comic" parent="Screen" instance=ExtResource("comic")]
+unique_name_in_owner = true
+
+[node name="PauseMenu" parent="." instance=ExtResource("pause")]
+unique_name_in_owner = true

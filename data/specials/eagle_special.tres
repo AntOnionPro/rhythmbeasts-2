@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="WindData" format=3]
+
+[ext_resource type="Script" path="res://src/simulation/wind_data.gd" id="1_special"]
+
+[resource]
+script = ExtResource("1_special")
+damage = 20
+startup_steps = 12
+knockback = 30
+stun_steps = 18
+recovery_steps = 18

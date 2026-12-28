@@ -1,0 +1,140 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/stages/lava/lava_stage.gd" id="stage"]
+[ext_resource type="Script" path="res://src/stages/beat_lights.gd" id="lights"]
+[ext_resource type="Script" path="res://src/stages/drift.gd" id="drift"]
+[ext_resource type="Shader" path="res://src/stages/living.gdshader" id="living"]
+[ext_resource type="Texture2D" path="res://assets/stages/lava/stage.png" id="base"]
+[ext_resource type="Script" path="res://src/stages/lava/lava_fall.gd" id="fall"]
+[ext_resource type="Script" path="res://src/stages/lava/lava_spill.gd" id="spill"]
+[ext_resource type="Shader" path="res://src/stages/lava/fall.gdshader" id="fall_shader"]
+[ext_resource type="Texture2D" path="res://assets/stages/lava/fall_cave.png" id="fall_cave"]
+[ext_resource type="Texture2D" path="res://assets/stages/lava/fall_cave_splash.png" id="fall_cave_splash"]
+[ext_resource type="Texture2D" path="res://assets/stages/lava/fall_high.png" id="fall_high"]
+[ext_resource type="Texture2D" path="res://assets/stages/lava/fall_high_splash.png" id="fall_high_splash"]
+[ext_resource type="Script" path="res://src/stages/lava/lava_burst.gd" id="burst"]
+[ext_resource type="Resource" path="res://data/sounds/eruption.tres" id="burst_sound"]
+[ext_resource type="Texture2D" path="res://assets/stages/lava/burst.png" id="burst_art"]
+
+[sub_resource type="ShaderMaterial" id="living_material"]
+shader = ExtResource("living")
+shader_parameter/weights = Vector3(1.0, 0.0, -1.0)
+shader_parameter/limit = 0.76
+shader_parameter/speed = 1.3
+shader_parameter/glow = 0.0
+
+[sub_resource type="CanvasItemMaterial" id="add"]
+blend_mode = 1
+
+[sub_resource type="ShaderMaterial" id="cave_material"]
+shader = ExtResource("fall_shader")
+shader_parameter/from = 0.0
+shader_parameter/to = 1.0
+
+[sub_resource type="ShaderMaterial" id="high_material"]
+shader = ExtResource("fall_shader")
+shader_parameter/from = 0.0
+shader_parameter/to = 1.0
+
+[sub_resource type="ShaderMaterial" id="splash_material"]
+shader = ExtResource("fall_shader")
+shader_parameter/from = 0.0
+shader_parameter/to = 1.0
+
+[node name="LavaStage" type="Node2D"]
+texture_filter = 1
+scale = Vector2(3.75, 3.75)
+script = ExtResource("stage")
+burst_sound = ExtResource("burst_sound")
+
+[node name="Base" type="Sprite2D" parent="."]
+unique_name_in_owner = true
+z_index = -3
+material = SubResource("living_material")
+texture = ExtResource("base")
+centered = false
+
+[node name="CaveFall" type="Node2D" parent="."]
+unique_name_in_owner = true
+z_index = -3
+position = Vector2(89, 266)
+script = ExtResource("fall")
+stream_left = 20
+stream_width = 24
+has_source_light = false
+
+[node name="Stream" type="Sprite2D" parent="CaveFall"]
+visible = false
+material = SubResource("cave_material")
+texture = ExtResource("fall_cave")
+centered = false
+hframes = 8
+
+[node name="Splash" type="Sprite2D" parent="CaveFall"]
+visible = false
+material = SubResource("splash_material")
+texture = ExtResource("fall_cave_splash")
+centered = false
+hframes = 8
+
+[node name="Spill" type="Node2D" parent="."]
+unique_name_in_owner = true
+z_index = -3
+position = Vector2(106, 261)
+script = ExtResource("spill")
+
+[node name="HighFall" type="Node2D" parent="."]
+unique_name_in_owner = true
+z_index = -3
+position = Vector2(452, 1)
+script = ExtResource("fall")
+stream_left = 25
+stream_width = 29
+
+[node name="Stream" type="Sprite2D" parent="HighFall"]
+visible = false
+material = SubResource("high_material")
+texture = ExtResource("fall_high")
+centered = false
+hframes = 8
+
+[node name="Splash" type="Sprite2D" parent="HighFall"]
+visible = false
+material = SubResource("splash_material")
+texture = ExtResource("fall_high_splash")
+centered = false
+hframes = 8
+
+[node name="Burst" type="Node2D" parent="."]
+unique_name_in_owner = true
+z_index = -3
+script = ExtResource("burst")
+
+[node name="Explosion" type="Sprite2D" parent="Burst"]
+visible = false
+material = SubResource("splash_material")
+texture = ExtResource("burst_art")
+centered = false
+offset = Vector2(-64, -104)
+hframes = 8
+vframes = 2
+
+[node name="Lights" type="Node2D" parent="."]
+unique_name_in_owner = true
+z_index = -3
+material = SubResource("add")
+script = ExtResource("lights")
+lights = Array[Vector3i]([Vector3i(52, 328, 16), Vector3i(196, 328, 18), Vector3i(522, 201, 14), Vector3i(606, 201, 14), Vector3i(359, 310, 14)])
+color = Color(1, 0.7, 0.28, 1)
+
+[node name="Sparks" type="Node2D" parent="."]
+z_index = -1
+position = Vector2(0, 0)
+script = ExtResource("drift")
+count = 70
+area = Vector2(640, 345)
+velocity = Vector2(4, -26)
+sway = 5.0
+colors = Array[Color]([Color(0.992, 0.608, 0.180, 1), Color(1.000, 0.812, 0.302, 1), Color(0.969, 0.420, 0.149, 1)])
+size = Vector2i(2, 1)
+turns = true

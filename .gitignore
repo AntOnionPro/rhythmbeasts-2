@@ -4,6 +4,7 @@
 
 # Exported builds: CI publishes them in GitHub Releases
 /build/
+/dist/
 *.exe
 *.pck
 *.x86_64
@@ -13,6 +14,9 @@
 *.idsig
 *.ipa
 *.dmg
+
+# Python tools (gdtoolkit)
+.venv/
 
 # Temporary files
 *.tmp

@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+  # Also fills the caches that pull requests reuse.
+  push:
+    branches: [dev, main]
+  # Lets the Release workflow run the same checks.
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Job names are required by the rulesets in .github/rulesets: keep them in sync.
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install gdtoolkit==4.8.0
+      - run: gdlint .
+      - name: gdformat --check
+        if: ${{ !cancelled() }}
+        run: gdformat --check --diff .
+
+  project:
+    name: Project
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-godot
+      - name: Import project
+        run: .github/scripts/run-godot.sh --path . --import
+      - name: Load scripts, scenes and resources
+        run: .github/scripts/run-godot.sh --path . --script res://tools/validate_project.gd
+
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-godot
+      - name: Import project
+        run: .github/scripts/run-godot.sh --path . --import
+      - name: Run GUT
+        run: .github/scripts/run-godot.sh --path . --script res://addons/gut/gut_cmdln.gd -gexit
+
+  export:
+    name: Export
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-godot
+        with:
+          export-templates: "true"
+      - name: Export and check builds
+        run: .github/scripts/export-game.sh

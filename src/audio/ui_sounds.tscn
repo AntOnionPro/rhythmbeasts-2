@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/audio/ui_sounds.gd" id="script"]
+[ext_resource type="Resource" path="res://data/sounds/ui_move.tres" id="move"]
+[ext_resource type="Resource" path="res://data/sounds/ui_choose.tres" id="choose"]
+[ext_resource type="Resource" path="res://data/sounds/ui_back.tres" id="back"]
+[ext_resource type="Resource" path="res://data/sounds/ui_locked.tres" id="locked"]
+[ext_resource type="Resource" path="res://data/sounds/ui_fighter.tres" id="fighter"]
+[ext_resource type="Resource" path="res://data/sounds/ui_stage.tres" id="stage"]
+[ext_resource type="Resource" path="res://data/sounds/ui_versus.tres" id="versus"]
+[ext_resource type="Resource" path="res://data/sounds/ui_wipe.tres" id="wipe"]
+[ext_resource type="Resource" path="res://data/sounds/ui_pause.tres" id="pause"]
+[ext_resource type="Resource" path="res://data/sounds/ui_count.tres" id="count"]
+
+[node name="UiSounds" type="Node"]
+process_mode = 3
+script = ExtResource("script")
+move = ExtResource("move")
+choose = ExtResource("choose")
+back = ExtResource("back")
+locked = ExtResource("locked")
+fighter = ExtResource("fighter")
+stage = ExtResource("stage")
+versus = ExtResource("versus")
+wipe = ExtResource("wipe")
+pause = ExtResource("pause")
+count = ExtResource("count")

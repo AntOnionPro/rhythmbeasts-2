@@ -1,0 +1,39 @@
+class_name CharacterData
+extends Resource
+## Who fights. It never changes during a fight.
+
+@export var title := ""
+## Whether it can be chosen. The others are shown locked.
+@export var is_available := false
+@export var attacks: Array[AttackData] = []
+## Steps that it takes to be covered since the key is held.
+@export var block_delay_steps := 0
+## Speed at which it walks and runs, compared to the usual one.
+@export_range(50, 150, 5, "suffix:%") var speed_percent := 100
+## Whether it can go under the ground from a puddle.
+@export var can_burrow := false
+## Whether it jumps again in the air and falls slowly, but without attacking. See [Flight].
+@export var can_fly := false
+## Move that spends the bar. It may be empty.
+@export var special: SpecialData
+## Art of the fighter, that must be a [FighterSkin].
+@export var skin: PackedScene
+## What it leaves on the stage, that must be a [FighterEffects]. It may be empty.
+@export var effects: PackedScene
+## Face shown during the fight.
+@export var portrait: Texture2D
+
+@export_group("Comic")
+## Its hit, being hit and winning, one after the other.
+@export var comic: Texture2D
+## Challenges before the fight. They need to be two at least, to fight against itself. The lines
+## that start with an asterisk are bigger.
+@export var intro_phrases: Array[String] = []
+@export_multiline var finish_phrase := ""
+@export_multiline var win_phrase := ""
+
+@export_group("Description")
+@export var style := ""
+@export var strength := ""
+@export var weakness := ""
+@export var music := ""

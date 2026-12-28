@@ -1,0 +1,22 @@
+#!/bin/bash
+# Genera los .ase del Panda y de sus abanicos y pétalos con LibreSprite y exporta sus hojas de
+# cuadros, todas a la vez. Uso: go.sh [panda|comic|fan|gust|impact ...]; sin nombres las crea todas.
+set -e; cd "$(dirname "$0")"
+WOLF=../../wolf/scripts
+TAGS="idle:0:4 blink:4:1 eat:5:3 scratch:8:2 hum:10:2 walk:12:8 run:20:8 jump:28:3 attack_1:31:4 attack_2:35:5 block:40:2 hit:42:2 launched:44:2 ko:46:8 sit:54:7 throw_near:61:3 throw_far:64:3 dance:67:6"
+BODY="$WOLF/lib.js pieces.js panda.js panda_frames.js"; PETALS="$WOLF/lib.js pieces.js panda.js petals.js"
+LAYERS="atras brazo-lejano pierna-lejana pierna-cercana torso patas-sentado orejas cabeza cara sombrero baston mano-lejana brazo-cercano efectos"
+T=$(mktemp -d); OUT=../../../../assets/characters/panda
+# nombre, ancho y alto del cuadro, columnas, cuadros, etiquetas, capas, guiones y dibujo.
+make(){ local n=$1 w=$2 h=$3 c=$4 f=$5 t=$6 l=$7 js=$8 draw=$9
+ python3 -I $WOLF/template_frames.py $T/$n.ase $w $h $f "$t" $l
+ { cat $js; echo "$draw;spr.saveAs('$PWD/../$n.ase',true);"; } > $T/$n.js
+ libresprite -b $T/$n.ase --script $T/$n.js
+ libresprite -b ../$n.ase --sheet $OUT/$n.png --sheet-width $((w*c)) --data $T/$n.json; }
+panda(){ make panda 112 96 8 73 "$TAGS" "$LAYERS" "$BODY" "F.forEach(function(p,f){var o=frame(p);for(var i=0;i<spr.layerCount;i++)spr.layer(i).cel(f).image.putImageData(o[spr.layer(i).name].d)})"; }
+comic(){ make panda_comic 112 96 3 3 "attack:0:1 hurt:1:1 win:2:1" panda "$BODY panda_comic.js" ""; }
+fan(){ make fan 48 48 10 10 "fly:0:8 floor:8:2" abanico "$PETALS" "for(var i=0;i<10;i++)(function(i){put(i,function(b){i<8?flying(b,i):resting(b,i-8)})})(i)"; }
+gust(){ make gust 96 56 4 8 "blow:0:8" petalos "$PETALS" "for(var i=0;i<8;i++)(function(i){put(i,function(b){gust(b,i)})})(i)"; }
+impact(){ make fan_impact 64 64 6 6 "burst:0:6" petalos "$PETALS" "for(var i=0;i<6;i++)(function(i){put(i,function(b){hit(b,i)})})(i)"; }
+PIDS=(); for n in ${@:-panda comic fan gust impact}; do $n & PIDS+=($!); done
+for p in "${PIDS[@]}"; do wait $p; done

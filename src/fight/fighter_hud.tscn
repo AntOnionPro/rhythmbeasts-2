@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/fight/fighter_hud.gd" id="1_hud"]
+[ext_resource type="FontFile" path="res://assets/fonts/menu/menu_font.fnt" id="font"]
+[ext_resource type="Shader" path="res://src/characters/flash.gdshader" id="face"]
+
+[sub_resource type="ShaderMaterial" id="material"]
+resource_local_to_scene = true
+shader = ExtResource("face")
+
+[node name="FighterHud" type="Control"]
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 0
+offset_right = 640.0
+offset_bottom = 180.0
+mouse_filter = 2
+script = ExtResource("1_hud")
+
+[node name="Face" type="TextureRect" parent="."]
+unique_name_in_owner = true
+material = SubResource("material")
+layout_mode = 0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 114.0
+offset_bottom = 114.0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="NameLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 129.0
+offset_top = -6.0
+offset_right = 295.0
+offset_bottom = 14.0
+scale = Vector2(3, 3)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+
+[node name="ComboLabel" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+modulate = Color(1, 0.82, 0.35, 1)
+layout_mode = 0
+offset_left = 129.0
+offset_top = 123.0
+offset_right = 299.0
+offset_bottom = 143.0
+scale = Vector2(3, 3)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+
+[node name="DamageLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 129.0
+offset_top = 174.0
+offset_right = 379.0
+offset_bottom = 194.0
+scale = Vector2(2, 2)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14

@@ -1,0 +1,10 @@
+[gd_resource type="FontVariation" load_steps=2 format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/honk/honk.ttf" id="1_honk"]
+
+[resource]
+base_font = ExtResource("1_honk")
+variation_opentype = {
+1297044038: 15.0,
+1397247054: 50.0
+}

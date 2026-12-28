@@ -1,0 +1,7 @@
+var R,BK=pal('24121f 3b1d2c 5a2f3b 7f4a4c a56a5e'),BL=pal('7c1f5c a8327a cf4f97 ea78b2 f9a5cb ffcfe0 fff0f4'),G=pal('1b4a45 27664a 3f8f4c 6cba50 a5de5c ddf58e'),WD=pal('4a2236 7d3440 b0503f dc7c4c f8b06c ffd9a0'),WR=pal('1f3f73 285a8c 3479a5 4e9dbd 7cc0d2 b5e0e4'),PK=pal('b2558f d983b4 f5b3d3');
+function wood(b,x0,y0,x1,y1,w0,w1,bend,p){p=p||BK;var n=Math.ceil(Math.hypot(x1-x0,y1-y0)*2);for(var i=0;i<=n;i++){var t=i/n,x=x0+(x1-x0)*t+Math.sin(t*Math.PI)*bend,y=y0+(y1-y0)*t,w=w0+(w1-w0)*t;for(var a=-w;a<=w;a+=.5)b.set(x+a,y,tone(p,.55-a/w*.5+(noise((x+a)/2,y/6,7)-.5)*.5,Math.round(x+a),Math.round(y),.5))}}
+// Bambú que impulsa: quieto, aplastado y estirado.
+function spring(b,cx,by,h,wd){[[cx,1]].forEach(function(p){var g=pal('1c4a44 2f7358 56a266 93cf78 d3f0a0'),x0=p[0],d=p[1];
+ [0,1].forEach(function(o){for(var i=0;i<=200;i++){var t=i/200,a=Math.PI*(1-t),k=Math.sin(a),x=x0+Math.cos(a)*wd,y=by-Math.pow(k,.8)*h,r=o?3.2:4.4;for(var v=-5;v<=5;v++)for(var w=-5;w<=5;w++)if(w*w+v*v<=r*r&&y+v<by+1){var nd=i%33;b.set(x+w,y+v,!o?hex('12332f'):nd<3?g[4]:nd<5?g[1]:v<-1?hex('f0f7a8'):v>1||w>1?hex('4f9a3c'):hex('a5de5c'))}}});
+ for(var i,k=0;k<4;k++)for(i=0;i<9;i++){var s=k<2?-1:1,lx=x0+s*(wd-4+i),ly=by-8-(k%2)*6-i*(k%2?.7:.2)+i*i*.07;b.set(lx,ly,G[3+(i+k)%2]);if(i>1&&i<7)b.set(lx,ly+1,G[2])}})}
+[[21,19],[10,23],[29,16]].forEach(function(p,f){var b=new Buf();spring(b,32,40,p[0],p[1]);spr.layer(0).cel(f).image.putImageData(b.d)});spr.saveAs(OUT,true);

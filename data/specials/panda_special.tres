@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="FanData" format=3]
+
+[ext_resource type="Script" path="res://src/simulation/fan_data.gd" id="1_special"]
+
+[resource]
+script = ExtResource("1_special")
+damage = 30
+startup_steps = 10
+knockback = 120
+stun_steps = 18
+recovery_steps = 20

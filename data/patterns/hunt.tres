@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SongPattern" format=3]
+
+[ext_resource type="Script" path="res://src/simulation/song_pattern.gd" id="1_pattern"]
+[ext_resource type="Resource" path="res://data/characters/eagle.tres" id="2_eagle"]
+
+[resource]
+script = ExtResource("1_pattern")
+title = "CAZA DEL ALBA"
+character = ExtResource("2_eagle")
+notes = Array[int]([0, 2, 3, 4, 6])
+bonus_damage = 25
+effect = 3

@@ -1,0 +1,194 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/main_menu.gd" id="1_menu"]
+[ext_resource type="Script" path="res://src/ui/menu_option.gd" id="2_option"]
+[ext_resource type="Script" path="res://src/rhythm/conductor.gd" id="3_conductor"]
+[ext_resource type="Theme" path="res://src/ui/menu_options.tres" id="23_theme"]
+[ext_resource type="Script" path="res://src/rhythm/song_data.gd" id="5_song"]
+[ext_resource type="Resource" path="res://data/songs/steel_resolve.tres" id="20_steel_resolve"]
+[ext_resource type="Resource" path="res://data/songs/cerezos_y_bambu.tres" id="21_cerezos_y_bambu"]
+[ext_resource type="Resource" path="res://data/songs/rapid_response.tres" id="22_rapid_response"]
+[ext_resource type="Shader" path="res://src/ui/light_reveal.gdshader" id="6_reveal"]
+[ext_resource type="Shader" path="res://src/ui/menu_option.gdshader" id="7_option"]
+[ext_resource type="Script" path="res://src/ui/background/menu_background.gd" id="8_background"]
+[ext_resource type="Texture2D" path="res://assets/menu/title.png" id="9_title"]
+[ext_resource type="Texture2D" path="res://assets/menu/title_neon.png" id="10_neon"]
+[ext_resource type="PackedScene" path="res://src/ui/settings/settings_menu.tscn" id="settings"]
+
+[sub_resource type="ShaderMaterial" id="Material_title"]
+shader = ExtResource("6_reveal")
+shader_parameter/light = 0.0
+shader_parameter/boost = 0.0
+shader_parameter/dark_shadow = Color(0, 0, 0, 1)
+shader_parameter/dark_highlight = Color(0.2706, 0.2706, 0.2706, 1)
+
+[sub_resource type="ShaderMaterial" id="Material_unavailable"]
+shader = ExtResource("7_option")
+shader_parameter/available = false
+shader_parameter/brightness = 0.5
+
+[sub_resource type="ShaderMaterial" id="Material_mode"]
+shader = ExtResource("7_option")
+shader_parameter/available = true
+shader_parameter/red = true
+shader_parameter/brightness = 1.0
+
+[sub_resource type="ShaderMaterial" id="Material_available"]
+shader = ExtResource("7_option")
+shader_parameter/available = true
+shader_parameter/brightness = 1.0
+
+[node name="MainMenu" type="Control"]
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+songs = Array[ExtResource("5_song")]([ExtResource("20_steel_resolve"), ExtResource("21_cerezos_y_bambu"), ExtResource("22_rapid_response")])
+backgrounds = Array[String](["res://data/menu_backgrounds/classic.tres", "res://data/menu_backgrounds/lava.tres", "res://data/menu_backgrounds/cherry.tres", "res://data/menu_backgrounds/farm_duel.tres", "res://data/menu_backgrounds/sky.tres", "res://data/menu_backgrounds/farm.tres"])
+
+[node name="Background" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("8_background")
+
+[node name="Shade" type="ColorRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
+
+[node name="Title" type="TextureRect" parent="."]
+unique_name_in_owner = true
+material = SubResource("Material_title")
+layout_mode = 0
+offset_left = 3.0
+offset_top = 12.0
+offset_right = 1425.0
+offset_bottom = 240.0
+pivot_offset = Vector2(356, 114)
+mouse_filter = 2
+texture = ExtResource("9_title")
+expand_mode = 1
+
+[node name="TitleNeon" type="TextureRect" parent="Title"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("10_neon")
+expand_mode = 1
+
+[node name="Options" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -30.0
+offset_top = -70.0
+offset_right = -30.0
+offset_bottom = -70.0
+grow_horizontal = 0
+grow_vertical = 0
+theme = ExtResource("23_theme")
+
+[node name="VersusOption" type="Button" parent="Options"]
+unique_name_in_owner = true
+material = SubResource("Material_available")
+layout_mode = 0
+text = "COMBATE 1VS1"
+script = ExtResource("2_option")
+
+[node name="MusicalOption" type="Button" parent="Options"]
+unique_name_in_owner = true
+visible = false
+material = SubResource("Material_mode")
+layout_mode = 0
+text = "MUSICAL"
+script = ExtResource("2_option")
+
+[node name="FreeOption" type="Button" parent="Options"]
+unique_name_in_owner = true
+visible = false
+material = SubResource("Material_mode")
+layout_mode = 0
+text = "LIBRE"
+script = ExtResource("2_option")
+
+[node name="PracticeOption" type="Button" parent="Options"]
+unique_name_in_owner = true
+visible = false
+material = SubResource("Material_mode")
+layout_mode = 0
+text = "PRÁCTICA"
+script = ExtResource("2_option")
+
+[node name="TutorialOption" type="Button" parent="Options"]
+unique_name_in_owner = true
+material = SubResource("Material_available")
+layout_mode = 0
+text = "CÓMO JUGAR"
+script = ExtResource("2_option")
+
+[node name="OnlineOption" type="Button" parent="Options"]
+material = SubResource("Material_unavailable")
+layout_mode = 0
+text = "ONLINE"
+script = ExtResource("2_option")
+
+[node name="StoryOption" type="Button" parent="Options"]
+material = SubResource("Material_unavailable")
+layout_mode = 0
+text = "HISTORIA"
+script = ExtResource("2_option")
+
+[node name="CustomizeOption" type="Button" parent="Options"]
+material = SubResource("Material_unavailable")
+layout_mode = 0
+text = "PERSONALIZAR"
+script = ExtResource("2_option")
+
+[node name="SettingsOption" type="Button" parent="Options"]
+unique_name_in_owner = true
+material = SubResource("Material_available")
+layout_mode = 0
+text = "CONFIGURACIÓN"
+script = ExtResource("2_option")
+
+[node name="QuitOption" type="Button" parent="Options"]
+unique_name_in_owner = true
+material = SubResource("Material_available")
+layout_mode = 0
+text = "SALIR"
+script = ExtResource("2_option")
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+bus = &"Music"
+volume_db = -6.0
+script = ExtResource("3_conductor")
+
+[node name="SettingsMenu" parent="." instance=ExtResource("settings")]
+unique_name_in_owner = true
+layout_mode = 1

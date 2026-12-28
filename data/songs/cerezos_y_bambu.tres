@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SongData" format=3]
+
+[ext_resource type="Script" path="res://src/rhythm/song_data.gd" id="1_song"]
+[ext_resource type="AudioStream" path="res://assets/music/cerezos_y_bambu.ogg" id="2_stream"]
+[ext_resource type="AudioStream" path="res://assets/music/cerezos_y_bambu_clash.ogg" id="3_clash"]
+
+[resource]
+script = ExtResource("1_song")
+stream = ExtResource("2_stream")
+clash_stream = ExtResource("3_clash")
+bpm = 150.0
+first_beat = 0.281
+fight_beat = 34
+intense_parts = Array[Vector2i]([Vector2i(34, 58), Vector2i(66, 98), Vector2i(106, 122), Vector2i(130, 162)])
