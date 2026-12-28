@@ -7,8 +7,10 @@ signal closed
 const CALIBRATION_STEP_MS := 5
 const FULL_TEXT := "COMPLETA"
 const WINDOW_TEXT := "VENTANA"
-const HINT := "CAMBIAR: A D O FLECHAS     VOLVER: ESC"
-const CALIBRATION_HINT := "CAMBIAR: A D O FLECHAS     HACER LA PRUEBA: ENTER     VOLVER: ESC"
+const HINT := "CAMBIAR: {move_left} {move_right}     VOLVER: {cancel}"
+const CALIBRATION_HINT := (
+	"CAMBIAR: {move_left} {move_right}" + "     HACER LA PRUEBA: {accept}     VOLVER: {cancel}"
+)
 
 @onready var _main: Control = %SettingsMain
 @onready var _list: OptionList = %SettingsList
@@ -16,6 +18,10 @@ const CALIBRATION_HINT := "CAMBIAR: A D O FLECHAS     HACER LA PRUEBA: ENTER    
 @onready var _screen: SettingOption = %ScreenOption
 @onready var _calibration: SettingOption = %CalibrationOption
 @onready var _calibration_screen: CalibrationScreen = %Calibration
+@onready var _controls: MenuOption = %ControlsOption
+@onready var _controls_screen: ControlsScreen = %Controls
+@onready var _accessibility: MenuOption = %AccessibilityOption
+@onready var _accessibility_screen: AccessibilityScreen = %Accessibility
 @onready var _volumes: Dictionary[StringName, SettingOption] = {
 	&"Master": %MasterOption,
 	&"Music": %MusicOption,
@@ -30,10 +36,15 @@ func _ready() -> void:
 	_screen.stepped.connect(_switch_screen.unbind(1))
 	_screen.pressed.connect(_switch_screen)
 	_calibration.stepped.connect(_step_calibration)
-	_calibration.pressed.connect(_open_calibration)
-	_calibration.focus_entered.connect(_hint.set_text.bind(CALIBRATION_HINT))
-	_calibration.focus_exited.connect(_hint.set_text.bind(HINT))
-	_calibration_screen.closed.connect(_close_calibration)
+	_calibration.pressed.connect(_open_screen.bind(_calibration_screen))
+	_calibration.focus_entered.connect(_show_hint)
+	_calibration.focus_exited.connect(_show_hint)
+	_calibration_screen.closed.connect(_close_screen.bind(_calibration))
+	_controls.pressed.connect(_open_screen.bind(_controls_screen))
+	_controls_screen.closed.connect(_close_screen.bind(_controls))
+	_accessibility.pressed.connect(_open_screen.bind(_accessibility_screen))
+	_accessibility_screen.closed.connect(_close_screen.bind(_accessibility))
+	Controls.changed.connect(_show_hint)
 	(%SettingsBackOption as Button).pressed.connect(close)
 	hide()
 
@@ -48,7 +59,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func open() -> void:
 	show()
 	_main.show()
-	_hint.text = HINT
+	_show_hint()
 	_show_values()
 	_list.open()
 
@@ -61,6 +72,14 @@ func close() -> void:
 ## With its sign, except for zero.
 static func get_calibration_text(milliseconds: int) -> String:
 	return ("%+d MS" if milliseconds else "%d MS") % milliseconds
+
+
+static func get_switch_text(is_on: bool) -> String:
+	return "SÍ" if is_on else "NO"
+
+
+func _show_hint() -> void:
+	_hint.text = Controls.fill(CALIBRATION_HINT if _calibration.has_focus() else HINT)
 
 
 func _show_values() -> void:
@@ -92,12 +111,13 @@ func _step_calibration(direction: int) -> void:
 	_show_values()
 
 
-func _open_calibration() -> void:
+## [param screen] is the one of the calibration, the controls or the accessibility.
+func _open_screen(screen: Control) -> void:
 	_main.hide()
-	_calibration_screen.open()
+	screen.call(&"open")
 
 
-func _close_calibration() -> void:
+func _close_screen(option: MenuOption) -> void:
 	_main.show()
 	_show_values()
-	_calibration.grab_focus_quietly()
+	option.grab_focus_quietly()

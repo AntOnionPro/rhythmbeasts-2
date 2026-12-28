@@ -185,6 +185,7 @@ func _light_up(song_position: float, beat_position: float) -> void:
 	# Strongest on the beat, gone before the next one.
 	var pulse := pow(1.0 - fposmod(beat_position, 1.0), 3.0)
 	var boost := pulse * BEAT_BOOST + _timeline.get_flash(song_position) * FLASH_BOOST
+	boost *= Settings.get_flash_strength()
 
 	for item: TextureRect in [_background, _title]:
 		(item.material as ShaderMaterial).set_shader_parameter("light", light)

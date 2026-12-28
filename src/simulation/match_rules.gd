@@ -34,6 +34,9 @@ func advance(state: FightState) -> Array[FightEvent]:
 				fighter.meter = mini(fighter.meter + TRAINING_METER, SpecialMove.FULL)
 		return []
 
+	if state.clash.is_active:
+		# The time waits.
+		return []
 	state.phase_steps = maxi(state.phase_steps - 1, 0)
 	match state.phase:
 		FightState.Phase.INTRO:
@@ -108,5 +111,6 @@ func _start_round(state: FightState) -> void:
 	state.spring_steps.clear()
 	state.hay_beats.clear()
 	state.burst_steps = 0
+	state.clash = ClashState.new()
 	FloorFlames.stop(state)
 	PetalDance.stop(state)

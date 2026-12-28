@@ -5,6 +5,9 @@
 [ext_resource type="Script" path="res://src/ui/settings/calibration_screen.gd" id="calibration"]
 [ext_resource type="Script" path="res://src/rhythm/conductor.gd" id="conductor"]
 [ext_resource type="AudioStream" path="res://assets/sounds/calibration.wav" id="beat"]
+[ext_resource type="Script" path="res://src/ui/settings/control_option.gd" id="control"]
+[ext_resource type="Script" path="res://src/ui/settings/controls_screen.gd" id="controls"]
+[ext_resource type="Script" path="res://src/ui/settings/accessibility_screen.gd" id="accessibility"]
 [ext_resource type="FontFile" path="res://assets/fonts/menu/menu_font.fnt" id="font"]
 [ext_resource type="Theme" path="res://src/ui/menu_options.tres" id="theme"]
 [ext_resource type="Script" path="res://src/ui/option_list.gd" id="options"]
@@ -76,6 +79,7 @@ offset_bottom = 324.0
 mouse_filter = 2
 theme = ExtResource("theme")
 script = ExtResource("options")
+spacing = 76.0
 
 [node name="MasterOption" type="Button" parent="SettingsMain/SettingsList"]
 unique_name_in_owner = true
@@ -111,6 +115,20 @@ material = SubResource("option")
 layout_mode = 0
 text = "CALIBRACIÓN"
 script = ExtResource("setting")
+
+[node name="ControlsOption" type="Button" parent="SettingsMain/SettingsList"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "CONTROLES"
+script = ExtResource("option_script")
+
+[node name="AccessibilityOption" type="Button" parent="SettingsMain/SettingsList"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "ACCESIBILIDAD"
+script = ExtResource("option_script")
 
 [node name="SettingsBackOption" type="Button" parent="SettingsMain/SettingsList"]
 unique_name_in_owner = true
@@ -285,3 +303,255 @@ script = ExtResource("option_script")
 unique_name_in_owner = true
 stream = ExtResource("beat")
 script = ExtResource("conductor")
+
+[node name="Controls" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("controls")
+
+[node name="ControlsTitle" type="Label" parent="Controls"]
+unique_name_in_owner = true
+material = SubResource("golden")
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -840.0
+offset_top = -480.0
+offset_right = -600.0
+offset_bottom = -460.0
+scale = Vector2(7, 7)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+text = "CONTROLES"
+horizontal_alignment = 1
+
+[node name="ControlsList" type="Control" parent="Controls"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = -300.0
+offset_right = 400.0
+offset_bottom = 444.0
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("options")
+spacing = 62.0
+
+[node name="MoveLeftOption" type="Button" parent="Controls/ControlsList"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = ""
+script = ExtResource("control")
+action = &"move_left"
+
+[node name="MoveRightOption" type="Button" parent="Controls/ControlsList"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = ""
+script = ExtResource("control")
+action = &"move_right"
+
+[node name="JumpOption" type="Button" parent="Controls/ControlsList"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = ""
+script = ExtResource("control")
+action = &"jump"
+
+[node name="MoveDownOption" type="Button" parent="Controls/ControlsList"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = ""
+script = ExtResource("control")
+action = &"move_down"
+
+[node name="Attack1Option" type="Button" parent="Controls/ControlsList"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = ""
+script = ExtResource("control")
+action = &"attack_1"
+
+[node name="Attack2Option" type="Button" parent="Controls/ControlsList"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = ""
+script = ExtResource("control")
+action = &"attack_2"
+
+[node name="Attack3Option" type="Button" parent="Controls/ControlsList"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = ""
+script = ExtResource("control")
+action = &"attack_3"
+
+[node name="Attack3OtherOption" type="Button" parent="Controls/ControlsList"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = ""
+script = ExtResource("control")
+action = &"attack_3_other"
+
+[node name="BlockOption" type="Button" parent="Controls/ControlsList"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = ""
+script = ExtResource("control")
+action = &"block"
+
+[node name="VibrationOption" type="Button" parent="Controls/ControlsList"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "VIBRACIÓN"
+script = ExtResource("setting")
+
+[node name="ControlsResetOption" type="Button" parent="Controls/ControlsList"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "RESTAURAR"
+script = ExtResource("option_script")
+
+[node name="ControlsBackOption" type="Button" parent="Controls/ControlsList"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "VOLVER"
+script = ExtResource("option_script")
+
+[node name="ControlsHint" type="Label" parent="Controls"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -920.0
+offset_top = -80.0
+offset_right = 0.0
+offset_bottom = -60.0
+scale = Vector2(2, 2)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+
+[node name="Accessibility" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("accessibility")
+
+[node name="AccessibilityTitle" type="Label" parent="Accessibility"]
+unique_name_in_owner = true
+material = SubResource("golden")
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -840.0
+offset_top = -420.0
+offset_right = -600.0
+offset_bottom = -400.0
+scale = Vector2(7, 7)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+text = "ACCESIBILIDAD"
+horizontal_alignment = 1
+
+[node name="AccessibilityList" type="Control" parent="Accessibility"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = -160.0
+offset_right = 400.0
+offset_bottom = 260.0
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("options")
+spacing = 84.0
+
+[node name="FlashesOption" type="Button" parent="Accessibility/AccessibilityList"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "DESTELLOS"
+script = ExtResource("setting")
+
+[node name="ShakeOption" type="Button" parent="Accessibility/AccessibilityList"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "SACUDIDA"
+script = ExtResource("setting")
+
+[node name="ColorsOption" type="Button" parent="Accessibility/AccessibilityList"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "COLORES"
+script = ExtResource("setting")
+
+[node name="RhythmOption" type="Button" parent="Accessibility/AccessibilityList"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "RITMO VISUAL"
+script = ExtResource("setting")
+
+[node name="AccessibilityBackOption" type="Button" parent="Accessibility/AccessibilityList"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "VOLVER"
+script = ExtResource("option_script")
+
+[node name="AccessibilityHint" type="Label" parent="Accessibility"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -920.0
+offset_top = -80.0
+offset_right = 0.0
+offset_bottom = -60.0
+scale = Vector2(2, 2)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1

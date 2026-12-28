@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://src/comic/comic_effects.gd" id="effects"]
 [ext_resource type="Script" path="res://src/comic/comic_bubble.gd" id="bubble"]
 [ext_resource type="Script" path="res://src/comic/comic_start.gd" id="start"]
+[ext_resource type="Script" path="res://src/comic/comic_clash.gd" id="clash"]
+[ext_resource type="Shader" path="res://src/comic/comic_lines.gdshader" id="light_lines"]
 [ext_resource type="Script" path="res://src/comic/comic_finish.gd" id="finish"]
 [ext_resource type="Script" path="res://src/comic/comic_phrase.gd" id="phrase"]
 [ext_resource type="Script" path="res://src/comic/comic_winner.gd" id="winner"]
@@ -21,6 +23,9 @@
 [ext_resource type="Resource" path="res://data/comic/taunt_2.tres" id="l_taunt_2"]
 [ext_resource type="Resource" path="res://data/comic/taunt_small.tres" id="l_taunt_small"]
 
+[sub_resource type="ShaderMaterial" id="m_lines"]
+shader = ExtResource("light_lines")
+
 [sub_resource type="ShaderMaterial" id="m_win"]
 shader = ExtResource("tones")
 
@@ -38,6 +43,17 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("effects")
+
+[node name="Clash" type="Control" parent="."]
+unique_name_in_owner = true
+material = SubResource("m_lines")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("clash")
+lines = ExtResource("t_lines")
 
 [node name="Start" type="Control" parent="."]
 unique_name_in_owner = true

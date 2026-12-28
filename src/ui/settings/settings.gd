@@ -10,6 +10,8 @@ const DIFFICULTIES: Array[DifficultyData] = [
 	preload("res://data/difficulties/hard.tres"),
 ]
 const NORMAL := 1
+## How much each choice of [member flashes] leaves of them.
+const FLASH_STRENGTHS: Array[float] = [1.0, 0.4, 0.0]
 const DEFAULT_PATH := "user://settings.json"
 
 ## The tests use another one.
@@ -24,6 +26,13 @@ var calibration_ms := 0
 var difficulty := NORMAL
 ## Titles of the combos of the songs that the player has done.
 var known_patterns: Array[String] = []
+var has_vibration := true
+## Index of [constant FLASH_STRENGTHS].
+var flashes := 0
+var has_shake := true
+## Colors that can be told apart with color blindness.
+var has_safe_colors := false
+var has_big_rhythm := false
 
 
 func _ready() -> void:
@@ -58,6 +67,28 @@ func add_known_pattern(title: String) -> void:
 		_save()
 
 
+## For the ones that nothing else has to know when they change.
+func change(setting: StringName, value: Variant) -> void:
+	set(setting, value)
+	_save()
+
+
+## Returns the action that had that key or button before, if there was one.
+func set_control(action: StringName, code: int, for_pad: bool) -> StringName:
+	var other := Controls.bind(action, code, for_pad)
+	_save()
+	return other
+
+
+func reset_controls() -> void:
+	Controls.reset()
+	_save()
+
+
+func get_flash_strength() -> float:
+	return FLASH_STRENGTHS[flashes]
+
+
 func get_difficulty() -> DifficultyData:
 	return DIFFICULTIES[difficulty]
 
@@ -76,7 +107,13 @@ func restore() -> void:
 	if saved.get("known_patterns") is Array:
 		for title: Variant in saved["known_patterns"]:
 			known_patterns.append(str(title))
-	is_fullscreen = saved.get("fullscreen") is bool and saved["fullscreen"]
+	has_vibration = _get_switch(saved, "vibration", true)
+	has_shake = _get_switch(saved, "shake", true)
+	has_safe_colors = _get_switch(saved, "safe_colors", false)
+	has_big_rhythm = _get_switch(saved, "big_rhythm", false)
+	flashes = clampi(_get_number(saved, "flashes", 0), 0, FLASH_STRENGTHS.size() - 1)
+	Controls.restore(saved.get("controls"))
+	is_fullscreen = _get_switch(saved, "fullscreen", false)
 	if is_fullscreen:
 		get_window().mode = Window.MODE_FULLSCREEN
 
@@ -94,6 +131,12 @@ func _save() -> void:
 		"fullscreen": is_fullscreen,
 		"difficulty": difficulty,
 		"known_patterns": known_patterns,
+		"vibration": has_vibration,
+		"flashes": flashes,
+		"shake": has_shake,
+		"safe_colors": has_safe_colors,
+		"big_rhythm": has_big_rhythm,
+		"controls": Controls.save(),
 	}
 	for bus in volumes:
 		values[bus.to_lower() + "_volume"] = volumes[bus]
@@ -114,3 +157,7 @@ func _read() -> Dictionary:
 ## Every number of a JSON is a float.
 func _get_number(saved: Dictionary, key: String, default: int) -> int:
 	return roundi(saved[key]) if saved.get(key) is float else default
+
+
+func _get_switch(saved: Dictionary, key: String, default: bool) -> bool:
+	return saved[key] if saved.get(key) is bool else default

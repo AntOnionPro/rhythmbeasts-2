@@ -107,7 +107,8 @@ func test_blocking_and_the_special_move() -> void:
 
 func test_the_texts_fit() -> void:
 	for step: Tutorial.Step in Tutorial.GOALS:
-		for text: String in [Tutorial.TEXTS[step], Tutorial.KEYS[step]]:
+		for text: String in [Tutorial.TEXTS[step], Controls.fill(Tutorial.KEYS[step])]:
+			assert_eq(TutorialPanel.get_fitting_scale(text), TutorialPanel.TEXT_SCALE, text)
 			var width := MenuText.get_width(text, TutorialPanel.TEXT_SCALE)
 			assert_lt(width, TutorialPanel.SIZE.x - TutorialPanel.COUNT_WIDTH * 2.0, text)
 			for letter in text:

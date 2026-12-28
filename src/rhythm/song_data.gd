@@ -3,6 +3,9 @@ extends Resource
 ## A song and the moments of it that the fight needs.
 
 @export var stream: AudioStream
+## Build up of the clash, with the same BPM and [constant Clash.BEATS] beats. Without it, the song
+## goes on.
+@export var clash_stream: AudioStream
 @export var bpm := 120.0
 ## Second of the song where the first beat falls.
 @export var first_beat := 0.0

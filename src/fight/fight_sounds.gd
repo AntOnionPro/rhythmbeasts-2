@@ -106,7 +106,9 @@ func _add_fan(found: Array[SoundData], before: FanState.Status, after: FanState.
 func _get_event_sound(event: FightEvent, state: FightState, stage: StageView) -> SoundData:
 	var sound: SoundData
 	match event.type:
-		FightEvent.Type.HIT:
+		FightEvent.Type.CLASH_END:
+			sound = guard_break
+		FightEvent.Type.HIT, FightEvent.Type.CLASH_HIT:
 			sound = weak_hit if event.is_weak else _get_of_attack(hits, event.attack)
 		FightEvent.Type.PETALS:
 			sound = _get_of_attack(hits, FanMove.ATTACK)

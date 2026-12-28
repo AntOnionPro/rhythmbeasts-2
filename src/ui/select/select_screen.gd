@@ -20,8 +20,11 @@ const TITLES: Dictionary[Phase, String] = {
 	Phase.STAGE: "ELIGE EL ESCENARIO",
 	Phase.READY: "",
 }
-const HINT := "MOVER: A D    ELEGIR: J    VOLVER: ESC"
-const RIVAL_HINT := "MOVER: A D    DIFICULTAD: W S\nELEGIR: J    VOLVER: ESC"
+const HINT := "MOVER: {move_left} {move_right}    ELEGIR: {accept}    VOLVER: {cancel}"
+const RIVAL_HINT := (
+	"MOVER: {move_left} {move_right}    DIFICULTAD: {up} {move_down}\n"
+	+ "ELEGIR: {accept}    VOLVER: {cancel}"
+)
 ## The one with two lines starts higher.
 const HINT_Y := 1030.0
 const RIVAL_HINT_Y := 994.0
@@ -109,6 +112,7 @@ func _ready() -> void:
 		row.colors = CURSOR_COLORS
 		row.hovered.connect(_point_at)
 		row.chosen.connect(_click)
+	Controls.changed.connect(_show_hint)
 	_difficulty.picked.connect(_set_difficulty)
 	_music.set_song(song)
 	_music.play_from_beat(song.intense_parts[0].x if song.intense_parts else 0)
@@ -133,17 +137,17 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	var is_handled := true
-	if event.is_action_pressed(&"ui_left", true) or event.is_action_pressed(&"move_left", true):
+	if Controls.is_menu_pressed(event, &"ui_left", &"move_left", true):
 		_step(-1)
-	elif event.is_action_pressed(&"ui_right", true) or event.is_action_pressed(&"move_right", true):
+	elif Controls.is_menu_pressed(event, &"ui_right", &"move_right", true):
 		_step(1)
-	elif event.is_action_pressed(&"ui_accept") or event.is_action_pressed(&"attack_1"):
+	elif Controls.is_menu_pressed(event, &"ui_accept", &"attack_1"):
 		_choose()
 	elif event.is_action_pressed(&"ui_cancel"):
 		_go_back()
-	elif event.is_action_pressed(&"ui_up") or event.is_action_pressed(&"jump"):
+	elif Controls.is_menu_pressed(event, &"ui_up", &"jump"):
 		_set_difficulty(Settings.difficulty + 1)
-	elif event.is_action_pressed(&"ui_down") or event.is_action_pressed(&"move_down"):
+	elif Controls.is_menu_pressed(event, &"ui_down", &"move_down"):
 		_set_difficulty(Settings.difficulty - 1)
 	else:
 		is_handled = false
@@ -368,7 +372,7 @@ func _open_phase(next: Phase, index: int) -> void:
 	_info.visible = phase in [Phase.PLAYER, Phase.RIVAL]
 	_versus.visible = false
 	_hint.visible = _is_choosing()
-	_hint.text = RIVAL_HINT if phase == Phase.RIVAL else HINT
+	_show_hint()
 	_hint.position.y = RIVAL_HINT_Y if phase == Phase.RIVAL else HINT_Y
 	_difficulty.visible = phase == Phase.RIVAL
 	_rival_tag.visible = phase != Phase.RIVAL
@@ -397,9 +401,13 @@ func _scale_name(amount: float, side: int) -> void:
 	label.position = _name_homes[side] + label.size * NAME_SCALE * (1.0 - amount) / 2.0
 
 
+func _show_hint() -> void:
+	_hint.text = Controls.fill(RIVAL_HINT if phase == Phase.RIVAL else HINT)
+
+
 func _flash_screen(color: Color) -> void:
 	_flash.color = color
-	_flash.modulate.a = FLASH_ALPHA
+	_flash.modulate.a = FLASH_ALPHA * Settings.get_flash_strength()
 	create_tween().tween_property(_flash, "modulate:a", 0.0, FLASH_TIME)
 
 
@@ -491,14 +499,14 @@ func _stop_animation() -> void:
 
 func _shake_panel(delta: float) -> void:
 	_hit_shake = maxf(_hit_shake - delta / HIT_SHAKE_TIME, 0.0)
-	var reach := _hit_shake * _hit_shake * _hit_shake_distance
+	var reach := _hit_shake * _hit_shake * _hit_shake_distance * float(Settings.has_shake)
 	var offset := Vector2(randf_range(-reach, reach), randf_range(-reach, reach)).snappedf(3.0)
 	_characters_panel.position = Vector2(_panel_home, 0) + offset
 
 
 ## What is locked cannot be chosen.
 func _shake(row: Control) -> void:
-	if row.has_meta(&"shake"):
+	if row.has_meta(&"shake") or not Settings.has_shake:
 		return
 	row.set_meta(&"shake", true)
 	var home := row.position.x

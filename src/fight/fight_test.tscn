@@ -18,6 +18,8 @@
 [ext_resource type="FontFile" path="res://assets/fonts/menu/menu_font.fnt" id="font"]
 [ext_resource type="Theme" path="res://src/ui/menu_options.tres" id="theme"]
 [ext_resource type="Script" path="res://src/ui/option_list.gd" id="options"]
+[ext_resource type="Script" path="res://src/fight/clash_panel.gd" id="clash_panel"]
+[ext_resource type="Script" path="res://src/fight/beat_pulse.gd" id="beat_pulse"]
 [ext_resource type="Script" path="res://src/fight/tutorial_panel.gd" id="tutorial_panel"]
 [ext_resource type="Script" path="res://src/ui/menu_option.gd" id="option_script"]
 [ext_resource type="Shader" path="res://src/ui/menu_option.gdshader" id="option_shader"]
@@ -142,6 +144,11 @@ bus = &"Music"
 volume_db = -6.0
 script = ExtResource("2_conductor")
 
+[node name="ClashMusic" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+bus = &"Music"
+volume_db = -6.0
+
 [node name="Sounds" type="Node" parent="."]
 unique_name_in_owner = true
 script = ExtResource("sounds")
@@ -232,8 +239,30 @@ offset_left = -270.0
 offset_top = 138.0
 offset_right = 270.0
 offset_bottom = 252.0
+pivot_offset = Vector2(270, 0)
 mouse_filter = 2
 script = ExtResource("6_meter")
+
+[node name="BeatPulse" type="Control" parent="Screen/Hud"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("beat_pulse")
+
+[node name="ClashPanel" type="Control" parent="Screen/Hud"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 260.0
+offset_bottom = 520.0
+mouse_filter = 2
+script = ExtResource("clash_panel")
 
 [node name="PatternGuide" type="Control" parent="Screen/Hud"]
 unique_name_in_owner = true
@@ -311,7 +340,6 @@ scale = Vector2(2, 2)
 theme_override_constants/line_spacing = 0
 theme_override_fonts/font = ExtResource("font")
 theme_override_font_sizes/font_size = 14
-text = "MOVERSE: A D    CORRER: DOBLE TOQUE    SALTAR: W    BAJAR: S"
 horizontal_alignment = 1
 
 [node name="AttacksLabel" type="Label" parent="Screen/Hud/Practice"]
@@ -329,7 +357,6 @@ scale = Vector2(2, 2)
 theme_override_constants/line_spacing = 0
 theme_override_fonts/font = ExtResource("font")
 theme_override_font_sizes/font_size = 14
-text = "GOLPES: J I    ESPECIAL: O K    BLOQUEAR: P    REINICIAR: F4    CAJAS: F5"
 horizontal_alignment = 1
 
 [node name="MatchHud" type="Control" parent="Screen/Hud"]

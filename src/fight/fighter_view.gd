@@ -62,7 +62,7 @@ func flash(flash_color: Color, time := FLASH_TIME) -> void:
 
 
 func _set_flash(flash_color: Color) -> void:
-	_flash_color = flash_color
+	_flash_color = Color(flash_color, flash_color.a * Settings.get_flash_strength())
 	if skin:
 		skin.set_flash(flash_color)
 

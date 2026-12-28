@@ -45,7 +45,7 @@ func _process(_delta: float) -> void:
 		return
 	var beat := _beat.get_beat_position()
 	if beat > CalibrationTest.LEAD_BEATS - 1:
-		_text.text = "¡PRESIONA J CON CADA PULSO!"
+		_text.text = Controls.fill("¡PRESIONA {attack_1} CON CADA PULSO!")
 	var last := CalibrationTest.LEAD_BEATS + CalibrationTest.BEATS - 1
 	if beat >= last + LAST_PART or not _beat.playing:
 		_show_result()
@@ -54,14 +54,15 @@ func _process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if step == Step.CLOSED:
 		return
-	if event.is_action_pressed(&"ui_cancel"):
-		get_viewport().set_input_as_handled()
-		UiSounds.play(UiSounds.back)
-		close()
-	elif step == Step.LISTENING and _is_key(event):
+	# First, because the button to go back can also be the one of an attack.
+	if step == Step.LISTENING and _is_key(event):
 		get_viewport().set_input_as_handled()
 		if _test.add_press(_beat.get_song_position() * 1000.0):
 			queue_redraw()
+	elif event.is_action_pressed(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+		UiSounds.play(UiSounds.back)
+		close()
 
 
 func open() -> void:

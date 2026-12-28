@@ -56,6 +56,7 @@ var hunt_owner := NOBODY
 var hunt_damage := 0
 var hunt_steps := 0
 var hunt_has_hit := false
+var clash := ClashState.new()
 ## The same seed always gives the same luck.
 var random_seed := 1
 
@@ -106,6 +107,7 @@ func copy() -> FightState:
 	other.hunt_damage = hunt_damage
 	other.hunt_steps = hunt_steps
 	other.hunt_has_hit = hunt_has_hit
+	other.clash = clash.copy()
 	other.random_seed = random_seed
 	for fighter in fighters:
 		other.fighters.append(fighter.copy())
@@ -125,6 +127,7 @@ func to_array() -> Array:
 	values.append_array([dance_beats, dance_owner, dance_damage])
 	values.append(gusts.map(func(gust: PetalGust) -> Array: return gust.to_array()))
 	values.append_array([hunt_beats, hunt_owner, hunt_damage, hunt_steps, hunt_has_hit])
+	values.append(clash.to_array())
 	for fighter in fighters:
 		values.append(fighter.to_array())
 	return values

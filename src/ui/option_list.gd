@@ -3,13 +3,13 @@ extends Control
 ## Options like the ones of the main menu, one under the other and centered. Each one is a bit
 ## greener than the one over it.
 
-const SPACING := 84.0
+@export var spacing := 84.0
 
 
 func _ready() -> void:
 	for i in get_child_count():
 		var option: MenuOption = get_child(i)
-		option.place_middle_at(Vector2(size.x / 2.0, i * SPACING))
+		option.place_middle_at(Vector2(size.x / 2.0, i * spacing))
 		option.set_tint(float(i) / maxi(get_child_count() - 1, 1))
 
 

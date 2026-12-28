@@ -9,6 +9,12 @@ const COLORS: Dictionary[BeatJudge.Timing, Color] = {
 	BeatJudge.Timing.ON_TIME: Color("5dff8f"),
 	BeatJudge.Timing.LATE: Color("ff8a4c"),
 }
+## Blue, yellow and orange, that are never mistaken.
+const SAFE_COLORS: Dictionary[BeatJudge.Timing, Color] = {
+	BeatJudge.Timing.EARLY: Color("56b4e9"),
+	BeatJudge.Timing.ON_TIME: Color("f0e442"),
+	BeatJudge.Timing.LATE: Color("e0660a"),
+}
 const TEXTS: Dictionary[BeatJudge.Timing, String] = {
 	BeatJudge.Timing.EARLY: "¡PRONTO!",
 	BeatJudge.Timing.ON_TIME: "¡A TIEMPO!",
@@ -31,6 +37,8 @@ const PAW_PIXEL := 6.0
 const PAW_PULSE := 3.0
 const TEXT_TIME := 0.6
 const TEXT_Y := 64.0
+const ARROW_GAP := 15.0
+const ARROW_STEPS := 4
 const HISTORY_RECT := Rect2(0, 84, 540, 27)
 
 var window_ms := 0
@@ -57,6 +65,10 @@ func add_hit(offset_ms: int, timing: BeatJudge.Timing) -> void:
 		_offsets.pop_front()
 	_last_timing = timing
 	_text_time = TEXT_TIME
+
+
+static func get_color(timing: BeatJudge.Timing) -> Color:
+	return SAFE_COLORS[timing] if Settings.has_safe_colors else COLORS[timing]
 
 
 func clear() -> void:
@@ -91,10 +103,26 @@ func _draw() -> void:
 			_draw_marks(half, HALF_COLOR, 15.0)
 	_draw_paw()
 	if _text_time > 0.0:
-		var text_color := Color(COLORS[_last_timing], minf(_text_time * 4.0, 1.0))
+		var text_color := Color(get_color(_last_timing), minf(_text_time * 4.0, 1.0))
 		MenuText.draw(self, TEXTS[_last_timing], Vector2(size.x / 2.0, TEXT_Y), 2.0, text_color)
+		_draw_side(text_color)
 	if shows_history:
 		_draw_history()
+
+
+## An arrow at the left of the text if it was early, or at its right if it was late.
+func _draw_side(arrow_color: Color) -> void:
+	if _last_timing == BeatJudge.Timing.ON_TIME:
+		return
+	var side := -1.0 if _last_timing == BeatJudge.Timing.EARLY else 1.0
+	var reach := MenuText.get_width(TEXTS[_last_timing], 2.0) / 2.0 + ARROW_GAP
+	var middle := Vector2(size.x / 2.0 + side * reach, TEXT_Y)
+	for i in ARROW_STEPS:
+		var height := PIXEL * 2.0 * (ARROW_STEPS - i)
+		var corner := middle + Vector2(side * i * PIXEL * 2.0 - PIXEL, -height)
+		var step := Rect2(corner, Vector2(PIXEL * 2.0, height * 2.0))
+		draw_rect(step.grow(PIXEL), DARK)
+		draw_rect(step, arrow_color)
 
 
 func _get_beat_width() -> float:
@@ -106,7 +134,7 @@ func _draw_window(inside: Rect2) -> void:
 	var reach := roundf(_get_beat_width() * window_ms / (range_ms * 2.0) / PIXEL) * PIXEL
 	var middle := inside.get_center().x
 	var window := Rect2(middle - reach, inside.position.y, reach * 2.0, inside.size.y)
-	draw_rect(window, Color(COLORS[BeatJudge.Timing.ON_TIME], 0.3))
+	draw_rect(window, Color(get_color(BeatJudge.Timing.ON_TIME), 0.3))
 
 
 ## One mark comes from each side. [param gap] is how much shorter than the track it is.
@@ -128,7 +156,7 @@ func _draw_paw() -> void:
 	var pixel := PAW_PIXEL + roundf(PAW_PULSE * pulse)
 	var paw_color := MARK_COLOR.lerp(BAR_COLOR, 0.4 + 0.6 * pulse)
 	if _text_time > 0.0:
-		paw_color = COLORS[_last_timing]
+		paw_color = get_color(_last_timing)
 	var corner := Vector2(size.x, TRACK_HEIGHT) / 2.0 - Paw.SIZE * pixel / 2.0
 	for offset: Vector2 in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]:
 		Paw.draw(self, corner + offset * PIXEL, pixel, DARK)
@@ -141,11 +169,11 @@ func _draw_history() -> void:
 	draw_rect(rect, Color(DARK, 0.75))
 	var window := rect.size.x * window_ms / range_ms
 	var window_rect := Rect2(rect.get_center().x - window / 2, rect.position.y, window, 27)
-	draw_rect(window_rect, Color(COLORS[BeatJudge.Timing.ON_TIME], 0.25))
+	draw_rect(window_rect, Color(get_color(BeatJudge.Timing.ON_TIME), 0.25))
 	_draw_hit(0, Color.WHITE, PIXEL)
 	for i in _offsets.size():
 		var newest := i == _offsets.size() - 1
-		var hit_color := COLORS[_last_timing] if newest else Color(1, 1, 1, 0.35)
+		var hit_color := get_color(_last_timing) if newest else Color(1, 1, 1, 0.35)
 		_draw_hit(_offsets[i], hit_color, PIXEL * (3.0 if newest else 1.0))
 
 

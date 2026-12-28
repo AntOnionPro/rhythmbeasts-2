@@ -172,7 +172,9 @@ func advance(
 	var events: Array[FightEvent] = []
 	state.step += 1
 	var fighting := state.is_fighting()
-	if not fighting:
+	var clash_commands := commands
+	var is_clashing := state.clash.is_active
+	if not fighting or is_clashing:
 		commands = [FighterCommand.new(), FighterCommand.new()]
 	if state.burst_steps:
 		state.burst_steps = (state.burst_steps + 1) % (PatternTracker.BURST_STEPS + 1)
@@ -182,6 +184,8 @@ func advance(
 		_update_timers(state.fighters[i])
 		if commands[i].attack:
 			events.append(_press_attack(i, state.fighters[i], commands[i]))
+		if is_clashing and clash_commands[i].attack:
+			_press_clash(state, state.fighters[i], clash_commands[i], events)
 		_command_special(state, state.fighters[i], commands[i])
 		_command_burrow(state, state.fighters[i], commands[i])
 		_apply_command(state.fighters[i], commands[i])
@@ -191,7 +195,8 @@ func advance(
 	if not fighting:
 		_stop_specials(state)
 	if fighting:
-		if beat != state.beat:
+		var is_new_beat := beat != state.beat
+		if is_new_beat:
 			SongEffects.advance_beat(state, _stage, events)
 			state.drum_beats = maxi(state.drum_beats - 1, 0)
 			for fighter in state.fighters:
@@ -199,19 +204,44 @@ func advance(
 			for i in state.hay_beats.size():
 				state.hay_beats[i] = maxi(state.hay_beats[i] - 1, 0)
 		LavaFalls.advance_beat(state, _stage.lava_falls.size(), beat)
-		_take_hay(state)
-		_play_drum(state, events)
-		_resolve_attacks(state, events)
-		_resolve_specials(state.fighters, events)
-		_resolve_balls(state.fighters, events)
-		SongEffects.resolve(state, _stage, events)
-		_burn_fighters(state, events)
+		if is_clashing:
+			var is_musical := mode == Mode.MUSICAL
+			events.append_array(Clash.advance(state, clash_commands, is_musical, is_new_beat))
+		else:
+			Clash.rest(state, is_new_beat)
+			_resolve_contacts(state, events)
 	_resolve_fans(state, events)
 	for i in state.fighters.size():
 		if _get_wind(state.fighters[i]):
 			WindMove.resolve(state, i, _get_wind(state.fighters[i]), _stage, events)
 	events.append_array(_rules.advance(state))
 	return events
+
+
+func _resolve_contacts(state: FightState, events: Array[FightEvent]) -> void:
+	_take_hay(state)
+	_play_drum(state, events)
+	_resolve_attacks(state, events)
+	_resolve_specials(state.fighters, events)
+	_resolve_balls(state.fighters, events)
+	SongEffects.resolve(state, _stage, events)
+	_burn_fighters(state, events)
+	if Clash.try_start(state):
+		events.append(FightEvent.new(FightEvent.Type.CLASH_START, FightState.NOBODY))
+
+
+func _press_clash(
+	state: FightState, fighter: FighterState, command: FighterCommand, events: Array[FightEvent]
+) -> void:
+	events.append(_press_attack(fighter.index, fighter, command))
+	if command.attack > _attacks[fighter.index].size():
+		return
+	var data := _attacks[fighter.index][command.attack - 1] as AttackData
+	var hit := FightEvent.new(FightEvent.Type.CLASH_HIT, fighter.index)
+	hit.attack = command.attack
+	hit.is_weak = not fighter.buffered_on_time
+	Clash.press(state, fighter, data.damage, fighter.buffered_on_time)
+	events.append(hit)
 
 
 func _update_timers(fighter: FighterState) -> void:
@@ -453,6 +483,12 @@ func _resolve_attacks(state: FightState, events: Array[FightEvent]) -> void:
 		elif data.is_last_active(attacker.attack_step):
 			attacker.combo = 0
 
+	var traded: Array[bool] = []
+	for hit in hits:
+		if hit.type == FightEvent.Type.HIT and not hit.is_weak:
+			traded.append(_is_trade(fighters[hit.fighter], fighters[1 - hit.fighter]))
+	Clash.add_hits(state, traded)
+
 	for hit in hits:
 		var attacker := fighters[hit.fighter]
 		var victim := fighters[1 - hit.fighter]
@@ -470,6 +506,15 @@ func _resolve_attacks(state: FightState, events: Array[FightEvent]) -> void:
 				events.append(SongEffects.complete(state, hit, _stage))
 		elif _wear_guard(attacker, victim, data):
 			events.append(FightEvent.new(FightEvent.Type.GUARD_BREAK, hit.fighter))
+
+
+## Returns whether the one who receives a hit had also attacked almost at once and close enough.
+func _is_trade(attacker: FighterState, victim: FighterState) -> bool:
+	if not victim.attack or not victim.attack_on_time:
+		return false
+	if absi(attacker.attack_step - victim.attack_step) > Clash.TRADE_GAP:
+		return false
+	return get_attack_rect(victim, _get_attack(victim)).intersects(get_body_rect(attacker))
 
 
 func _reaches(attacker: FighterState, victim: FighterState, data: AttackData) -> bool:
