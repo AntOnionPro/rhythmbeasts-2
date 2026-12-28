@@ -16,12 +16,18 @@ jobs:
     name: Verify tag
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      title: ${{ steps.title.outputs.title }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
       - run: .github/scripts/check-release-tag.sh "$GITHUB_REF_NAME" origin/main
+      - id: title
+        run: |
+          title="$(.github/scripts/release-title.sh "$GITHUB_REF_NAME")"
+          echo "title=$title" >> "$GITHUB_OUTPUT"
 
   checks:
     name: Checks
@@ -51,7 +57,7 @@ jobs:
 
   publish:
     name: Publish
-    needs: build
+    needs: [verify, build]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -68,4 +74,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
+          TITLE: ${{ needs.verify.outputs.title }}
+        run: |
+          flags=()
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then flags+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "$TITLE" --generate-notes "${flags[@]}"
