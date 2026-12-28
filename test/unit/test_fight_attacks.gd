@@ -11,6 +11,8 @@ var _state: FightState
 var _player: FighterState
 var _rival: FighterState
 var _events: Array[FightEvent]
+## Each hit is on another beat, as only the first one of each beat counts.
+var _beat := 0
 
 
 func before_each() -> void:
@@ -22,6 +24,7 @@ func before_each() -> void:
 	_player = _state.fighters[0]
 	_rival = _state.fighters[1]
 	_events = []
+	_beat = 0
 	_get_close()
 
 
@@ -104,7 +107,7 @@ func test_off_beat_hits_break_the_combo() -> void:
 	_player.combo = 5
 	_hit(OFF_BEAT_MS)
 	assert_eq(_player.combo, 0)
-	assert_eq(_rival.health, 288, "but do normal damage")
+	assert_eq(_rival.health, 294, "and do half of the damage")
 
 
 func test_the_combo_is_lost_half_a_second_after_the_attack_ends() -> void:
@@ -172,7 +175,7 @@ func test_the_fifth_block_launches_far_and_safe() -> void:
 	var health := _rival.health
 	_player.x = _rival.x - FightSimulation.BODY_WIDTH
 	_end_current_attack()
-	_advance(_attack(1), _block())
+	_advance(_attack(1, FIRST_BEAT_MS + _take_beat_ms()), _block())
 	_advance(null, _block(), 8)
 	assert_eq(_rival.health, health, "cannot be hit")
 	_advance(null, _block(), FightSimulation.LAUNCH_STEPS)
@@ -236,14 +239,20 @@ func _break_guard() -> void:
 		_get_close()
 		_hit(FIRST_BEAT_MS, _block())
 	_get_close()
-	_advance(_attack(1), _block())
+	_advance(_attack(1, FIRST_BEAT_MS + _take_beat_ms()), _block())
 	_advance(null, _block(), 4)
 
 
 ## Does a whole attack and waits until everybody is free.
 func _hit(song_ms := FIRST_BEAT_MS, rival: FighterCommand = null, attack := 1) -> void:
-	_advance(_attack(attack, song_ms), rival)
+	_advance(_attack(attack, song_ms + _take_beat_ms()), rival)
 	_advance(null, rival, PAUSE_STEPS)
+
+
+func _take_beat_ms() -> int:
+	_beat += 1
+	@warning_ignore("integer_division")
+	return _beat * 60_000 / 140
 
 
 func _attack(number: int, song_ms := FIRST_BEAT_MS) -> FighterCommand:

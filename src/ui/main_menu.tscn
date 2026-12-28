@@ -40,6 +40,12 @@ shader = ExtResource("7_option")
 shader_parameter/available = false
 shader_parameter/brightness = 0.5
 
+[sub_resource type="ShaderMaterial" id="Material_mode"]
+shader = ExtResource("7_option")
+shader_parameter/available = true
+shader_parameter/red = true
+shader_parameter/brightness = 1.0
+
 [sub_resource type="ShaderMaterial" id="Material_available"]
 shader = ExtResource("7_option")
 shader_parameter/available = true
@@ -199,6 +205,22 @@ unique_name_in_owner = true
 material = SubResource("Material_available")
 layout_mode = 0
 text = "COMBATE 1VS1"
+script = ExtResource("2_option")
+
+[node name="MusicalOption" type="Button" parent="Options"]
+unique_name_in_owner = true
+visible = false
+material = SubResource("Material_mode")
+layout_mode = 0
+text = "MUSICAL"
+script = ExtResource("2_option")
+
+[node name="FreeOption" type="Button" parent="Options"]
+unique_name_in_owner = true
+visible = false
+material = SubResource("Material_mode")
+layout_mode = 0
+text = "LIBRE"
 script = ExtResource("2_option")
 
 [node name="PracticeOption" type="Button" parent="Options"]

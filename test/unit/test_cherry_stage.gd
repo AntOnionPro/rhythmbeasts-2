@@ -168,7 +168,8 @@ func _place(fighter: FighterState, x: int, y: int) -> void:
 func _hit_drum(attack: int, song_ms: int) -> Array[FightEvent]:
 	var command := FighterCommand.new()
 	command.attack = attack
-	command.attack_song_ms = song_ms
+	# On the beat of the stage, as only the first attack of each beat counts.
+	command.attack_song_ms = song_ms + roundi(_beat * 60_000 / BPM)
 	var events := _advance_command(1, command)
 	events.append_array(_advance(60))
 	return events

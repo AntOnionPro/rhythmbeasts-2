@@ -5,6 +5,9 @@ extends RefCounted
 ## Only uses integers: distances in hundredths of a pixel and times in steps. It must not
 ## use nodes, physics, audio, input nor the clock of the computer.
 
+## In a musical fight only the hits on the beat are strong. In a free one the beat changes nothing.
+enum Mode { MUSICAL, FREE }
+
 const STEPS_PER_SECOND := 60
 const UNITS_PER_PIXEL := 100
 
@@ -55,6 +58,9 @@ const KO_JUMP_SPEED := 3000
 const KO_GRAVITY := 55
 ## How far out of the stage nobody can be seen.
 const KO_MARGIN := 350 * UNITS_PER_PIXEL
+
+## It can only change between fights. In a game online, both computers must have the same one.
+var mode := Mode.MUSICAL
 
 ## One for each fighter: the difficulty only changes the one of the player.
 var _judges: Array[BeatJudge]
@@ -250,6 +256,13 @@ func _advance_wait(fighter: FighterState) -> void:
 		fighter.status = FighterState.Status.FREE
 
 
+## There are no combos of the song in a free fight.
+func _get_patterns(index: int) -> Array[SongPattern]:
+	if mode == Mode.FREE:
+		return []
+	return _patterns[index]
+
+
 func _get_attack(fighter: FighterState) -> AttackData:
 	return _attacks[fighter.index][fighter.attack - 1]
 
@@ -293,15 +306,19 @@ func _press_attack(index: int, fighter: FighterState, command: FighterCommand) -
 	event.attack = command.attack
 	var judge := _judges[index]
 	var half_beat := judge.get_half_beat(command.attack_song_ms)
-	var on_half := PatternTracker.expects(fighter, half_beat, _patterns[index])
+	var on_half := PatternTracker.expects(fighter, half_beat, _get_patterns(index))
 	on_half = on_half and posmod(half_beat, 2) == 1
 	if not on_half:
 		half_beat = judge.get_beat(command.attack_song_ms) * 2
 	event.timing = judge.judge(command.attack_song_ms, on_half)
 	event.offset_ms = judge.get_offset_ms(command.attack_song_ms, on_half)
 	if command.attack <= _attacks[index].size():
+		# Only the first attack of each beat can be on it, or pressing without stopping would be.
+		if half_beat == fighter.pressed_half_beat and event.timing == BeatJudge.Timing.ON_TIME:
+			event.timing = BeatJudge.Timing.LATE
+		fighter.pressed_half_beat = half_beat
 		fighter.buffered_attack = command.attack
-		fighter.buffered_on_time = event.timing == BeatJudge.Timing.ON_TIME
+		fighter.buffered_on_time = mode == Mode.FREE or event.timing == BeatJudge.Timing.ON_TIME
 		fighter.buffered_half_beat = half_beat
 		fighter.buffer_steps = BUFFER_STEPS
 	return event
@@ -403,6 +420,9 @@ func _can_attack(fighter: FighterState) -> bool:
 	if _can_fly[fighter.index] and not Flight.can_attack(fighter):
 		return false
 	if fighter.status == FighterState.Status.ATTACKING:
+		# Without the beat to limit them, the hits in a row would never let the rival go.
+		if mode == Mode.FREE or not fighter.attack_on_time:
+			return false
 		return fighter.attack_contact == FighterState.Contact.HIT
 	return fighter.status == FighterState.Status.FREE
 
@@ -442,6 +462,8 @@ func _resolve_attacks(state: FightState, events: Array[FightEvent]) -> void:
 			victim.has_hay = false
 			continue
 		victim.health = maxi(victim.health - hit.damage, 0)
+		if hit.is_weak:
+			continue
 		if hit.type == FightEvent.Type.HIT:
 			_stun(attacker, victim, data)
 			if hit.pattern:
@@ -475,11 +497,15 @@ func _connect_attack(
 	attacker.combo = ComboTracker.after_contact(attacker.combo, attacker.attack_on_time, blocked)
 	var hit := FightEvent.new(FightEvent.Type.BLOCK if blocked else FightEvent.Type.HIT, index)
 	if not blocked and attacker.attack_on_time:
-		hit.pattern = PatternTracker.add_hit(attacker, _patterns[index])
-		if _specials[index]:
+		hit.pattern = PatternTracker.add_hit(attacker, _get_patterns(index))
+		if _specials[index] and mode == Mode.FREE:
+			SpecialMove.add_free_hit(attacker, _specials[index])
+		elif _specials[index]:
 			SpecialMove.add_hit(attacker, _specials[index])
 	hit.attack = attacker.attack
-	hit.damage = DamageCalculator.get_damage(data.damage, attacker.combo, blocked)
+	hit.is_weak = not attacker.attack_on_time
+	var combo := attacker.combo if mode == Mode.MUSICAL else 0
+	hit.damage = DamageCalculator.get_damage(data.damage, combo, blocked, hit.is_weak)
 	if is_hay:
 		hit.type = FightEvent.Type.HAY
 		hit.damage = 0

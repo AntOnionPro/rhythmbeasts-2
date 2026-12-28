@@ -44,6 +44,8 @@ func test_each_event_has_its_sound() -> void:
 		var hit := FightEvent.new(FightEvent.Type.HIT, 0)
 		hit.attack = attack
 		assert_eq(_get_sounds([hit]), [_sounds.hits[attack - 1]] as Array[SoundData])
+		hit.is_weak = true
+		assert_eq(_get_sounds([hit]), [_sounds.weak_hit] as Array[SoundData])
 
 
 func test_each_swipe_of_the_special_move_sounds() -> void:

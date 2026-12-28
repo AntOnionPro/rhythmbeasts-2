@@ -10,9 +10,9 @@ const COLORS: Dictionary[BeatJudge.Timing, Color] = {
 	BeatJudge.Timing.LATE: Color("ff8a4c"),
 }
 const TEXTS: Dictionary[BeatJudge.Timing, String] = {
-	BeatJudge.Timing.EARLY: "TEMPRANO",
+	BeatJudge.Timing.EARLY: "¡PRONTO!",
 	BeatJudge.Timing.ON_TIME: "¡A TIEMPO!",
-	BeatJudge.Timing.LATE: "TARDE",
+	BeatJudge.Timing.LATE: "¡TARDE!",
 }
 const BEATS_PER_BAR := 4
 ## Beats that each side of the track shows.

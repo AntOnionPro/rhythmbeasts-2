@@ -38,6 +38,9 @@ const COMBO_POP_TIME := 0.15
 @export var color := Color("ff5a4a")
 @export var is_mirrored := false
 
+## In a free fight the combo does not make the hits stronger.
+var shows_multiplier := true
+
 var _health := 1.0
 var _shown_health := 1.0
 var _wait := 0.0
@@ -133,8 +136,9 @@ func _show_combo(combo: int) -> void:
 		var rest := Vector2.ONE * PIXEL
 		_tween.tween_property(_combo_label, "scale", rest, COMBO_POP_TIME).from(rest * COMBO_POP)
 	_combo = combo
-	var multiplier := DamageCalculator.get_percent(combo) / 100.0
-	_combo_label.text = "COMBO %d  X%.1f" % [combo, multiplier]
+	_combo_label.text = "COMBO %d" % combo
+	if shows_multiplier:
+		_combo_label.text += "  X%.1f" % (DamageCalculator.get_percent(combo) / 100.0)
 
 
 func _draw() -> void:

@@ -99,6 +99,23 @@ stateDiagram-v2
 
 ### 3.5 Combos y daño
 
+`FightSimulation.mode` dice con qué reglas se pelea. `MatchSetup.mode` lo recibe del menú y la escena de combate se lo da a la simulación, que nunca lee `MatchSetup`. No cambia durante la partida, así que no está en `FightState`: en línea, ambos equipos deben tener el mismo. La práctica siempre es musical.
+
+| Regla | `MUSICAL` | `FREE` |
+|---|---|---|
+| Golpe fuera de tiempo | Mitad de daño (`FightEvent.is_weak`), no aturde, no empuja ni gasta la defensa | No existe: todos valen igual |
+| Encadenar antes de recuperarse | Solo si el golpe fue a tiempo y conectó | Nunca |
+| Varios golpes en el mismo beat | Solo cuenta el primero que se presiona | Cuentan todos |
+| Daño por combo | Crece hasta x2 | No crece |
+| Barra | Desde el 3er golpe seguido a tiempo | Cada golpe que conecta; hacen falta 50 % más (`FREE_HITS_PERCENT`) |
+| Combos de la canción | Sí | No |
+
+`FighterState.pressed_half_beat` guarda el momento del último golpe presionado, aunque no haya salido. Una nota a medio beat de un patrón es otro momento, así que no choca con esa regla.
+
+En `FREE`, `attack_on_time` siempre es verdadero: así el tambor, los rastros y el combo funcionan sin casos aparte.
+
+Lo que sigue es de la pelea musical.
+
 `ComboTracker` lleva la cuenta de cada jugador:
 
 | Golpe | Efecto en el combo |
@@ -106,7 +123,7 @@ stateDiagram-v2
 | A tiempo y conecta | Suma 1 |
 | A tiempo y el rival lo bloquea | No suma ni rompe |
 | A tiempo, pero al aire | Se rompe |
-| Fuera de tiempo | Se rompe |
+| Fuera de tiempo, o segundo golpe del mismo beat | Se rompe |
 | Recibir un golpe sin bloquearlo | Se rompe |
 | Pasar 30 pasos (0.5 s) sin golpear, desde que termina el último golpe | Se rompe |
 
@@ -115,7 +132,7 @@ stateDiagram-v2
 ```text
 porcentaje = 100                              si el combo es menor que 3
 porcentaje = min(100 + 10 × (combo − 2), 200) desde 3
-daño = daño base × porcentaje / 100           (/ 3 si el rival bloquea)
+daño = daño base × porcentaje / 100           (/ 3 si el rival bloquea, / 2 si es fuera de tiempo)
 ```
 
 `combo` incluye el golpe actual si suma. Un golpe bloqueado usa el porcentaje que ya tenía el combo.
@@ -229,7 +246,7 @@ Los patrones están en `StageData`, porque cada escenario tiene su canción. `Fi
 
 Sin la regla 2, machacar botones contaría casi siempre como "a tiempo", porque a 140 BPM solo hay 214 ms entre un beat y su mitad.
 
-Para llegar al medio beat, un golpe 1 o 2 que conecta permite que el siguiente interrumpa su recuperación. El golpe 3 no sigue el beat (3.5).
+Para llegar al medio beat, un golpe 1 o 2 que conecta a tiempo permite que el siguiente interrumpa su recuperación. El golpe 3 no sigue el beat (3.5).
 
 ### 4.4 Calibración
 
@@ -349,6 +366,8 @@ Nada de esta sección cambia la simulación: solo decide qué se muestra y cuán
 - `SoundPlayer` los reproduce por el bus `Effects`. La música va por `Music`.
 - `FightSounds` elige los de la pelea leyendo cada paso y sus eventos, y se detiene con la pausa. En línea, una corrección no debe repetir los que ya sonaron.
 - `UiSounds` es un autoload, porque los menús también suenan en la pausa y entre dos escenas.
+- En una pelea musical, un golpe fuera de tiempo suena con `weak_hit`, apagado, y `WeakSpark` muestra una chispa gris.
+- En una pelea libre la música baja 10 dB (`FREE_MUSIC_DROP`), además del volumen de la configuración.
 - Un golpe tarda en conectar, así que el sonido de "a tiempo" suena al empezarlo, no al conectar.
 - `art/sounds/generate.py` los crea.
 
@@ -368,6 +387,7 @@ La dificultad también vive en `Settings`: se cambia al elegir rival, y la pelea
 | Sincronía entre audio e imagen | A mano, con una escena que muestre el desfase de cada golpe |
 | Efectos de cómic | GUT: frases completas, orden, saltos y que la pelea no avance |
 | Combos de la canción | GUT: con cada ventana, desde cualquier beat, con golpes bloqueados y sin premiar machacar |
+| Pelea musical y libre | GUT: las reglas de cada una, que machacar pierde contra el ritmo en las tres ventanas, y lo que se ve |
 | Barra y golpe especial | GUT: cómo sube, defensa, orillas, lava, CPU y copiar el estado a la mitad |
 | Cerdo | GUT: carga, defensa, pisos que arden, charcos, CPU y copiar el estado a la mitad |
 | Panda | GUT: velocidad, abanicos, baile, sentarse, CPU y copiar el estado a la mitad |

@@ -30,6 +30,8 @@ enum Status {
 enum Contact { NONE, HIT, BLOCKED }
 
 const MAX_HEALTH := 300
+## Before any attack is pressed.
+const NO_HALF_BEAT := -1_000_000
 
 ## Its place in the fight, to find the data of its character.
 var index := 0
@@ -57,6 +59,7 @@ var status_steps := 0
 ## Number of the attack being done, or 0.
 var attack := 0
 var attack_step := 0
+## Always, in a free fight.
 var attack_on_time := false
 ## Moment of the song for which it was pressed, in half beats.
 var attack_half_beat := 0
@@ -66,6 +69,8 @@ var buffered_attack := 0
 var buffered_on_time := false
 var buffered_half_beat := 0
 var buffer_steps := 0
+## Moment of the song of the last attack that was pressed, to count only one for each beat.
+var pressed_half_beat := NO_HALF_BEAT
 ## Hits in a row on the beat.
 var combo := 0
 ## Steps without attacking since the last hit of the combo ended.
@@ -162,6 +167,7 @@ func copy() -> FighterState:
 	other.buffered_on_time = buffered_on_time
 	other.buffered_half_beat = buffered_half_beat
 	other.buffer_steps = buffer_steps
+	other.pressed_half_beat = pressed_half_beat
 	other.combo = combo
 	other.combo_idle_steps = combo_idle_steps
 	other.pattern_hits = pattern_hits.duplicate()
@@ -228,6 +234,7 @@ func to_array() -> Array:
 		buffered_on_time,
 		buffered_half_beat,
 		buffer_steps,
+		pressed_half_beat,
 		combo,
 		combo_idle_steps,
 		pattern_hits.duplicate(),

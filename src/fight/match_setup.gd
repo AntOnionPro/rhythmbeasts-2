@@ -5,6 +5,8 @@ extends RefCounted
 static var player: CharacterData
 static var rival: CharacterData
 static var stage: StageData
+## The practice is always musical.
+static var mode := FightSimulation.Mode.MUSICAL
 static var is_practice := false
 
 ## Stage already on the screen, to start the fight over it.
@@ -15,6 +17,7 @@ static func clear() -> void:
 	player = null
 	rival = null
 	stage = null
+	mode = FightSimulation.Mode.MUSICAL
 	is_practice = false
 	give_stage_view(null)
 
