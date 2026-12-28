@@ -57,6 +57,8 @@ var _entrance: MatchEntrance
 ## Only after the last hit of a round.
 var _finish: RoundFinish
 var _stats := MatchStats.new()
+## Only while learning how to play.
+var _tutorial: Tutorial
 
 @onready var _music: Conductor = %Music
 @onready var _sounds: FightSounds = %Sounds
@@ -78,6 +80,7 @@ var _stats := MatchStats.new()
 @onready var _comic: ComicEffects = %Comic
 @onready var _meter: TimingMeter = %TimingMeter
 @onready var _guide: PatternGuide = %PatternGuide
+@onready var _tutorial_panel: TutorialPanel = %TutorialPanel
 @onready var _pause: PauseMenu = %PauseMenu
 @onready var _practice: Control = %Practice
 @onready var _hit_label: Label = %HitLabel
@@ -112,6 +115,9 @@ func _ready() -> void:
 	_results.rematch_requested.connect(Transition.cover.bind(_start_match))
 	_results.menu_requested.connect(_open_menu)
 	_results.selection_requested.connect(_open_selection)
+	_tutorial_panel.fight_requested.connect(_leave_tutorial.bind(false))
+	_tutorial_panel.practice_requested.connect(_leave_tutorial.bind(true))
+	_tutorial_panel.menu_requested.connect(_open_menu)
 	_comic.taunts_finished.connect(_end_entrance)
 	_pause.restart_requested.connect(_reset)
 	_pause.practice_requested.connect(_switch_practice)
@@ -138,12 +144,13 @@ func _create_judge(difficulty: DifficultyData) -> BeatJudge:
 
 
 func _prepare_match() -> void:
-	if MatchSetup.stage:
+	var is_chosen := not MatchSetup.is_tutorial
+	if MatchSetup.stage and is_chosen:
 		stage = MatchSetup.stage
 	if stage.song:
 		song = stage.song
-	var player := MatchSetup.player if MatchSetup.player else character
-	var rival := MatchSetup.rival if MatchSetup.rival else character
+	var player := MatchSetup.player if MatchSetup.player and is_chosen else character
+	var rival := MatchSetup.rival if MatchSetup.rival and is_chosen else character
 	_characters = [player, rival]
 	for i in _views.size():
 		_views[i].special = _characters[i].special
@@ -173,13 +180,19 @@ func _physics_process(_delta: float) -> void:
 		return
 	_previous = _state.copy()
 	var rival := _trainer.take_command() if _is_training() else _cpu.take_command(_state)
-	var commands: Array[FighterCommand] = [_player.take_command(), rival]
+	var player := _player.take_command()
+	if _is_tutorial_finished():
+		# The keys are for the options.
+		player = FighterCommand.new()
+	var commands: Array[FighterCommand] = [player, rival]
 	var beat := floori(_music.get_beat_position())
 	var events := _simulation.advance(_state, commands, beat)
 	_stats.add_step(_previous, _state, events)
 	_sounds.play_step(_previous, _state, events, _stage_view)
 	for event in events:
 		_show_event(event)
+	if _tutorial:
+		_tutorial.advance(_previous, _state, events)
 
 
 func _process(delta: float) -> void:
@@ -199,7 +212,7 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
-		if _state.phase == FightState.Phase.MATCH_END:
+		if _state.phase == FightState.Phase.MATCH_END or _is_tutorial_finished():
 			_open_menu()
 		else:
 			_open_pause()
@@ -210,7 +223,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_calibrate(-CALIBRATION_STEP_MS)
 	elif event.is_action_pressed(&"calibration_up", true):
 		_calibrate(CALIBRATION_STEP_MS)
-	elif event.is_action_pressed(&"training_rival"):
+	elif _tutorial and event.is_action_pressed(&"tutorial_skip"):
+		_tutorial.skip()
+	elif event.is_action_pressed(&"training_rival") and not _tutorial:
 		_change_rival()
 	elif event.is_action_pressed(&"training_reset"):
 		_reset()
@@ -260,7 +275,8 @@ func _show_state() -> void:
 func _show_guide() -> void:
 	var pattern := _guide.pattern
 	var is_known := pattern and pattern.title in Settings.known_patterns
-	_guide.visible = pattern != null and _is_musical() and (is_known or _is_training())
+	var is_wanted := (is_known or _is_training()) and not _tutorial
+	_guide.visible = pattern != null and _is_musical() and is_wanted
 	_meter.half_beats.clear()
 	if not _guide.visible:
 		return
@@ -356,7 +372,9 @@ func _show_entrance() -> void:
 
 
 func _start() -> void:
-	if MatchSetup.is_practice:
+	if MatchSetup.is_tutorial:
+		_start_tutorial()
+	elif MatchSetup.is_practice:
 		_start_training(TrainingController.Mode.STILL)
 	else:
 		_start_match()
@@ -365,6 +383,56 @@ func _start() -> void:
 func _start_match() -> void:
 	_set_state(_rules.create_match())
 	_play_round_music()
+
+
+func _start_tutorial() -> void:
+	_tutorial = Tutorial.new()
+	_tutorial.step_started.connect(_start_tutorial_step)
+	_tutorial.step_completed.connect(_complete_tutorial_step)
+	_tutorial.finished.connect(_finish_tutorial)
+	_start_training(TrainingController.Mode.STILL)
+	_tutorial_panel.open(_tutorial)
+	_tutorial.start()
+
+
+func _start_tutorial_step() -> void:
+	var is_block := _tutorial.step == Tutorial.Step.BLOCK
+	_trainer.mode = TrainingController.Mode.ATTACK if is_block else TrainingController.Mode.STILL
+	if _tutorial.step == Tutorial.Step.SPECIAL:
+		_state.fighters[Tutorial.PLAYER].meter = SpecialMove.FULL
+	_meter.visible = _tutorial.shows_rhythm()
+	_tutorial_panel.pop()
+
+
+func _complete_tutorial_step() -> void:
+	_trainer.mode = TrainingController.Mode.STILL
+	UiSounds.play(UiSounds.stage)
+	_tutorial_panel.pop()
+
+
+func _finish_tutorial() -> void:
+	_trainer.mode = TrainingController.Mode.STILL
+	_meter.hide()
+	UiSounds.play(UiSounds.versus)
+	_tutorial_panel.finish()
+
+
+## The next fight or practice is chosen like from the menu.
+func _leave_tutorial(is_practice: bool) -> void:
+	MatchSetup.is_tutorial = false
+	MatchSetup.is_practice = is_practice
+	Transition.change_scene(SELECT_SCENE, _music)
+
+
+## It goes on as a normal practice or fight.
+func _close_tutorial() -> void:
+	MatchSetup.is_tutorial = false
+	_tutorial = null
+	_tutorial_panel.close()
+
+
+func _is_tutorial_finished() -> bool:
+	return _tutorial != null and _tutorial.is_finished
 
 
 func _start_training(mode: TrainingController.Mode) -> void:
@@ -391,12 +459,12 @@ func _set_state(state: FightState) -> void:
 	for hud in _huds:
 		hud.show_damage(0)
 	_update_rival_label()
-	_practice.visible = _is_training()
+	_practice.visible = _is_training() and not _tutorial
 	var holds := _characters[0].special is FireballData
 	%AttacksLabel.text = ATTACKS_TEXT % ("MANTÉN O K" if holds else "O K")
-	_meter.shows_history = _is_training()
+	_meter.shows_history = _practice.visible
 	for hud in _huds:
-		hud.show_details(_is_training())
+		hud.show_details(_practice.visible)
 
 
 ## The practice teaches the rhythm, also if it is opened from a free fight.
@@ -427,7 +495,9 @@ func _is_training() -> bool:
 func _reset() -> void:
 	_entrance = null
 	_show_entrance()
-	if _is_training():
+	if _tutorial:
+		_start_tutorial()
+	elif _is_training():
 		_start_training(_trainer.mode)
 	else:
 		_start_match()
@@ -446,7 +516,8 @@ func _change_rival() -> void:
 ## Leaving the window also stops the fight.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready():
-		if _state.phase != FightState.Phase.MATCH_END and not Transition.is_covering:
+		var is_over := _state.phase == FightState.Phase.MATCH_END or _is_tutorial_finished()
+		if not is_over and not Transition.is_covering:
 			_open_pause()
 
 
@@ -458,6 +529,7 @@ func _open_pause() -> void:
 func _switch_practice() -> void:
 	_entrance = null
 	_show_entrance()
+	_close_tutorial()
 	if _is_training():
 		_start_match()
 	else:
@@ -469,6 +541,7 @@ func _open_menu() -> void:
 
 
 func _open_selection() -> void:
+	MatchSetup.is_tutorial = false
 	MatchSetup.is_practice = _is_training()
 	Transition.change_scene(SELECT_SCENE, _music)
 

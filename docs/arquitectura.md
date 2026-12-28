@@ -377,6 +377,10 @@ Nada de esta sección cambia la simulación: solo decide qué se muestra y cuán
 
 La dificultad también vive en `Settings`: se cambia al elegir rival, y la pelea la lee al empezar.
 
+### 8.8 Tutorial
+
+`Tutorial` lleva los pasos y su avance. Solo lee `FightState` y `FightEvent` de cada paso de la simulación, así que no cambia sus reglas. `TutorialPanel` muestra la instrucción y las opciones del final. La escena de combate cambia lo que hace el rival y llena la barra en el último paso. `MatchSetup.is_tutorial` lo abre, sin tocar los peleadores ni el escenario elegidos antes.
+
 ## 9. Pruebas
 
 | Qué | Cómo |
@@ -392,6 +396,7 @@ La dificultad también vive en `Settings`: se cambia al elegir rival, y la pelea
 | Cerdo | GUT: carga, defensa, pisos que arden, charcos, CPU y copiar el estado a la mitad |
 | Panda | GUT: velocidad, abanicos, baile, sentarse, CPU y copiar el estado a la mitad |
 | Águila | GUT: doble brinco, planeo, viento, caza, meditar, CPU y copiar el estado a la mitad |
+| Tutorial | GUT: cada paso, lo que no cuenta, saltarlo, reiniciar y salir |
 | Pausa, golpe final y resultados | GUT: no cambian la pelea y vuelven a su estado normal |
 | Diversión y balance | Jugando |
 
