@@ -10,23 +10,10 @@
 [ext_resource type="Resource" path="res://data/songs/rapid_response.tres" id="22_rapid_response"]
 [ext_resource type="Shader" path="res://src/ui/light_reveal.gdshader" id="6_reveal"]
 [ext_resource type="Shader" path="res://src/ui/menu_option.gdshader" id="7_option"]
-[ext_resource type="Texture2D" path="res://assets/menu/background.png" id="8_background"]
+[ext_resource type="Script" path="res://src/ui/background/menu_background.gd" id="8_background"]
 [ext_resource type="Texture2D" path="res://assets/menu/title.png" id="9_title"]
 [ext_resource type="Texture2D" path="res://assets/menu/title_neon.png" id="10_neon"]
-[ext_resource type="Texture2D" path="res://assets/menu/glow/dividers.png" id="11_dividers"]
-[ext_resource type="Texture2D" path="res://assets/menu/glow/lava.png" id="12_lava"]
-[ext_resource type="Texture2D" path="res://assets/menu/glow/water.png" id="13_water"]
-[ext_resource type="Texture2D" path="res://assets/menu/glow/barn.png" id="14_barn"]
-[ext_resource type="Texture2D" path="res://assets/menu/glow/fireflies.png" id="15_fireflies"]
-[ext_resource type="Texture2D" path="res://assets/menu/glow/petals.png" id="16_petals"]
 [ext_resource type="PackedScene" path="res://src/ui/settings/settings_menu.tscn" id="settings"]
-
-[sub_resource type="ShaderMaterial" id="Material_background"]
-shader = ExtResource("6_reveal")
-shader_parameter/light = 0.0
-shader_parameter/boost = 0.0
-shader_parameter/dark_shadow = Color(0.0706, 0.0706, 0.0706, 1)
-shader_parameter/dark_highlight = Color(0.1804, 0.1804, 0.1804, 1)
 
 [sub_resource type="ShaderMaterial" id="Material_title"]
 shader = ExtResource("6_reveal")
@@ -61,22 +48,9 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
 songs = Array[ExtResource("5_song")]([ExtResource("20_steel_resolve"), ExtResource("21_cerezos_y_bambu"), ExtResource("22_rapid_response")])
+backgrounds = Array[String](["res://data/menu_backgrounds/classic.tres", "res://data/menu_backgrounds/lava.tres", "res://data/menu_backgrounds/cherry.tres", "res://data/menu_backgrounds/farm_duel.tres", "res://data/menu_backgrounds/sky.tres", "res://data/menu_backgrounds/farm.tres"])
 
-[node name="Background" type="TextureRect" parent="."]
-unique_name_in_owner = true
-material = SubResource("Material_background")
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("8_background")
-expand_mode = 1
-stretch_mode = 6
-
-[node name="Glow" type="Control" parent="."]
+[node name="Background" type="Control" parent="."]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -85,8 +59,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+script = ExtResource("8_background")
 
-[node name="DividersGlow" type="TextureRect" parent="Glow"]
+[node name="Shade" type="ColorRect" parent="."]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -95,69 +70,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("11_dividers")
-expand_mode = 1
-stretch_mode = 6
-
-[node name="LavaGlow" type="TextureRect" parent="Glow"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("12_lava")
-expand_mode = 1
-stretch_mode = 6
-
-[node name="WaterGlow" type="TextureRect" parent="Glow"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("13_water")
-expand_mode = 1
-stretch_mode = 6
-
-[node name="BarnGlow" type="TextureRect" parent="Glow"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("14_barn")
-expand_mode = 1
-stretch_mode = 6
-
-[node name="FirefliesGlow" type="TextureRect" parent="Glow"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("15_fireflies")
-expand_mode = 1
-stretch_mode = 6
-
-[node name="PetalsGlow" type="TextureRect" parent="Glow"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("16_petals")
-expand_mode = 1
-stretch_mode = 6
+color = Color(0, 0, 0, 0)
 
 [node name="Title" type="TextureRect" parent="."]
 unique_name_in_owner = true

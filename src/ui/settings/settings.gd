@@ -33,6 +33,7 @@ var has_shake := true
 ## Colors that can be told apart with color blindness.
 var has_safe_colors := false
 var has_big_rhythm := false
+var has_menu_movement := true
 
 
 func _ready() -> void:
@@ -111,6 +112,7 @@ func restore() -> void:
 	has_shake = _get_switch(saved, "shake", true)
 	has_safe_colors = _get_switch(saved, "safe_colors", false)
 	has_big_rhythm = _get_switch(saved, "big_rhythm", false)
+	has_menu_movement = _get_switch(saved, "menu_movement", true)
 	flashes = clampi(_get_number(saved, "flashes", 0), 0, FLASH_STRENGTHS.size() - 1)
 	Controls.restore(saved.get("controls"))
 	is_fullscreen = _get_switch(saved, "fullscreen", false)
@@ -136,6 +138,7 @@ func _save() -> void:
 		"shake": has_shake,
 		"safe_colors": has_safe_colors,
 		"big_rhythm": has_big_rhythm,
+		"menu_movement": has_menu_movement,
 		"controls": Controls.save(),
 	}
 	for bus in volumes:

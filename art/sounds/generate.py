@@ -262,6 +262,18 @@ SOUNDS = {
         ],
         (np.zeros(int(RATE * 0.6)), 0, 9.9),
     ),
+    # El logo: la flama crece, el nombre cae a los 0.857 s (Intro.NAME_BEAT) y queda ardiendo.
+    "intro": lambda: mix(
+        (swell(noise(sweep(500, 6800, 0.85, 0.7)), 0.65), 1.0, 0),
+        (swell(triangle(sweep(60, 240, 0.8, 0.7)), 0.7), 0.5, 0),
+        (fade(triangle(sweep(190, 38, 0.9, 4)), 4.5), 1.1, 0.857),
+        (fade(noise(sweep(7000, 900, 0.5, 2)), 9), 0.8, 0.857),
+        (swell(noise(sweep(2600, 1100, 2.3)), 0.12), 0.2, 0.9),
+        *[
+            (fade(noise(sweep(5200, 1800, 0.05)), 70), random.uniform(0.15, 0.4), at)
+            for at in np.sort(random.uniform(1.1, 2.7, 14))
+        ],
+    ),
     "ui_move": lambda: fade(square(sweep(988, 988, 0.04), 0.25), 45),
     "ui_choose": lambda: notes([(659.3, 0.05), (988, 0.12)], 16),
     "ui_back": lambda: notes([(659.3, 0.05), (440, 0.11)], 18),

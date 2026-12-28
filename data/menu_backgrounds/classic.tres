@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="MenuBackgroundData" format=3]
+
+[ext_resource type="Script" path="res://src/ui/background/menu_background_data.gd" id="background"]
+[ext_resource type="Script" path="res://src/ui/background/menu_layer_data.gd" id="layer"]
+[ext_resource type="Texture2D" path="res://assets/menu/background.png" id="t0"]
+[ext_resource type="Texture2D" path="res://assets/menu/glow/dividers.png" id="t1"]
+[ext_resource type="Texture2D" path="res://assets/menu/glow/lava.png" id="t2"]
+[ext_resource type="Texture2D" path="res://assets/menu/glow/water.png" id="t3"]
+[ext_resource type="Texture2D" path="res://assets/menu/glow/barn.png" id="t4"]
+[ext_resource type="Texture2D" path="res://assets/menu/glow/fireflies.png" id="t5"]
+[ext_resource type="Texture2D" path="res://assets/menu/glow/petals.png" id="t6"]
+
+[sub_resource type="Resource" id="layer_0"]
+script = ExtResource("layer")
+textures = Array[Texture2D]([ExtResource("t0")])
+
+[sub_resource type="Resource" id="layer_1"]
+script = ExtResource("layer")
+textures = Array[Texture2D]([ExtResource("t1")])
+kind = 3
+beat = 1
+beats_in_light = true
+
+[sub_resource type="Resource" id="layer_2"]
+script = ExtResource("layer")
+textures = Array[Texture2D]([ExtResource("t2")])
+kind = 3
+beat = 1
+
+[sub_resource type="Resource" id="layer_3"]
+script = ExtResource("layer")
+textures = Array[Texture2D]([ExtResource("t3")])
+kind = 3
+beat = 1
+
+[sub_resource type="Resource" id="layer_4"]
+script = ExtResource("layer")
+textures = Array[Texture2D]([ExtResource("t4")])
+kind = 3
+beat = 1
+
+[sub_resource type="Resource" id="layer_5"]
+script = ExtResource("layer")
+textures = Array[Texture2D]([ExtResource("t5")])
+kind = 3
+beat = 1
+sway = Vector2(2, 1)
+
+[sub_resource type="Resource" id="layer_6"]
+script = ExtResource("layer")
+textures = Array[Texture2D]([ExtResource("t6")])
+kind = 3
+beat = 1
+sway = Vector2(2, 1)
+sway_beats = 16.0
+
+[resource]
+script = ExtResource("background")
+layers = Array[ExtResource("layer")]([SubResource("layer_0"), SubResource("layer_1"), SubResource("layer_2"), SubResource("layer_3"), SubResource("layer_4"), SubResource("layer_5"), SubResource("layer_6")])

@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="MenuBackgroundData" format=3]
+
+[ext_resource type="Script" path="res://src/ui/background/menu_background_data.gd" id="background"]
+[ext_resource type="Script" path="res://src/ui/background/menu_layer_data.gd" id="layer"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/lava/sky.png" id="t0"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/lava/high_clouds.png" id="t1"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/lava/clouds.png" id="t2"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/lava/land.png" id="t3"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/lava/sea.png" id="t4"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/lava/front.png" id="t5"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/lava/embers.png" id="t6"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/lava/glow_volcano.png" id="t7"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/lava/glow_sea.png" id="t8"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/lava/glow_cracks.png" id="t9"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/lava/glow_moss.png" id="t10"]
+
+[sub_resource type="Resource" id="layer_0"]
+script = ExtResource("layer")
+textures = Array[Texture2D]([ExtResource("t0")])
+
+[sub_resource type="Resource" id="layer_1"]
+script = ExtResource("layer")
+textures = Array[Texture2D]([ExtResource("t1")])
+sway = Vector2(3, 0)
+
+[sub_resource type="Resource" id="layer_2"]
+script = ExtResource("layer")
+textures = Array[Texture2D]([ExtResource("t2")])
+sway = Vector2(1.4, 0)
+sway_beats = 32.0
+
+[sub_resource type="Resource" id="layer_3"]
+script = ExtResource("layer")
+textures = Array[Texture2D]([ExtResource("t3")])
+
+[sub_resource type="Resource" id="layer_4"]
+script = ExtResource("layer")
+textures = Array[Texture2D]([ExtResource("t4")])
+wave = 2.6
+wave_top = 225.0
+
+[sub_resource type="Resource" id="layer_5"]
+script = ExtResource("layer")
+textures = Array[Texture2D]([ExtResource("t5")])
+
+[sub_resource type="Resource" id="layer_6"]
+script = ExtResource("layer")
+textures = Array[Texture2D]([ExtResource("t6")])
+kind = 2
+opacity = 0.8
+scroll = Vector2(0, -20)
+sway = Vector2(3, 0)
+sway_beats = 8.0
+needs_movement = true
+
+[sub_resource type="Resource" id="layer_7"]
+script = ExtResource("layer")
+textures = Array[Texture2D]([ExtResource("t7")])
+kind = 3
+beat = 1
+
+[sub_resource type="Resource" id="layer_8"]
+script = ExtResource("layer")
+textures = Array[Texture2D]([ExtResource("t8")])
+kind = 3
+beat = 1
+opacity = 0.85
+wave = 1.3
+wave_top = 225.0
+
+[sub_resource type="Resource" id="layer_9"]
+script = ExtResource("layer")
+textures = Array[Texture2D]([ExtResource("t9")])
+kind = 3
+beat = 1
+
+[sub_resource type="Resource" id="layer_10"]
+script = ExtResource("layer")
+textures = Array[Texture2D]([ExtResource("t10")])
+kind = 3
+beat = 1
+
+[resource]
+script = ExtResource("background")
+layers = Array[ExtResource("layer")]([SubResource("layer_0"), SubResource("layer_1"), SubResource("layer_2"), SubResource("layer_3"), SubResource("layer_4"), SubResource("layer_5"), SubResource("layer_6"), SubResource("layer_7"), SubResource("layer_8"), SubResource("layer_9"), SubResource("layer_10")])

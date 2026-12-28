@@ -1,0 +1,126 @@
+[gd_resource type="Resource" script_class="MenuBackgroundData" format=3]
+
+[ext_resource type="Script" path="res://src/ui/background/menu_background_data.gd" id="background"]
+[ext_resource type="Script" path="res://src/ui/background/menu_layer_data.gd" id="layer"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/cherry/sky.png" id="t0"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/cherry/clouds.png" id="t1"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/cherry/mountains.png" id="t2"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/cherry/far_mist.png" id="t3"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/cherry/temple.png" id="t4"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/cherry/falls_0.png" id="t5"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/cherry/falls_1.png" id="t6"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/cherry/falls_2.png" id="t7"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/cherry/falls_3.png" id="t8"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/cherry/falls_4.png" id="t9"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/cherry/falls_5.png" id="t10"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/cherry/falls_6.png" id="t11"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/cherry/falls_7.png" id="t12"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/cherry/falls_8.png" id="t13"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/cherry/falls_9.png" id="t14"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/cherry/falls_10.png" id="t15"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/cherry/falls_11.png" id="t16"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/cherry/tree.png" id="t17"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/cherry/near_mist.png" id="t18"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/cherry/water.png" id="t19"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/cherry/front.png" id="t20"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/cherry/petals.png" id="t21"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/cherry/glow_moon.png" id="t22"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/cherry/glow_water.png" id="t23"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/cherry/glow_claws.png" id="t24"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/cherry/glow_lantern.png" id="t25"]
+[ext_resource type="Texture2D" path="res://assets/menu/gallery/cherry/glow_eyes.png" id="t26"]
+
+[sub_resource type="Resource" id="layer_0"]
+script = ExtResource("layer")
+textures = Array[Texture2D]([ExtResource("t0")])
+
+[sub_resource type="Resource" id="layer_1"]
+script = ExtResource("layer")
+textures = Array[Texture2D]([ExtResource("t1")])
+sway = Vector2(4, 0)
+
+[sub_resource type="Resource" id="layer_2"]
+script = ExtResource("layer")
+textures = Array[Texture2D]([ExtResource("t2")])
+
+[sub_resource type="Resource" id="layer_3"]
+script = ExtResource("layer")
+textures = Array[Texture2D]([ExtResource("t3")])
+sway = Vector2(-5, 0)
+
+[sub_resource type="Resource" id="layer_4"]
+script = ExtResource("layer")
+textures = Array[Texture2D]([ExtResource("t4")])
+
+[sub_resource type="Resource" id="layer_5"]
+script = ExtResource("layer")
+textures = Array[Texture2D]([ExtResource("t5"), ExtResource("t6"), ExtResource("t7"), ExtResource("t8"), ExtResource("t9"), ExtResource("t10"), ExtResource("t11"), ExtResource("t12"), ExtResource("t13"), ExtResource("t14"), ExtResource("t15"), ExtResource("t16")])
+beats_per_frame = 0.25
+
+[sub_resource type="Resource" id="layer_6"]
+script = ExtResource("layer")
+textures = Array[Texture2D]([ExtResource("t17")])
+
+[sub_resource type="Resource" id="layer_7"]
+script = ExtResource("layer")
+textures = Array[Texture2D]([ExtResource("t18")])
+sway = Vector2(8, 0)
+sway_beats = 32.0
+
+[sub_resource type="Resource" id="layer_8"]
+script = ExtResource("layer")
+textures = Array[Texture2D]([ExtResource("t19")])
+wave = 2.4
+wave_top = 326.0
+
+[sub_resource type="Resource" id="layer_9"]
+script = ExtResource("layer")
+textures = Array[Texture2D]([ExtResource("t20")])
+
+[sub_resource type="Resource" id="layer_10"]
+script = ExtResource("layer")
+textures = Array[Texture2D]([ExtResource("t21")])
+kind = 2
+opacity = 0.6
+scroll = Vector2(-7, 18)
+sway = Vector2(5, 0)
+sway_beats = 10.0
+needs_movement = true
+
+[sub_resource type="Resource" id="layer_11"]
+script = ExtResource("layer")
+textures = Array[Texture2D]([ExtResource("t22")])
+kind = 3
+beat = 1
+opacity = 0.6
+
+[sub_resource type="Resource" id="layer_12"]
+script = ExtResource("layer")
+textures = Array[Texture2D]([ExtResource("t23")])
+kind = 3
+beat = 1
+opacity = 0.55
+wave = 1.2
+wave_top = 326.0
+
+[sub_resource type="Resource" id="layer_13"]
+script = ExtResource("layer")
+textures = Array[Texture2D]([ExtResource("t24")])
+kind = 3
+beat = 1
+
+[sub_resource type="Resource" id="layer_14"]
+script = ExtResource("layer")
+textures = Array[Texture2D]([ExtResource("t25")])
+kind = 3
+beat = 1
+
+[sub_resource type="Resource" id="layer_15"]
+script = ExtResource("layer")
+textures = Array[Texture2D]([ExtResource("t26")])
+kind = 3
+beat = 3
+
+[resource]
+script = ExtResource("background")
+layers = Array[ExtResource("layer")]([SubResource("layer_0"), SubResource("layer_1"), SubResource("layer_2"), SubResource("layer_3"), SubResource("layer_4"), SubResource("layer_5"), SubResource("layer_6"), SubResource("layer_7"), SubResource("layer_8"), SubResource("layer_9"), SubResource("layer_10"), SubResource("layer_11"), SubResource("layer_12"), SubResource("layer_13"), SubResource("layer_14"), SubResource("layer_15")])

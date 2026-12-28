@@ -412,6 +412,8 @@ Una población que sean robots o aliens, para alargar la historia, aquí, presas
 
 **Flujo de pantallas:**
 
+Logo de BlackFlow → Menú. Solo al abrir el juego, dura 3 segundos y se salta con cualquier tecla o botón.
+
 Menú → Combate 1vs1 → Musical o Libre → Elegir peleador → Elegir rival → Elegir escenario → Combate → Resultados
 
 Menú → Combate 1vs1 → Práctica → la misma elección → Práctica
@@ -438,6 +440,17 @@ Entre la elección y la pelea no hay cortes: el escenario elegido crece hasta ll
 
 **Música del menú:** una canción al azar, distinta de la anterior. Al terminar empieza otra. Las luces y el color siguen los momentos de cada canción.
 
+**Fondos del menú:** uno al azar, distinto del anterior y sin relación con la canción. Cambia al abrir el menú y con cada canción nueva, mientras todo está oscuro. Se mueven un poco, casi nada a oscuras, y cada uno guarda algo que solo se ve sin luz:
+
+| Fondo | Con luz | A oscuras |
+|---|---|---|
+| Clásico | Lava, granja y cerezos divididos | Lava, agua, luciérnagas y pétalos |
+| Lava | Mar de lava al atardecer, con ruinas | Grietas y ríos encendidos |
+| Cerezos | El templo destruido bajo una luna rosa | Zarpazos que brillan y unos ojos entre los montes |
+| Duelo en la granja | El Cerdo de cerca, con el puño en llamas, y el Lobo al fondo; día soleado | Tormenta con rayos |
+| Cielo | Jardín del templo sobre las nubes | La constelación del Águila |
+| Granja | El granero tranquilo y el Cerdo asomado en el lodo | Fiesta en el granero, con luces a ritmo |
+
 **HUD (qué se muestra y dónde):**
 
 En la parte superior: cara, nombre, vida, barra de ritmo y rounds ganados de cada jugador (P1 y P2), y al centro el tiempo del round y el medidor del ritmo. El combo aparece solo cuando existe. Ayuda visual de combos ya descubiertos abajo a la izquierda. Las teclas o botones no se muestran durante el combate, solo en la práctica.
@@ -455,6 +468,7 @@ La configuración se abre desde el menú principal y desde la pausa, y se guarda
   - Sacudida de la cámara
   - Colores para daltonismo. "¡PRONTO!" y "¡TARDE!" llevan además una flecha a su lado
   - Ritmo visual grande: medidor más grande y los bordes de la pantalla laten con cada beat
+  - Movimiento del menú: sí o no
 
 **Mandos:** todo el juego se usa con mando. En los menús, las flechas, Enter, Esc y los botones A y B funcionan siempre, aunque se cambien los controles. Los textos muestran la tecla o el botón de lo último que se usó. Si el mando se desconecta, la pelea se pausa.
 
