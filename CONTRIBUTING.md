@@ -101,6 +101,10 @@ Las versiones siguen [SemVer](https://semver.org/lang/es/). Para publicar, por e
    git push origin v0.1.0
    ```
 
+Las versiones de prueba usan `X.Y.Z-alpha.N`, por ejemplo `0.1.0-alpha.1`, y se publican como pre-release. También se admiten `beta` y `rc`.
+
+Cada release tiene un nombre código, en `config/codename` de `project.godot`. Cámbialo junto con la versión: aparece en el título de la release, por ejemplo "Alpha 1: Pineapple". Si cambian los números `X.Y.Z`, actualiza también `file_version` y `product_version` en `export_presets.cfg`.
+
 El workflow **Release** comprueba que el tag esté en `main` y coincida con `config/version`, repite los checks, exporta el juego y publica la release con un `.zip` para Windows, otro para Linux y sus sumas SHA-256. Si algo falla, no publica nada.
 
 No crees la release a mano: la crea el workflow.
