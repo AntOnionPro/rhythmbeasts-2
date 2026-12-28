@@ -2,9 +2,16 @@ extends GutTest
 
 const MENU_SCENE := preload("res://src/ui/main_menu.tscn")
 const TEXTS: Array[String] = [
-	"COMBATE 1VS1", "PRÁCTICA", "ONLINE", "HISTORIA", "PERSONALIZAR", "CONFIGURACIÓN", "SALIR"
+	"COMBATE 1VS1",
+	"CÓMO JUGAR",
+	"ONLINE",
+	"HISTORIA",
+	"PERSONALIZAR",
+	"CONFIGURACIÓN",
+	"SALIR",
 ]
-const MODES: Array[String] = ["MUSICAL", "LIBRE"]
+const AVAILABLE: Array[String] = ["COMBATE 1VS1", "CÓMO JUGAR", "CONFIGURACIÓN", "SALIR"]
+const MODES: Array[String] = ["MUSICAL", "LIBRE", "PRÁCTICA"]
 const ANIMATION_WAIT := MenuOption.ANIMATION_TIME + 0.1
 
 var _viewport: SubViewport
@@ -39,11 +46,7 @@ func test_options_are_in_order() -> void:
 func test_only_available_options_do_something() -> void:
 	for option: MenuOption in _menu.get_node("%Options").get_children():
 		var available: bool = option.material.get_shader_parameter("available")
-		assert_eq(
-			available,
-			option.text in ["COMBATE 1VS1", "PRÁCTICA", "CONFIGURACIÓN", "SALIR"] + MODES,
-			option.text
-		)
+		assert_eq(available, option.text in AVAILABLE + MODES, option.text)
 		var expected := 1 if available else 0
 		assert_eq(option.pressed.get_connections().size(), expected, option.text)
 
@@ -73,8 +76,8 @@ func test_the_fight_opens_its_kinds_and_closes_them() -> void:
 	assert_false(_menu.get_node("%MusicalOption").visible)
 	_open_modes()
 	var expected := TEXTS.duplicate()
-	expected.insert(1, MODES[0])
-	expected.insert(2, MODES[1])
+	for i in MODES.size():
+		expected.insert(i + 1, MODES[i])
 	assert_eq(_options.map(func(option: MenuOption) -> String: return option.text), expected)
 	assert_true(_options[1].has_focus(), "the musical one is selected")
 	versus.pressed.emit()
@@ -91,14 +94,14 @@ func test_the_fight_opens_its_kinds_and_closes_them() -> void:
 
 func test_the_kinds_of_fight_slide_out_and_back() -> void:
 	var versus := _options[0]
-	var practice := _options[1]
+	var next := _options[1]
 	var free: MenuOption = _menu.get_node("%FreeOption")
-	var start := practice.position
+	var start := next.position
 	_open_modes()
-	assert_eq(practice.position, start, "it does not jump")
+	assert_eq(next.position, start, "it does not jump")
 	assert_eq(free.modulate.a, 0.0)
 	await wait_seconds(ANIMATION_WAIT)
-	assert_gt(practice.position.y, start.y)
+	assert_gt(next.position.y, start.y)
 	assert_eq(free.modulate.a, 1.0)
 	versus.pressed.emit()
 	assert_true(free.visible, "it leaves little by little")
@@ -111,15 +114,15 @@ func test_the_kinds_of_fight_slide_out_and_back() -> void:
 	versus.pressed.emit()
 	await wait_seconds(ANIMATION_WAIT)
 	assert_false(free.visible)
-	assert_almost_eq(practice.position, start, Vector2.ONE * 0.01)
+	assert_almost_eq(next.position, start, Vector2.ONE * 0.01)
 
 
 func test_the_kinds_of_fight_are_chosen_with_the_keyboard() -> void:
 	_open_modes()
-	for text: String in ["LIBRE", "PRÁCTICA"]:
+	for text: String in ["LIBRE", "PRÁCTICA", "CÓMO JUGAR"]:
 		_press_key(&"ui_down")
 		assert_eq((_viewport.gui_get_focus_owner() as MenuOption).text, text)
-	for text: String in ["LIBRE", "MUSICAL", "COMBATE 1VS1"]:
+	for text: String in ["PRÁCTICA", "LIBRE", "MUSICAL", "COMBATE 1VS1"]:
 		_press_key(&"ui_up")
 		assert_eq((_viewport.gui_get_focus_owner() as MenuOption).text, text)
 

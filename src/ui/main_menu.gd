@@ -10,6 +10,7 @@ const OPEN_SPACING := 71.0
 const OPEN_DROP := 29.0
 ## How far the middle of the curve is from the ends.
 const CURVE_DEPTH := 150.0
+const FIGHT_SCENE := "res://src/fight/fight_test.tscn"
 const SELECT_SCENE := "res://src/ui/select/select_screen.tscn"
 const TITLE_PULSE := 0.04
 const BEAT_BOOST := 0.05
@@ -33,6 +34,9 @@ var _are_modes_open := false
 @onready var _musical_option: MenuOption = %MusicalOption
 @onready var _free_option: MenuOption = %FreeOption
 @onready var _practice_option: MenuOption = %PracticeOption
+## The ones inside of the first option.
+@onready var _mode_options: Array[MenuOption] = [_musical_option, _free_option, _practice_option]
+@onready var _tutorial_option: MenuOption = %TutorialOption
 @onready var _settings_option: MenuOption = %SettingsOption
 @onready var _quit_option: MenuOption = %QuitOption
 @onready var _settings: SettingsMenu = %SettingsMenu
@@ -48,6 +52,7 @@ func _ready() -> void:
 	_versus_option.pressed.connect(_toggle_modes)
 	_musical_option.pressed.connect(_open_selection.bind(FightSimulation.Mode.MUSICAL, false))
 	_free_option.pressed.connect(_open_selection.bind(FightSimulation.Mode.FREE, false))
+	_tutorial_option.pressed.connect(_open_tutorial)
 	_practice_option.pressed.connect(_open_selection.bind(FightSimulation.Mode.MUSICAL, true))
 	_settings_option.pressed.connect(_open_settings)
 	_settings.closed.connect(_close_settings)
@@ -83,7 +88,7 @@ func _toggle_modes() -> void:
 	for i in shown.size():
 		shown[i].slide_to(_get_anchor(i, shown.size()))
 	if not _are_modes_open:
-		for option: MenuOption in [_musical_option, _free_option]:
+		for option in _mode_options:
 			option.slide_to(_get_anchor(0, shown.size()), false)
 	_link_options()
 	(_musical_option if _are_modes_open else _versus_option).grab_focus_quietly()
@@ -92,7 +97,16 @@ func _toggle_modes() -> void:
 func _open_selection(mode: FightSimulation.Mode, is_practice: bool) -> void:
 	MatchSetup.mode = mode
 	MatchSetup.is_practice = is_practice
+	MatchSetup.is_tutorial = false
 	Transition.change_scene(SELECT_SCENE, _music)
+
+
+## There is nothing to choose before it.
+func _open_tutorial() -> void:
+	MatchSetup.mode = FightSimulation.Mode.MUSICAL
+	MatchSetup.is_practice = true
+	MatchSetup.is_tutorial = true
+	Transition.change_scene(FIGHT_SCENE, _music)
 
 
 func _open_settings() -> void:
@@ -126,7 +140,7 @@ func _select(index: int) -> void:
 func _get_shown_options() -> Array[MenuOption]:
 	var shown: Array[MenuOption] = []
 	for option: MenuOption in _options.get_children():
-		if _are_modes_open or option not in [_musical_option, _free_option]:
+		if _are_modes_open or option not in _mode_options:
 			shown.append(option)
 	return shown
 
@@ -136,7 +150,7 @@ func _place_options() -> void:
 	var shown := _get_shown_options()
 	for i in shown.size():
 		shown[i].place_at(_get_anchor(i, shown.size()))
-	for option: MenuOption in [_musical_option, _free_option]:
+	for option in _mode_options:
 		option.place_at(_get_anchor(0, shown.size()))
 		option.modulate.a = 0.0
 	_link_options()

@@ -370,7 +370,16 @@ Pequeños accesorios y cambios en colores y posible vestimenta, escenarios y per
 
 **Tutorial (qué enseña y en qué orden):**
 
-Solo qué botones usar.
+"Cómo jugar", en el menú: una práctica guiada, Lobo contra Lobo en el escenario de lava. Muestra una instrucción corta a la vez y avanza al cumplirla.
+
+1. Caminar, correr y saltar
+2. Conectar los dos golpes
+3. Golpear 4 veces a tiempo
+4. Conectar 3 golpes seguidos a tiempo
+5. Bloquear un golpe
+6. Usar el golpe especial, con la barra llena
+
+No hay tiempo y nadie pierde. Enter salta un paso y el rival solo ataca en el 5. Al terminar se elige combate, práctica o menú. Usa las reglas de la pelea musical y la dificultad guardada.
 
 ## 9. Mundo y narrativa
 
@@ -398,9 +407,11 @@ Una población que sean robots o aliens, para alargar la historia, aquí, presas
 
 Menú → Combate 1vs1 → Musical o Libre → Elegir peleador → Elegir rival → Elegir escenario → Combate → Resultados
 
-Menú → Práctica → la misma elección → Práctica
+Menú → Combate 1vs1 → Práctica → la misma elección → Práctica
 
-**Combate 1vs1:** al presionarlo se abren debajo "Musical" y "Libre", en rojo. Volver, o presionarlo otra vez, los cierra.
+Menú → Cómo jugar → Combate 1vs1, Práctica o Menú
+
+**Combate 1vs1:** al presionarlo se abren debajo "Musical", "Libre" y "Práctica", en rojo. Volver, o presionarlo otra vez, los cierra.
 
 **Práctica:** suena la canción del combate, sin tiempo ni rounds, y nadie pierde. La barra de ritmo se llena sola. El rival puede quedarse quieto, bloquear o golpear a cada beat, y se ven las teclas y qué tan a tiempo fue cada golpe.
 

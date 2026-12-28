@@ -18,6 +18,7 @@
 [ext_resource type="FontFile" path="res://assets/fonts/menu/menu_font.fnt" id="font"]
 [ext_resource type="Theme" path="res://src/ui/menu_options.tres" id="theme"]
 [ext_resource type="Script" path="res://src/ui/option_list.gd" id="options"]
+[ext_resource type="Script" path="res://src/fight/tutorial_panel.gd" id="tutorial_panel"]
 [ext_resource type="Script" path="res://src/ui/menu_option.gd" id="option_script"]
 [ext_resource type="Shader" path="res://src/ui/menu_option.gdshader" id="option_shader"]
 [ext_resource type="PackedScene" path="res://src/fight/pause_menu.tscn" id="pause"]
@@ -447,6 +448,53 @@ text = "ELEGIR PELEADOR"
 script = ExtResource("option_script")
 
 [node name="MenuButton" type="Button" parent="Screen/Hud/Results/EndMenu"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "MENÚ"
+script = ExtResource("option_script")
+
+[node name="TutorialPanel" type="Control" parent="Screen/Hud"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("tutorial_panel")
+
+[node name="TutorialMenu" type="Control" parent="Screen/Hud/TutorialPanel"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = 40.0
+offset_right = 400.0
+offset_bottom = 260.0
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("options")
+
+[node name="TutorialFightButton" type="Button" parent="Screen/Hud/TutorialPanel/TutorialMenu"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "COMBATE 1VS1"
+script = ExtResource("option_script")
+
+[node name="TutorialPracticeButton" type="Button" parent="Screen/Hud/TutorialPanel/TutorialMenu"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "PRÁCTICA"
+script = ExtResource("option_script")
+
+[node name="TutorialMenuButton" type="Button" parent="Screen/Hud/TutorialPanel/TutorialMenu"]
 unique_name_in_owner = true
 material = SubResource("option")
 layout_mode = 0

@@ -8,6 +8,8 @@ static var stage: StageData
 ## The practice is always musical.
 static var mode := FightSimulation.Mode.MUSICAL
 static var is_practice := false
+## A practice with instructions. It always has the same fighters and stage.
+static var is_tutorial := false
 
 ## Stage already on the screen, to start the fight over it.
 static var _stage_view: StageView
@@ -19,6 +21,7 @@ static func clear() -> void:
 	stage = null
 	mode = FightSimulation.Mode.MUSICAL
 	is_practice = false
+	is_tutorial = false
 	give_stage_view(null)
 
 
