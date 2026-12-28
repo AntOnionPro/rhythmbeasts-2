@@ -17,17 +17,20 @@ const BEAT_BOOST := 0.05
 const FLASH_BOOST := 0.45
 ## Brightness of the unavailable options while the menu is dark.
 const DARK_OPTION_BRIGHTNESS := 0.5
-## Beats that the glow takes to fade in and out while the menu is dark.
-const GLOW_CYCLE := 8.0
 
-## Kept when the menu is closed, so that it opens with a different one.
+## Kept when the menu is closed, so that it opens with different ones.
 static var _last_song: SongData
+static var _last_background := ""
 
 ## One of them is chosen at random each time.
 @export var songs: Array[SongData] = []
+## The same, apart from the song. Only the chosen one is loaded.
+@export_file("*.tres") var backgrounds: Array[String] = []
 
 var _timeline: MenuTimeline
 var _are_modes_open := false
+## The song before this one had another background, so this one has to come out of the black.
+var _has_changed_background := false
 
 @onready var _options: Control = %Options
 @onready var _versus_option: MenuOption = %VersusOption
@@ -41,9 +44,9 @@ var _are_modes_open := false
 @onready var _quit_option: MenuOption = %QuitOption
 @onready var _settings: SettingsMenu = %SettingsMenu
 @onready var _music: Conductor = %Music
-@onready var _background: TextureRect = %Background
-@onready var _glow: Control = %Glow
-@onready var _dividers_glow: TextureRect = %DividersGlow
+@onready var _background: MenuBackground = %Background
+## Hides the background while it changes.
+@onready var _shade: ColorRect = %Shade
 @onready var _title: TextureRect = %Title
 @onready var _title_neon: TextureRect = %TitleNeon
 
@@ -59,7 +62,8 @@ func _ready() -> void:
 	_quit_option.pressed.connect(get_tree().quit)
 	_tint_options()
 	_place_options()
-	_music.finished.connect(_play_another_song)
+	_music.finished.connect(_change_scenery)
+	_show_another_background()
 	_play_another_song()
 
 
@@ -119,16 +123,30 @@ func _close_settings() -> void:
 	_settings_option.grab_focus_quietly()
 
 
+## Everything is dark between two songs, so the change of background is not seen.
+func _change_scenery() -> void:
+	_show_another_background()
+	_has_changed_background = backgrounds.size() > 1
+	_play_another_song()
+
+
+func _show_another_background() -> void:
+	var next: String = pick_other(backgrounds, _last_background)
+	if next != _last_background or not _background.data:
+		_background.set_data(load(next))
+	_last_background = next
+
+
 func _play_another_song() -> void:
-	_last_song = pick_song(songs, _last_song)
+	_last_song = pick_other(songs, _last_song)
 	_timeline = MenuTimeline.new(_last_song)
 	_music.set_song(_last_song, false)
 	_music.play()
 
 
-## Returns a random song that is not the previous one, unless there is no other.
-static func pick_song(from: Array[SongData], previous: SongData) -> SongData:
-	var others := from.filter(func(song: SongData) -> bool: return song != previous)
+## Returns a random one that is not the previous one, unless there is no other.
+static func pick_other(from: Array, previous: Variant) -> Variant:
+	var others := from.filter(func(one: Variant) -> bool: return one != previous)
 	return others.pick_random() if others else previous
 
 
@@ -182,32 +200,26 @@ func _tint_options() -> void:
 func _light_up(song_position: float, beat_position: float) -> void:
 	var light := _timeline.get_light(song_position)
 	var build_up := _timeline.get_build_up(song_position)
-	# Strongest on the beat, gone before the next one.
-	var pulse := pow(1.0 - fposmod(beat_position, 1.0), 3.0)
-	var boost := pulse * BEAT_BOOST + _timeline.get_flash(song_position) * FLASH_BOOST
-	boost *= Settings.get_flash_strength()
+	var presence := _timeline.get_presence(song_position)
+	var pulse := MenuBackground.get_pulse(beat_position)
+	var flash := _timeline.get_flash(song_position) * FLASH_BOOST
+	_background.light_up(light, pulse * BEAT_BOOST, flash, presence, build_up, beat_position)
+	_shade.color.a = 1.0 - presence if _is_changing_background(song_position) else 0.0
 
-	for item: TextureRect in [_background, _title]:
-		(item.material as ShaderMaterial).set_shader_parameter("light", light)
-		(item.material as ShaderMaterial).set_shader_parameter("boost", boost)
+	var boost := (pulse * BEAT_BOOST + flash) * Settings.get_flash_strength()
+	(_title.material as ShaderMaterial).set_shader_parameter("light", light)
+	(_title.material as ShaderMaterial).set_shader_parameter("boost", boost)
 	_title.scale = Vector2.ONE * (1.0 + TITLE_PULSE * pulse * light)
-
 	# Between songs even the glow goes out.
-	var dark := (1.0 - light) * _timeline.get_presence(song_position)
-	_title_neon.modulate.a = dark * _get_glow(beat_position, 0.0, pulse, build_up)
-	for i in _glow.get_child_count():
-		var phase := float(i) / _glow.get_child_count()
-		var glow := _get_glow(beat_position, phase, pulse, build_up)
-		(_glow.get_child(i) as TextureRect).modulate.a = dark * glow
-	# The dividers keep beating when everything has color.
-	_dividers_glow.modulate.a = maxf(_dividers_glow.modulate.a, light * pulse)
+	var glow := MenuBackground.get_glow(beat_position, 0.0, build_up)
+	_title_neon.modulate.a = (1.0 - light) * presence * glow
 
 	var brightness := lerpf(DARK_OPTION_BRIGHTNESS, 1.0, light)
 	for option: MenuOption in _options.get_children():
 		(option.material as ShaderMaterial).set_shader_parameter("brightness", brightness)
 
 
-## Slow breathing that turns into a pulse on each beat when the song is about to break.
-func _get_glow(beat_position: float, phase: float, pulse: float, build_up: float) -> float:
-	var breath := 0.7 + 0.3 * cos(TAU * (beat_position / GLOW_CYCLE + phase))
-	return lerpf(breath, 0.4 + 0.6 * pulse, build_up)
+## The first one is already there when the menu opens, and with a single one there is no change.
+func _is_changing_background(song_position: float) -> bool:
+	var is_ending := song_position > MenuTimeline.PRESENCE_TIME
+	return backgrounds.size() > 1 if is_ending else _has_changed_background

@@ -510,6 +510,7 @@ material = SubResource("option")
 layout_mode = 0
 text = "DESTELLOS"
 script = ExtResource("setting")
+value_x = 248.0
 
 [node name="ShakeOption" type="Button" parent="Accessibility/AccessibilityList"]
 unique_name_in_owner = true
@@ -517,6 +518,7 @@ material = SubResource("option")
 layout_mode = 0
 text = "SACUDIDA"
 script = ExtResource("setting")
+value_x = 248.0
 
 [node name="ColorsOption" type="Button" parent="Accessibility/AccessibilityList"]
 unique_name_in_owner = true
@@ -524,6 +526,7 @@ material = SubResource("option")
 layout_mode = 0
 text = "COLORES"
 script = ExtResource("setting")
+value_x = 248.0
 
 [node name="RhythmOption" type="Button" parent="Accessibility/AccessibilityList"]
 unique_name_in_owner = true
@@ -531,6 +534,15 @@ material = SubResource("option")
 layout_mode = 0
 text = "RITMO VISUAL"
 script = ExtResource("setting")
+value_x = 248.0
+
+[node name="MovementOption" type="Button" parent="Accessibility/AccessibilityList"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "MOVIMIENTO DEL MENÚ"
+script = ExtResource("setting")
+value_x = 248.0
 
 [node name="AccessibilityBackOption" type="Button" parent="Accessibility/AccessibilityList"]
 unique_name_in_owner = true

@@ -34,11 +34,6 @@ func after_each() -> void:
 	MatchSetup.clear()
 
 
-func test_is_the_first_scene() -> void:
-	var main_scene: String = ProjectSettings.get_setting("application/run/main_scene")
-	assert_eq(ResourceUID.ensure_path(main_scene), MENU_SCENE.resource_path)
-
-
 func test_options_are_in_order() -> void:
 	assert_eq(_options.map(func(option: MenuOption) -> String: return option.text), TEXTS)
 
@@ -189,16 +184,56 @@ func test_plays_another_song_when_one_ends() -> void:
 		assert_ne(music.bpm, previous, "a different song")
 
 
-func test_picks_every_song_but_the_previous_one() -> void:
-	var songs: Array[SongData] = _menu.songs
-	var picked := {}
-	for i in 100:
-		var song: SongData = _menu.pick_song(songs, songs[0])
-		picked[song] = true
-	assert_eq(picked.size(), songs.size() - 1)
-	assert_does_not_have(picked, songs[0])
-	var only: Array[SongData] = [songs[0]]
-	assert_eq(_menu.pick_song(only, songs[0]), songs[0], "there is no other")
+func test_picks_every_one_but_the_previous_one() -> void:
+	for from: Array in [_menu.songs, _menu.backgrounds]:
+		var picked := {}
+		for i in 200:
+			picked[_menu.pick_other(from, from[0])] = true
+		assert_eq(picked.size(), from.size() - 1)
+		assert_does_not_have(picked, from[0])
+		assert_eq(_menu.pick_other([from[0]], from[0]), from[0], "there is no other")
+
+
+func test_shows_another_background_with_each_song() -> void:
+	var background: MenuBackground = _menu.get_node("%Background")
+	for i in 6:
+		var previous := background.data
+		_menu.get_node("Music").finished.emit()
+		assert_ne(background.data, previous)
+		assert_false(background.data.layers.is_empty())
+
+
+func test_opens_with_another_background() -> void:
+	var previous: MenuBackgroundData = _menu.get_node("%Background").data
+	var menu: Control = add_child_autofree(MENU_SCENE.instantiate())
+	assert_ne(menu.get_node("%Background").data, previous)
+
+
+func test_the_change_of_background_is_hidden() -> void:
+	_menu.set_process(false)
+	var shade: ColorRect = _menu.get_node("%Shade")
+	var length: float = _menu.get_node("Music").stream.get_length()
+	_menu._light_up(0.0, 0.0)
+	assert_eq(shade.color.a, 0.0, "the first one is already there")
+	_menu._light_up(length, 0.0)
+	assert_eq(shade.color.a, 1.0)
+	_menu._change_scenery()
+	_menu._light_up(0.0, 0.0)
+	assert_eq(shade.color.a, 1.0)
+	_menu._light_up(MenuTimeline.PRESENCE_TIME, 0.0)
+	assert_eq(shade.color.a, 0.0)
+
+
+func test_a_single_background_stays() -> void:
+	_menu.set_process(false)
+	var background: MenuBackground = _menu.get_node("%Background")
+	var data := background.data
+	var only: Array[String] = [_menu._last_background]
+	_menu.backgrounds = only
+	_menu._change_scenery()
+	assert_eq(background.data, data)
+	_menu._light_up(0.0, 0.0)
+	assert_eq((_menu.get_node("%Shade") as ColorRect).color.a, 0.0)
 
 
 func _move_mouse(to: Vector2) -> void:

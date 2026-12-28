@@ -301,10 +301,13 @@ Son recursos de Godot (`.tres`) con clases propias que extienden `Resource`:
 | `CpuData` | Agresividad, defensa y error de ritmo de la CPU, y cuánto y qué tan rápido usa el golpe especial |
 | `DifficultyData` | Nombre, color, ventana del jugador y `CpuData` |
 | `CharacterData` | Nombre, velocidad, salto, sus `AttackData`, su `SpecialData`, cuánto tarda en cubrirse, si va bajo tierra, su escena visual, la de sus efectos, sus frases y sus dibujos de cómic |
+| `MenuBackgroundData` | Capas de un fondo del menú y cuánto le afecta el destello |
 | `SoundData` | Archivo, volumen, variación de tono y voces de un efecto |
 | `StageData` | Nombre, género, consejo, escena visual, canción, combos y rectángulos de pisos, cascadas de lava, impulsos para saltar, tambor o campana, lodo y paja |
 
 - El menú elige al azar una de las canciones de su lista, y sus luces siguen las partes intensas de cada una. Para agregar otra basta con crear su `SongData` y añadirla a la lista en `main_menu.tscn`.
+- El fondo del menú se elige igual (`pick_other`), aparte de la canción. Cada uno es un `MenuBackgroundData` en `data/menu_backgrounds/`: una lista de `MenuLayerData`, de atrás hacia adelante, que dice si la capa se oscurece, brilla o solo sale a oscuras, y cómo se mueve. `MenuBackground` los dibuja sin conocer ninguno. Para agregar otro basta con crear su recurso y añadir la ruta a la lista en `main_menu.tscn`; solo se carga el elegido.
+- El arte de los fondos está en `art/menu/gallery/`. `scripts/draw.sh --export fondo` saca las capas del `.ase` y une las que no se mueven. Se dibujan a todo color: el juego los oscurece.
 - Las canciones deben tener **BPM constante**, y no más de 180 para que el pulso no pase de 3 destellos por segundo. Si una generada con Suno varía, se corrige o se descarta.
 - Los recursos no cambian durante la partida: todo lo que cambia vive en `FightState`.
 - La ventaja de escenario es una regla propia de cada personaje. La del Lobo es un valor de su `SpecialData`: cuánta barra le da quemarse.
@@ -344,6 +347,8 @@ Nada de esta sección cambia la simulación: solo decide qué se muestra y cuán
 ### 8.1 Transiciones
 
 `Transition` es un autoload porque debe seguir en pantalla mientras cambia la escena. `change_scene()` tapa la pantalla con un zarpazo, abre la escena y la descubre. `cover()` hace lo mismo con cualquier cambio, como la revancha. Mientras tapa, ignora las teclas.
+
+El juego empieza en `src/ui/intro/intro.tscn`, el logo de BlackFlow. El menú se carga mientras tanto.
 
 ### 8.2 De la elección a la pelea
 
@@ -387,7 +392,7 @@ Nada de esta sección cambia la simulación: solo decide qué se muestra y cuán
 
 `SettingsMenu` abre tres pantallas: `CalibrationScreen`, `ControlsScreen` y `AccessibilityScreen`. Si falta una tecla, está repetida o dañada, ese dispositivo vuelve a sus controles iniciales.
 
-Los efectos leen la accesibilidad al dibujarse, así que cambia al momento, también desde la pausa: `Settings.get_flash_strength()` multiplica los destellos, `has_shake` la sacudida, `has_safe_colors` elige la paleta en `TimingMeter.get_color` y `has_big_rhythm` agranda el medidor y muestra `BeatPulse`.
+Los efectos leen la accesibilidad al dibujarse, así que cambia al momento, también desde la pausa: `Settings.get_flash_strength()` multiplica los destellos, `has_shake` la sacudida, `has_safe_colors` elige la paleta en `TimingMeter.get_color` y `has_big_rhythm` agranda el medidor y muestra `BeatPulse`. `has_menu_movement` detiene los fondos del menú; en ellos los destellos también controlan los rayos y las luces de la fiesta.
 
 La dificultad también vive en `Settings`: se cambia al elegir rival, y la pelea la lee al empezar.
 

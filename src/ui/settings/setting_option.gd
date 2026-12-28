@@ -10,10 +10,12 @@ const VALUE_COLOR := Color.WHITE
 const PAW_COLOR := Color("ffd25a")
 const EMPTY_COLOR := Color("4a3a58")
 ## In pixels of the font.
-const WIDTH := 320.0
-const VALUE_X := 170.0
+const VALUE_WIDTH := 150.0
 const PAW_PIXEL := 2.0
 const PAW_STEP := 14.0
+
+## Room for the text, before the value. The same in the whole list.
+@export var value_x := 170.0
 
 ## It is shown if there is no scale.
 var value := ""
@@ -24,11 +26,11 @@ var _canvas := Control.new()
 
 
 func _init() -> void:
-	custom_minimum_size.x = WIDTH
 	alignment = HORIZONTAL_ALIGNMENT_LEFT
 
 
 func _ready() -> void:
+	custom_minimum_size.x = value_x + VALUE_WIDTH
 	super()
 	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_canvas.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -67,17 +69,17 @@ func _pressed() -> void:
 
 ## Before the first paw there is silence.
 func _pick_level(x: float) -> void:
-	var picked := ceili((x - VALUE_X) / PAW_STEP)
+	var picked := ceili((x - value_x) / PAW_STEP)
 	if picked >= 0:
 		level_picked.emit(mini(picked, Settings.MAX_VOLUME))
 
 
 func _draw_value() -> void:
 	if level < 0:
-		var middle := Vector2((VALUE_X + WIDTH) / 2.0, size.y / 2.0)
+		var middle := Vector2(value_x + VALUE_WIDTH / 2.0, size.y / 2.0)
 		MenuText.draw(_canvas, value, middle, 1.0, VALUE_COLOR)
 		return
 	var top := roundf((size.y - Paw.SIZE.y * PAW_PIXEL) / 2.0)
 	for i in Settings.MAX_VOLUME:
 		var color := PAW_COLOR if i < level else EMPTY_COLOR
-		Paw.draw(_canvas, Vector2(VALUE_X + i * PAW_STEP, top), PAW_PIXEL, color)
+		Paw.draw(_canvas, Vector2(value_x + i * PAW_STEP, top), PAW_PIXEL, color)

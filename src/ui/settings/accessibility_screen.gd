@@ -15,6 +15,7 @@ const RHYTHM_TEXTS: Array[String] = ["NORMAL", "GRANDE"]
 @onready var _shake: SettingOption = %ShakeOption
 @onready var _colors: SettingOption = %ColorsOption
 @onready var _rhythm: SettingOption = %RhythmOption
+@onready var _movement: SettingOption = %MovementOption
 
 
 func _ready() -> void:
@@ -22,6 +23,7 @@ func _ready() -> void:
 	_connect_option(_shake, _switch.bind(&"has_shake"))
 	_connect_option(_colors, _switch.bind(&"has_safe_colors"))
 	_connect_option(_rhythm, _switch.bind(&"has_big_rhythm"))
+	_connect_option(_movement, _switch.bind(&"has_menu_movement"))
 	(%AccessibilityBackOption as Button).pressed.connect(close)
 	Controls.changed.connect(_show_values)
 	hide()
@@ -72,3 +74,4 @@ func _show_values() -> void:
 	_shake.show_value(SettingsMenu.get_switch_text(Settings.has_shake))
 	_colors.show_value(COLOR_TEXTS[int(Settings.has_safe_colors)])
 	_rhythm.show_value(RHYTHM_TEXTS[int(Settings.has_big_rhythm)])
+	_movement.show_value(SettingsMenu.get_switch_text(Settings.has_menu_movement))

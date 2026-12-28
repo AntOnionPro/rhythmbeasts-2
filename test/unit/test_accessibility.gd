@@ -20,17 +20,29 @@ func test_every_choice_is_kept() -> void:
 	settings.open()
 	(settings.get_node("%AccessibilityOption") as Button).pressed.emit()
 	assert_true(settings.get_node("%Accessibility").visible)
-	for option: String in ["%FlashesOption", "%ShakeOption", "%ColorsOption", "%RhythmOption"]:
-		(settings.get_node(option) as SettingOption).stepped.emit(1)
+	for option: String in ["Flashes", "Shake", "Colors", "Rhythm", "Movement"]:
+		(settings.get_node("%%%sOption" % option) as SettingOption).stepped.emit(1)
 	Settings.restore()
 	assert_eq(Settings.flashes, 1)
 	assert_false(Settings.has_shake)
 	assert_true(Settings.has_safe_colors)
 	assert_true(Settings.has_big_rhythm)
+	assert_false(Settings.has_menu_movement)
 	assert_eq(settings.get_node("%FlashesOption").value, "REDUCIDOS")
 	(settings.get_node("%FlashesOption") as SettingOption).stepped.emit(-1)
 	(settings.get_node("%FlashesOption") as SettingOption).stepped.emit(-1)
 	assert_eq(Settings.flashes, 2, "it goes around")
+
+
+func test_the_texts_fit_before_their_values() -> void:
+	var settings: SettingsMenu = add_child_autofree(SETTINGS_SCENE.instantiate())
+	for child in settings.get_node("%AccessibilityList").get_children():
+		var option := child as SettingOption
+		if option:
+			var font := option.get_theme_font(&"font")
+			var font_size := option.get_theme_font_size(&"font_size")
+			var width := font.get_string_size(option.text, 0, -1, font_size).x
+			assert_lt(width, option.value_x, option.text)
 
 
 func test_the_flashes_get_weaker_and_disappear() -> void:
