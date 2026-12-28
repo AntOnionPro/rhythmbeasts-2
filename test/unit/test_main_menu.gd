@@ -4,9 +4,11 @@ const MENU_SCENE := preload("res://src/ui/main_menu.tscn")
 const TEXTS: Array[String] = [
 	"COMBATE 1VS1", "PRÁCTICA", "ONLINE", "HISTORIA", "PERSONALIZAR", "CONFIGURACIÓN", "SALIR"
 ]
+const MODES: Array[String] = ["MUSICAL", "LIBRE"]
 const ANIMATION_WAIT := MenuOption.ANIMATION_TIME + 0.1
 
 var _viewport: SubViewport
+## Only the ones that are seen.
 var _options: Array[MenuOption]
 var _menu: Control
 
@@ -17,8 +19,12 @@ func before_each() -> void:
 	add_child_autofree(_viewport)
 	_menu = MENU_SCENE.instantiate()
 	_viewport.add_child(_menu)
-	_options.assign(_menu.get_node("%Options").get_children())
+	_find_options()
 	await wait_process_frames(2)
+
+
+func after_each() -> void:
+	MatchSetup.clear()
 
 
 func test_is_the_first_scene() -> void:
@@ -31,11 +37,11 @@ func test_options_are_in_order() -> void:
 
 
 func test_only_available_options_do_something() -> void:
-	for option in _options:
+	for option: MenuOption in _menu.get_node("%Options").get_children():
 		var available: bool = option.material.get_shader_parameter("available")
 		assert_eq(
 			available,
-			option.text in ["COMBATE 1VS1", "PRÁCTICA", "CONFIGURACIÓN", "SALIR"],
+			option.text in ["COMBATE 1VS1", "PRÁCTICA", "CONFIGURACIÓN", "SALIR"] + MODES,
 			option.text
 		)
 		var expected := 1 if available else 0
@@ -54,6 +60,111 @@ func test_option_grows_under_the_cursor_and_shrinks_back() -> void:
 
 
 func test_options_fit_without_overlapping() -> void:
+	await _check_places()
+
+
+func test_the_kinds_of_fight_fit_without_overlapping() -> void:
+	_open_modes()
+	await _check_places()
+
+
+func test_the_fight_opens_its_kinds_and_closes_them() -> void:
+	var versus := _options[0]
+	assert_false(_menu.get_node("%MusicalOption").visible)
+	_open_modes()
+	var expected := TEXTS.duplicate()
+	expected.insert(1, MODES[0])
+	expected.insert(2, MODES[1])
+	assert_eq(_options.map(func(option: MenuOption) -> String: return option.text), expected)
+	assert_true(_options[1].has_focus(), "the musical one is selected")
+	versus.pressed.emit()
+	await wait_seconds(ANIMATION_WAIT)
+	_find_options()
+	assert_eq(_options.size(), TEXTS.size(), "pressing it again")
+	assert_true(versus.has_focus())
+	_open_modes()
+	_press_key(&"ui_cancel")
+	await wait_seconds(ANIMATION_WAIT)
+	_find_options()
+	assert_eq(_options.size(), TEXTS.size(), "going back")
+
+
+func test_the_kinds_of_fight_slide_out_and_back() -> void:
+	var versus := _options[0]
+	var practice := _options[1]
+	var free: MenuOption = _menu.get_node("%FreeOption")
+	var start := practice.position
+	_open_modes()
+	assert_eq(practice.position, start, "it does not jump")
+	assert_eq(free.modulate.a, 0.0)
+	await wait_seconds(ANIMATION_WAIT)
+	assert_gt(practice.position.y, start.y)
+	assert_eq(free.modulate.a, 1.0)
+	versus.pressed.emit()
+	assert_true(free.visible, "it leaves little by little")
+	assert_eq(free.focus_mode, Control.FOCUS_NONE)
+	# Opening them again before they have left.
+	versus.pressed.emit()
+	await wait_seconds(ANIMATION_WAIT)
+	assert_true(free.visible)
+	assert_eq(free.modulate.a, 1.0)
+	versus.pressed.emit()
+	await wait_seconds(ANIMATION_WAIT)
+	assert_false(free.visible)
+	assert_almost_eq(practice.position, start, Vector2.ONE * 0.01)
+
+
+func test_the_kinds_of_fight_are_chosen_with_the_keyboard() -> void:
+	_open_modes()
+	for text: String in ["LIBRE", "PRÁCTICA"]:
+		_press_key(&"ui_down")
+		assert_eq((_viewport.gui_get_focus_owner() as MenuOption).text, text)
+	for text: String in ["LIBRE", "MUSICAL", "COMBATE 1VS1"]:
+		_press_key(&"ui_up")
+		assert_eq((_viewport.gui_get_focus_owner() as MenuOption).text, text)
+
+
+func test_only_the_kinds_of_fight_are_red() -> void:
+	_open_modes()
+	for option in _options:
+		var is_red: bool = option.material.get_shader_parameter("red") == true
+		assert_eq(is_red, option.text in MODES, option.text)
+
+
+func test_each_option_starts_its_kind_of_fight() -> void:
+	var musical := FightSimulation.Mode.MUSICAL
+	for case: Array in [
+		["%MusicalOption", musical, false],
+		["%FreeOption", FightSimulation.Mode.FREE, false],
+		["%PracticeOption", musical, true],
+	]:
+		var option: MenuOption = _menu.get_node(case[0])
+		var arguments: Array = option.pressed.get_connections()[0].callable.get_bound_arguments()
+		assert_eq(arguments, case.slice(1), option.text)
+
+
+func _find_options() -> void:
+	_options.assign(
+		_menu.get_node("%Options").get_children().filter(
+			func(option: MenuOption) -> bool: return option.visible
+		)
+	)
+
+
+func _open_modes() -> void:
+	(_menu.get_node("%VersusOption") as MenuOption).pressed.emit()
+	_find_options()
+
+
+func _press_key(action: StringName) -> void:
+	for is_pressed: bool in [true, false]:
+		var event := InputEventAction.new()
+		event.action = action
+		event.pressed = is_pressed
+		_viewport.push_input(event)
+
+
+func _check_places() -> void:
 	for selected in _options:
 		selected.grab_focus()
 		await wait_seconds(ANIMATION_WAIT)
@@ -98,6 +209,8 @@ func test_the_options_go_from_blue_to_green() -> void:
 	var menu: Control = add_child_autofree(MENU_SCENE.instantiate())
 	var last := -1.0
 	for option: MenuOption in menu.get_node("%Options").get_children():
+		if not option.visible:
+			continue
 		var tint: float = (option.material as ShaderMaterial).get_shader_parameter("tint")
 		assert_gt(tint, last)
 		last = tint

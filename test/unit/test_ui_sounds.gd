@@ -24,7 +24,7 @@ func test_the_options_sound_when_moving_and_choosing() -> void:
 	option.pressed.disconnect(get_tree().quit)
 	var expected: Array[SoundData] = [UiSounds.move, UiSounds.choose]
 	expected.append_array([UiSounds.move, UiSounds.locked])
-	for each: MenuOption in [option, menu.get_node("%Options").get_child(2)]:
+	for each: MenuOption in [option, menu.get_node("Options/OnlineOption")]:
 		each.grab_focus()
 		for is_pressed: bool in [true, false]:
 			var event := InputEventAction.new()

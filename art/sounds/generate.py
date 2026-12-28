@@ -114,6 +114,11 @@ SOUNDS = {
         (fade(square(sweep(180, 50, 0.1, 2)), 28), 0.35, 0),
         (fade(noise(sweep(7000, 1500, 0.15)), 26), 0.75, 0),
     ),
+    # Fuera de ritmo: un golpe seco y apagado, sin brillo.
+    "weak_hit": lambda: mix(
+        (fade(sine(sweep(170, 70, 0.09, 2)), 38), 1.0, 0),
+        (fade(noise(sweep(1400, 500, 0.06)), 60), 0.45, 0),
+    ),
     # El golpe especial: muy cortos, porque se oyen unos diez por segundo.
     "special_swing": lambda: swell(noise(sweep(6000, 12000, 0.07)), 0.25),
     "special_hit": lambda: mix(

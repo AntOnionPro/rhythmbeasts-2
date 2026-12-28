@@ -4,6 +4,10 @@ extends Control
 
 ## Vertical distance between options. Leaves room for one of them to grow.
 const OPTION_SPACING := 78.0
+## The same with the kinds of fight open. They fit because the last option goes down a bit, and
+## so the first kind is where the mouse has just pressed.
+const OPEN_SPACING := 71.0
+const OPEN_DROP := 29.0
 ## How far the middle of the curve is from the ends.
 const CURVE_DEPTH := 150.0
 const SELECT_SCENE := "res://src/ui/select/select_screen.tscn"
@@ -22,9 +26,12 @@ static var _last_song: SongData
 @export var songs: Array[SongData] = []
 
 var _timeline: MenuTimeline
+var _are_modes_open := false
 
 @onready var _options: Control = %Options
 @onready var _versus_option: MenuOption = %VersusOption
+@onready var _musical_option: MenuOption = %MusicalOption
+@onready var _free_option: MenuOption = %FreeOption
 @onready var _practice_option: MenuOption = %PracticeOption
 @onready var _settings_option: MenuOption = %SettingsOption
 @onready var _quit_option: MenuOption = %QuitOption
@@ -38,12 +45,15 @@ var _timeline: MenuTimeline
 
 
 func _ready() -> void:
-	_versus_option.pressed.connect(_open_selection.bind(false))
-	_practice_option.pressed.connect(_open_selection.bind(true))
+	_versus_option.pressed.connect(_toggle_modes)
+	_musical_option.pressed.connect(_open_selection.bind(FightSimulation.Mode.MUSICAL, false))
+	_free_option.pressed.connect(_open_selection.bind(FightSimulation.Mode.FREE, false))
+	_practice_option.pressed.connect(_open_selection.bind(FightSimulation.Mode.MUSICAL, true))
 	_settings_option.pressed.connect(_open_settings)
 	_settings.closed.connect(_close_settings)
 	_quit_option.pressed.connect(get_tree().quit)
-	_arrange_options()
+	_tint_options()
+	_place_options()
 	_music.finished.connect(_play_another_song)
 	_play_another_song()
 
@@ -53,7 +63,12 @@ func _process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _settings.visible or get_viewport().gui_get_focus_owner():
+	if _settings.visible:
+		return
+	if event.is_action_pressed("ui_cancel") and _are_modes_open:
+		_toggle_modes()
+		get_viewport().set_input_as_handled()
+	if get_viewport().gui_get_focus_owner():
 		return
 	if event.is_action_pressed("ui_down"):
 		_select(0)
@@ -61,7 +76,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		_select(-1)
 
 
-func _open_selection(is_practice: bool) -> void:
+## Opens the kinds of fight under the option, or closes them. They come out of it and go back.
+func _toggle_modes() -> void:
+	_are_modes_open = not _are_modes_open
+	var shown := _get_shown_options()
+	for i in shown.size():
+		shown[i].slide_to(_get_anchor(i, shown.size()))
+	if not _are_modes_open:
+		for option: MenuOption in [_musical_option, _free_option]:
+			option.slide_to(_get_anchor(0, shown.size()), false)
+	_link_options()
+	(_musical_option if _are_modes_open else _versus_option).grab_focus_quietly()
+
+
+func _open_selection(mode: FightSimulation.Mode, is_practice: bool) -> void:
+	MatchSetup.mode = mode
 	MatchSetup.is_practice = is_practice
 	Transition.change_scene(SELECT_SCENE, _music)
 
@@ -90,19 +119,50 @@ static func pick_song(from: Array[SongData], previous: SongData) -> SongData:
 
 
 func _select(index: int) -> void:
-	(_options.get_child(index) as MenuOption).grab_focus()
+	_get_shown_options()[index].grab_focus()
 	get_viewport().set_input_as_handled()
 
 
-func _arrange_options() -> void:
-	var last := _options.get_child_count() - 1
-	for i in _options.get_child_count():
-		# Goes from -1 in the first option to 1 in the last one.
-		var t := 2.0 * i / last - 1.0
-		var anchor := Vector2(-CURVE_DEPTH * (1.0 - t * t), (i - last) * OPTION_SPACING)
-		var option: MenuOption = _options.get_child(i)
-		option.place_at(anchor)
-		option.set_tint(float(i) / last)
+func _get_shown_options() -> Array[MenuOption]:
+	var shown: Array[MenuOption] = []
+	for option: MenuOption in _options.get_children():
+		if _are_modes_open or option not in [_musical_option, _free_option]:
+			shown.append(option)
+	return shown
+
+
+## The kinds of fight wait hidden behind the option that opens them.
+func _place_options() -> void:
+	var shown := _get_shown_options()
+	for i in shown.size():
+		shown[i].place_at(_get_anchor(i, shown.size()))
+	for option: MenuOption in [_musical_option, _free_option]:
+		option.place_at(_get_anchor(0, shown.size()))
+		option.modulate.a = 0.0
+	_link_options()
+
+
+func _get_anchor(index: int, count: int) -> Vector2:
+	var spacing := OPEN_SPACING if _are_modes_open else OPTION_SPACING
+	var bottom := OPEN_DROP if _are_modes_open else 0.0
+	# Goes from -1 in the first option to 1 in the last one.
+	var t := 2.0 * index / (count - 1) - 1.0
+	return Vector2(-CURVE_DEPTH * (1.0 - t * t), bottom + (index - count + 1) * spacing)
+
+
+## The keyboard follows this order also while they slide.
+func _link_options() -> void:
+	var shown := _get_shown_options()
+	for i in shown.size():
+		shown[i].focus_neighbor_top = shown[maxi(i - 1, 0)].get_path()
+		shown[i].focus_neighbor_bottom = shown[mini(i + 1, shown.size() - 1)].get_path()
+
+
+## The kinds of fight have their own color.
+func _tint_options() -> void:
+	var shown := _get_shown_options()
+	for i in shown.size():
+		shown[i].set_tint(float(i) / (shown.size() - 1))
 
 
 func _light_up(song_position: float, beat_position: float) -> void:

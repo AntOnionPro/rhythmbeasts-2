@@ -13,8 +13,11 @@ const RIVAL_TEXTS: Dictionary[TrainingController.Mode, String] = {
 	TrainingController.Mode.ATTACK: "GOLPEA A CADA BEAT",
 }
 const HIT_FLASH := Color.WHITE
+const WEAK_FLASH := Color("8b8598")
 ## Decibels that the music goes down during the last hit of a round.
 const FINISH_MUSIC_DROP := 12.0
+## The same in a free fight, where the music is only in the background.
+const FREE_MUSIC_DROP := 10.0
 ## Seconds and pixels that the stage shakes with a KO.
 const SHAKE_TIME := 0.45
 const SHAKE_DISTANCE := 26.0
@@ -62,10 +65,12 @@ var _stats := MatchStats.new()
 @onready var _trainer: TrainingController = %Trainer
 @onready var _world: Node2D = %World
 @onready var _shade: ColorRect = %Shade
-@onready var _music_volume: float = %Music.volume_db
+@onready var _full_volume: float = %Music.volume_db
+@onready var _music_volume := _full_volume
 @onready var _views: Array[FighterView] = [%PlayerView, %RivalView]
 @onready var _huds: Array[FighterHud] = [%PlayerHud, %RivalHud]
 @onready var _bursts: Array[KnockoutBurst] = [%PlayerBurst, %RivalBurst]
+@onready var _spark: WeakSpark = %WeakSpark
 @onready var _hud: Control = %Hud
 @onready var _bars: CinemaBars = %Bars
 @onready var _match_hud: MatchHud = %MatchHud
@@ -255,7 +260,7 @@ func _show_state() -> void:
 func _show_guide() -> void:
 	var pattern := _guide.pattern
 	var is_known := pattern and pattern.title in Settings.known_patterns
-	_guide.visible = pattern != null and (is_known or _is_training())
+	_guide.visible = pattern != null and _is_musical() and (is_known or _is_training())
 	_meter.half_beats.clear()
 	if not _guide.visible:
 		return
@@ -308,7 +313,7 @@ func _show_finish() -> void:
 
 func _show_results() -> void:
 	if not _results.is_open():
-		_results.open(_state, _stats)
+		_results.open(_state, _stats, _is_musical())
 		_comic.open_winner(_state.round_winner)
 	_show_gray(_results.amount)
 
@@ -382,6 +387,7 @@ func _set_state(state: FightState) -> void:
 	_state = state
 	_state.random_seed = randi()
 	_previous = state
+	_apply_mode()
 	for hud in _huds:
 		hud.show_damage(0)
 	_update_rival_label()
@@ -391,6 +397,22 @@ func _set_state(state: FightState) -> void:
 	_meter.shows_history = _is_training()
 	for hud in _huds:
 		hud.show_details(_is_training())
+
+
+## The practice teaches the rhythm, also if it is opened from a free fight.
+func _apply_mode() -> void:
+	var musical := FightSimulation.Mode.MUSICAL
+	_simulation.mode = musical if _is_training() else MatchSetup.mode
+	_meter.visible = _is_musical()
+	_sounds.listener = 0 if _is_musical() else FightState.NOBODY
+	_music_volume = _full_volume - (0.0 if _is_musical() else FREE_MUSIC_DROP)
+	_music.volume_db = _music_volume
+	for hud in _huds:
+		hud.shows_multiplier = _is_musical()
+
+
+func _is_musical() -> bool:
+	return _simulation.mode == FightSimulation.Mode.MUSICAL
 
 
 ## The intro is played before the beat in which the fight starts.
@@ -464,11 +486,13 @@ func _show_event(event: FightEvent) -> void:
 	var time := FighterView.SHORT_FLASH_TIME if is_special else FighterView.FLASH_TIME
 	match event.type:
 		FightEvent.Type.PRESS:
-			if event.fighter == 0:
+			if event.fighter == 0 and _is_musical():
 				_show_press(event)
 		FightEvent.Type.HIT:
 			_huds[event.fighter].show_damage(event.damage)
-			victim.flash(HIT_FLASH, time)
+			victim.flash(WEAK_FLASH if event.is_weak else HIT_FLASH, time)
+			if event.is_weak:
+				_show_spark(event.fighter)
 		FightEvent.Type.PETALS:
 			_huds[event.fighter].show_damage(event.damage)
 			victim.flash(PETALS_FLASH)
@@ -514,6 +538,12 @@ func _open_comic_finish(event: FightEvent) -> void:
 	is_hit = is_hit or fighter.fans.any(func(fan: FanState) -> bool: return fan.burst_steps == 1)
 	if _finish.is_final and is_hit:
 		_comic.open_finish(winner)
+
+
+func _show_spark(attacker: int) -> void:
+	var victim := _state.fighters[1 - attacker]
+	var side := signi(_state.fighters[attacker].x - victim.x)
+	_spark.open(Vector2(victim.x, victim.y) / FightSimulation.UNITS_PER_PIXEL, side)
 
 
 func _show_press(event: FightEvent) -> void:

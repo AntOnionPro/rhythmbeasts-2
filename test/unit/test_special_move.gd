@@ -17,6 +17,8 @@ var _player: FighterState
 var _rival: FighterState
 var _events: Array[FightEvent]
 var _pressed := 0
+## Each hit is on another beat, as only the first one of each beat counts.
+var _beat := 0
 
 
 func before_each() -> void:
@@ -318,7 +320,9 @@ func _hit(song_ms: int, rival: FighterCommand = null) -> void:
 	_advance(1, null, rival)
 	var command := FighterCommand.new()
 	command.attack = 1
-	command.attack_song_ms = song_ms
+	_beat += 1
+	@warning_ignore("integer_division")
+	command.attack_song_ms = song_ms + _beat * 60_000 / 140
 	_advance(1, command, rival)
 	_advance(22, null, rival)
 

@@ -8,8 +8,11 @@ extends Button
 const REST_SCALE := 3.0
 const SELECTED_SCALE := 4.0
 const ANIMATION_TIME := 0.18
+## The ones that leave fade sooner than they arrive, to not cover the option where they go.
+const FADE_TIME := 0.09
 
 var _tween: Tween
+var _move_tween: Tween
 var _is_quiet := false
 
 
@@ -46,6 +49,23 @@ func place_at(anchor: Vector2) -> void:
 	size = get_combined_minimum_size()
 	pivot_offset = Vector2(size.x, size.y / 2.0)
 	position = anchor - pivot_offset
+
+
+## The same as [method place_at], but it slides there. It also appears or fades away.
+func slide_to(anchor: Vector2, is_shown := true) -> void:
+	if _move_tween:
+		_move_tween.kill()
+	show()
+	# While it leaves, it cannot be chosen.
+	focus_mode = Control.FOCUS_ALL if is_shown else Control.FOCUS_NONE
+	mouse_filter = Control.MOUSE_FILTER_STOP if is_shown else Control.MOUSE_FILTER_IGNORE
+	_move_tween = create_tween().set_parallel()
+	_move_tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_move_tween.tween_property(self, "position", anchor - pivot_offset, ANIMATION_TIME)
+	var fade_time := ANIMATION_TIME if is_shown else FADE_TIME
+	_move_tween.tween_property(self, "modulate:a", 1.0 if is_shown else 0.0, fade_time)
+	if not is_shown:
+		_move_tween.chain().tween_callback(hide)
 
 
 ## Places the middle of the option, that grows to every side.

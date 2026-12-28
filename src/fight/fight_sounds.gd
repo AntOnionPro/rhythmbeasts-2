@@ -9,6 +9,8 @@ extends SoundPlayer
 ## Over the swing of an attack on the beat. It is heard when the attack starts, because when it
 ## connects the beat has already passed.
 @export var on_time: SoundData
+## Instead of the one of the attack, when it was off the beat in a musical fight.
+@export var weak_hit: SoundData
 @export var block: SoundData
 @export var guard_break: SoundData
 @export var knockout: SoundData
@@ -26,7 +28,7 @@ extends SoundPlayer
 @export var flap: SoundData
 @export var dive: SoundData
 
-## Fighter whose rhythm is heard: the one of the player.
+## Fighter whose rhythm is heard: the one of the player, or nobody in a free fight.
 var listener := 0
 
 
@@ -105,7 +107,7 @@ func _get_event_sound(event: FightEvent, state: FightState, stage: StageView) ->
 	var sound: SoundData
 	match event.type:
 		FightEvent.Type.HIT:
-			sound = _get_of_attack(hits, event.attack)
+			sound = weak_hit if event.is_weak else _get_of_attack(hits, event.attack)
 		FightEvent.Type.PETALS:
 			sound = _get_of_attack(hits, FanMove.ATTACK)
 		FightEvent.Type.HUNT:

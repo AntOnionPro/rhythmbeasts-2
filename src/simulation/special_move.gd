@@ -9,6 +9,8 @@ enum Hand { NONE, FIRST, SECOND }
 const FULL := 1200
 ## Hit of a combo from which the bar grows.
 const FIRST_COMBO_HIT := 3
+## In a free fight every hit counts, so it takes this percent of the usual ones to fill the bar.
+const FREE_HITS_PERCENT := 150
 ## Number of the move in the events.
 const ATTACK := 3
 ## Steps that a held rival stays still after each step of the move.
@@ -19,6 +21,13 @@ static func add_hit(fighter: FighterState, data: SpecialData) -> void:
 	if fighter.combo >= FIRST_COMBO_HIT:
 		@warning_ignore("integer_division")
 		fighter.meter = mini(fighter.meter + FULL / data.hits_to_fill, FULL)
+
+
+## In a free fight there is no beat to follow.
+static func add_free_hit(fighter: FighterState, data: SpecialData) -> void:
+	@warning_ignore("integer_division")
+	var gain := FULL * 100 / (data.hits_to_fill * FREE_HITS_PERCENT)
+	fighter.meter = mini(fighter.meter + gain, FULL)
 
 
 ## The part that comes from the lava is also counted apart.

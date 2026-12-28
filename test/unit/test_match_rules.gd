@@ -120,6 +120,18 @@ func test_the_cpu_beats_a_still_rival() -> void:
 	assert_between(float(on_time) / presses.size(), 0.7, 0.99, "it fails sometimes")
 
 
+func test_the_cpus_finish_a_free_match() -> void:
+	_simulation.mode = FightSimulation.Mode.FREE
+	_play([_create_cpu(0, 1), _create_cpu(1, 2)])
+	assert_eq(_state.phase, FightState.Phase.MATCH_END)
+	var hits := _events.filter(
+		func(event: FightEvent) -> bool: return event.type == FightEvent.Type.HIT
+	)
+	for i in 2:
+		assert_true(hits.any(func(hit: FightEvent) -> bool: return hit.fighter == i))
+	assert_false(hits.any(func(hit: FightEvent) -> bool: return hit.is_weak))
+
+
 func test_a_whole_match_can_be_repeated_and_continued() -> void:
 	var commands := _play([_create_cpu(0, 1), _create_cpu(1, 2)])
 	assert_eq(_state.phase, FightState.Phase.MATCH_END)

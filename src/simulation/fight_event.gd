@@ -39,6 +39,8 @@ var attack: int
 var timing: BeatJudge.Timing
 var offset_ms: int
 var damage: int
+## Whether it was off the beat in a musical fight, so it hurts less and does not stop the rival.
+var is_weak := false
 ## Combo of the song that was completed, or null.
 var pattern: SongPattern
 

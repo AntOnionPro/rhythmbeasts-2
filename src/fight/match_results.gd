@@ -52,16 +52,19 @@ func is_open() -> bool:
 	return winner != FightState.NOBODY
 
 
-func open(state: FightState, stats: MatchStats) -> void:
+## [param has_rhythm] tells whether hitting on the beat mattered.
+func open(state: FightState, stats: MatchStats, has_rhythm := true) -> void:
 	winner = state.round_winner
 	_title.text = "GANA %s" % NAMES[winner]
 	_rows = [["TIEMPO", stats.get_time_text()], ["ROUNDS"], ["MEJOR COMBO"]]
-	_rows.append_array([["A TIEMPO"], ["DAÑO RECIBIDO"]])
+	var on_time: Array = ["A TIEMPO"]
+	var damage: Array = ["DAÑO RECIBIDO"]
+	_rows.append_array([on_time, damage] if has_rhythm else [damage])
 	for i in state.fighters.size():
 		_rows[1].append(str(state.fighters[i].rounds_won))
 		_rows[2].append(str(stats.best_combos[i]))
-		_rows[3].append("%d%%" % stats.get_on_time_percent(i))
-		_rows[4].append(str(stats.damage_received[i]))
+		on_time.append("%d%%" % stats.get_on_time_percent(i))
+		damage.append(str(stats.damage_received[i]))
 	_show_rows(0.0)
 	position.x = PANEL_DISTANCE
 	_tween = create_tween().set_parallel()

@@ -125,7 +125,7 @@ Cada combo consiste en haber golpeado al ritmo de la música debida. No pide tec
 
 - **Combo básico:** 3 o más golpes seguidos conectados sobre el beat. No tiene límite de golpes.
 - **Daño:** los golpes 1 y 2 hacen daño normal. Desde el 3er golpe se suma 10% del daño base por cada golpe (x1.1, x1.2, x1.3...) hasta un máximo de x2, que se alcanza en el golpe 12.
-- **Golpe fuera de ritmo:** rompe el combo y el daño vuelve al normal.
+- **Golpe fuera de ritmo:** rompe el combo y hace la mitad del daño normal (5.1).
 - **Golpe al aire:** si no conecta, rompe el combo aunque se haya dado a tiempo.
 - **Golpe bloqueado:** no cuenta para el combo, pero tampoco lo rompe.
 - **Recibir un golpe:** rompe el combo propio. Bloquearlo no.
@@ -158,6 +158,7 @@ Cada combo consiste en haber golpeado al ritmo de la música debida. No pide tec
 Cada jugador tiene una barra pequeña debajo de la vida. Se gana peleando al ritmo y se gasta en el golpe especial.
 
 - **Cómo sube:** con cada golpe a tiempo que conecta, desde el 3ro del combo. Con 8 se llena. Llena, cambia de color y parpadea.
+- **En la pelea libre:** sube con cada golpe que conecta, a tiempo o no, y se llena con 12.
 - **Qué no la mueve:** fallar el ritmo, pegar al aire o que el rival bloquee.
 - **Entre rounds:** se conserva. Cada partida empieza vacía.
 - **Uso:** se puede usar con lo que tenga, sin mínimo. Lo que sobra se guarda.
@@ -193,6 +194,13 @@ Todos los personajes tienen la barra; cada uno la usa con su propio movimiento.
 ### 5.1 Regla central
 
 El escenario tiene una canción de fondo, al golpear al ritmo de la canción, el escenario reacciona y el daño que el jugador provoca aumenta.
+
+Esto vale en la pelea **musical**. Para que no baste con machacar botones:
+
+1. Un golpe fuera de tiempo hace la mitad de daño y no aturde ni empuja.
+2. Solo un golpe a tiempo que conecta permite encadenar el siguiente sin esperar.
+3. En cada beat solo cuenta el primer golpe que se presiona. Los demás son fuera de tiempo, salvo las notas a medio beat de un combo de la canción.
+4. Fallar se nota: golpe apagado, chispa gris y "¡PRONTO!" o "¡TARDE!".
 
 ### 5.2 Percepción del beat
 
@@ -347,6 +355,11 @@ Dentro de la ventana el golpe cuenta a tiempo, fuera de ella no. Entre un beat y
 
 1vs1 online (p2), Historia (P1) y 1vsPC (P0)
 
+**Reglas del combate 1vs1:** se eligen en el menú, bajo "Combate 1vs1", y se mantienen en la revancha y al volver a elegir peleador.
+
+- **Musical:** el ritmo decide la fuerza de los golpes (5.1). La práctica usa estas reglas.
+- **Libre:** pelea normal, con la música al fondo y más baja. El ritmo no cambia nada: todos los golpes valen igual, el daño no crece y ninguno se encadena antes de recuperarse. La barra sube con cada golpe que conecta y se llena con 12 golpes. No hay medidor del ritmo, combos de la canción ni datos de ritmo en los resultados.
+
 **CPU (niveles y comportamiento):**
 
 Debe atacar, moverse y cubrirse, hace ataques especiales y usa el escenario a su favor. Guarda la barra de ritmo hasta la mitad, y a mayor dificultad usa más el golpe especial y araña más rápido.
@@ -383,9 +396,11 @@ Una población que sean robots o aliens, para alargar la historia, aquí, presas
 
 **Flujo de pantallas:**
 
-Menú → Combate 1vs1 → Elegir peleador → Elegir rival → Elegir escenario → Combate → Resultados
+Menú → Combate 1vs1 → Musical o Libre → Elegir peleador → Elegir rival → Elegir escenario → Combate → Resultados
 
 Menú → Práctica → la misma elección → Práctica
+
+**Combate 1vs1:** al presionarlo se abren debajo "Musical" y "Libre", en rojo. Volver, o presionarlo otra vez, los cierra.
 
 **Práctica:** suena la canción del combate, sin tiempo ni rounds, y nadie pierde. La barra de ritmo se llena sola. El rival puede quedarse quieto, bloquear o golpear a cada beat, y se ven las teclas y qué tan a tiempo fue cada golpe.
 
