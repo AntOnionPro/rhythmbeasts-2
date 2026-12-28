@@ -57,7 +57,8 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if step == Step.CLOSED or not event.is_action_pressed(&"ui_cancel"):
+	var is_back := event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause")
+	if step == Step.CLOSED or not is_back or _settings.visible:
 		return
 	get_viewport().set_input_as_handled()
 	if step == Step.OPEN:

@@ -6,7 +6,7 @@ signal fight_requested
 signal practice_requested
 signal menu_requested
 
-const SKIP_TEXT := "ENTER: SALTAR PASO"
+const SKIP_TEXT := "{skip}: SALTAR PASO"
 const DONE_TEXT := "¡BIEN!"
 const END_TEXT := "¡YA SABES JUGAR!"
 const BACK_COLOR := Color(0.05, 0.035, 0.09, 0.8)
@@ -75,6 +75,12 @@ func finish() -> void:
 	_tween.tween_callback(_options.open)
 
 
+## Some keys have long names.
+static func get_fitting_scale(text: String) -> float:
+	var room := SIZE.x - COUNT_WIDTH * 2.0
+	return minf(TEXT_SCALE, TEXT_SCALE * room / MenuText.get_width(text, TEXT_SCALE))
+
+
 func _draw() -> void:
 	if not tutorial:
 		return
@@ -90,8 +96,9 @@ func _draw() -> void:
 	var title := "PASO %d DE %d" % [step + 1, Tutorial.GOALS.size()]
 	_write(title, MIDDLE_Y - LINE_HEIGHT * 1.5, TEXT_SCALE, TITLE_COLOR)
 	_write(Tutorial.TEXTS[step], MIDDLE_Y - LINE_HEIGHT * 0.5, TEXT_SCALE * _pop)
-	_write(Tutorial.KEYS[step], MIDDLE_Y + LINE_HEIGHT * 0.5, TEXT_SCALE, KEYS_COLOR)
-	_write(SKIP_TEXT, MIDDLE_Y + LINE_HEIGHT * 1.5, TEXT_SCALE, HINT_COLOR)
+	var keys := Controls.fill(Tutorial.KEYS[step])
+	_write(keys, MIDDLE_Y + LINE_HEIGHT * 0.5, get_fitting_scale(keys), KEYS_COLOR)
+	_write(Controls.fill(SKIP_TEXT), MIDDLE_Y + LINE_HEIGHT * 1.5, TEXT_SCALE, HINT_COLOR)
 	var count := "%d/%d" % [tutorial.progress, Tutorial.GOALS[step]]
 	var at := Vector2((size.x + SIZE.x - COUNT_WIDTH) / 2.0, MIDDLE_Y)
 	MenuText.draw(self, count, at, TEXT_SCALE * 2.0, DONE_COLOR)

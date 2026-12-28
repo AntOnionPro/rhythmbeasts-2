@@ -110,7 +110,7 @@ func test_the_stage_covers_what_the_pause_shows() -> void:
 
 
 func _press_escape() -> void:
-	_send(&"ui_cancel")
+	_send(&"pause")
 	await get_tree().process_frame
 	await get_tree().process_frame
 

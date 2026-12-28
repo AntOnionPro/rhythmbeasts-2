@@ -41,7 +41,7 @@ func show_state(fighter: FighterState, attack: AttackData, moved: float, beat: f
 
 
 func set_flash(color: Color) -> void:
-	var strength := FLASH_STRENGTH if color.a else 0.0
+	var strength := FLASH_STRENGTH * Settings.get_flash_strength() if color.a else 0.0
 	(_sprite.material as ShaderMaterial).set_shader_parameter("flash", Color(color, strength))
 
 

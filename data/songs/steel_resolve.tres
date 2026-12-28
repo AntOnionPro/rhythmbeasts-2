@@ -2,10 +2,12 @@
 
 [ext_resource type="Script" path="res://src/rhythm/song_data.gd" id="1_song"]
 [ext_resource type="AudioStream" path="res://assets/music/steel_resolve.ogg" id="2_stream"]
+[ext_resource type="AudioStream" path="res://assets/music/steel_resolve_clash.ogg" id="3_clash"]
 
 [resource]
 script = ExtResource("1_song")
 stream = ExtResource("2_stream")
+clash_stream = ExtResource("3_clash")
 bpm = 140.0
 first_beat = 0.41
 fight_beat = 64

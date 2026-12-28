@@ -41,7 +41,7 @@ func _ready() -> void:
 
 func show_state(_state: FightState, beat: float) -> void:
 	_lights.show_beat(beat)
-	var glow := beat_glow * (1.0 - fposmod(beat, 1.0))
+	var glow := beat_glow * (1.0 - fposmod(beat, 1.0)) * Settings.get_flash_strength()
 	(_base.material as ShaderMaterial).set_shader_parameter("glow", glow)
 
 

@@ -17,13 +17,14 @@ const TEXTS: Dictionary[Step, String] = {
 	Step.BLOCK: "ACÉRCATE Y BLOQUEA SU GOLPE",
 	Step.SPECIAL: "TU BARRA ESTÁ LLENA: HAZ TU GOLPE ESPECIAL",
 }
+## [method Controls.fill] writes the keys.
 const KEYS: Dictionary[Step, String] = {
-	Step.MOVE: "CAMINAR: A D    CORRER: DOBLE TOQUE    SALTAR: W",
-	Step.ATTACK: "GOLPES: J I",
-	Step.ON_TIME: "UN GOLPE POR MARCA: J I",
-	Step.COMBO: "UN GOLPE POR MARCA: J I",
-	Step.BLOCK: "MANTÉN: P",
-	Step.SPECIAL: "CERCA DEL RIVAL, ALTERNA RÁPIDO: O K",
+	Step.MOVE: "CAMINAR: {move_left} {move_right}    CORRER: DOBLE TOQUE    SALTAR: {jump}",
+	Step.ATTACK: "GOLPES: {attack_1} {attack_2}",
+	Step.ON_TIME: "UN GOLPE POR MARCA: {attack_1} {attack_2}",
+	Step.COMBO: "UN GOLPE POR MARCA: {attack_1} {attack_2}",
+	Step.BLOCK: "MANTÉN: {block}",
+	Step.SPECIAL: "CERCA DEL RIVAL, ALTERNA RÁPIDO: {attack_3} {attack_3_other}",
 }
 const GOALS: Dictionary[Step, int] = {
 	Step.MOVE: 3,

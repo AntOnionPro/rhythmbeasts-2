@@ -43,11 +43,15 @@ func show_state(state: FightState) -> void:
 	visible = is_starting
 
 
-func _draw() -> void:
-	var frame := Vector2(lines.get_width() / float(LINES_FRAMES), lines.get_height())
-	var index := floori(_time / LINES_TIME) % LINES_FRAMES
+## Covers all the canvas with a frame of the lines.
+static func draw_lines(canvas: Control, texture: Texture2D, index: int) -> void:
+	var frame := Vector2(texture.get_width() / float(LINES_FRAMES), texture.get_height())
 	var region := Rect2(Vector2(frame.x * index, 0), frame)
-	draw_texture_rect_region(lines, Rect2(Vector2.ZERO, size), region)
+	canvas.draw_texture_rect_region(texture, Rect2(Vector2.ZERO, canvas.size), region)
+
+
+func _draw() -> void:
+	draw_lines(self, lines, floori(_time / LINES_TIME) % LINES_FRAMES)
 	draw_set_transform((size * PLACE).round(), 0.0, Vector2.ONE * _pop)
 	var burst_size := burst.get_size() * ComicText.PIXEL
 	draw_texture_rect(burst, Rect2(-burst_size / 2.0, burst_size), false)

@@ -51,10 +51,10 @@ func _gui_input(event: InputEvent) -> void:
 	if button:
 		if level >= 0 and button.pressed and button.button_index == MOUSE_BUTTON_LEFT:
 			_pick_level(button.position.x)
-	elif event.is_action_pressed(&"ui_left", true) or event.is_action_pressed(&"move_left", true):
+	elif Controls.is_menu_pressed(event, &"ui_left", &"move_left", true):
 		accept_event()
 		stepped.emit(-1)
-	elif event.is_action_pressed(&"ui_right", true) or event.is_action_pressed(&"move_right", true):
+	elif Controls.is_menu_pressed(event, &"ui_right", &"move_right", true):
 		accept_event()
 		stepped.emit(1)
 

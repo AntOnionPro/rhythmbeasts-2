@@ -6,7 +6,17 @@ const SELECT_SCENE := "res://src/ui/select/select_screen.tscn"
 const CALIBRATION_STEP_MS := 5
 const INTRO_BEATS := 4
 ## The fire is charged by holding both keys, and the claws are pressed in turns.
-const ATTACKS_TEXT := "GOLPES: J I    ESPECIAL: %s    BLOQUEAR: P    REINICIAR: F4    CAJAS: F5"
+const MOVES_TEXT := (
+	"MOVERSE: {move_left} {move_right}    CORRER: DOBLE TOQUE    SALTAR: {jump}"
+	+ "    BAJAR: {move_down}"
+)
+const ATTACKS_TEXT := "GOLPES: {attack_1} {attack_2}    ESPECIAL: %s    BLOQUEAR: {block}"
+const HAND_KEYS := "{attack_3} {attack_3_other}"
+## A pad does not have them.
+const TOOLS_TEXT := "    REINICIAR: F4    CAJAS: F5"
+## Strength and seconds of the vibration of a hit and of a KO.
+const HIT_VIBRATION := Vector2(0.4, 0.12)
+const KO_VIBRATION := Vector2(0.9, 0.4)
 const RIVAL_TEXTS: Dictionary[TrainingController.Mode, String] = {
 	TrainingController.Mode.STILL: "QUIETO",
 	TrainingController.Mode.BLOCK: "BLOQUEA",
@@ -29,6 +39,10 @@ const HAY_FLASH := Color("ffd866")
 ## A fighter over this height is behind the meter, that lets see through.
 const METER_AREA := Rect2(800, 0, 800, 450)
 const METER_ALPHA := 0.3
+const CLASH_SHAKE := 0.35
+## For who needs to see the rhythm better, and what it takes from the texts under it.
+const BIG_METER := 1.25
+const BIG_METER_ROOM := 36.0
 ## Place of the combo of the song, on the ground. In the practice the keys are there.
 const GUIDE_BOTTOM := 14.0
 const GUIDE_BOTTOM_PRACTICE := 96.0
@@ -55,6 +69,7 @@ var _shake_offset := Vector2.ZERO
 ## Only when coming from the selection, until the first round starts.
 var _entrance: MatchEntrance
 ## Only after the last hit of a round.
+var _clash: ClashView
 var _finish: RoundFinish
 var _stats := MatchStats.new()
 ## Only while learning how to play.
@@ -79,6 +94,9 @@ var _tutorial: Tutorial
 @onready var _results: MatchResults = %Results
 @onready var _comic: ComicEffects = %Comic
 @onready var _meter: TimingMeter = %TimingMeter
+@onready var _pulse: BeatPulse = %BeatPulse
+@onready var _clash_music: AudioStreamPlayer = %ClashMusic
+@onready var _clash_panel: ClashPanel = %ClashPanel
 @onready var _guide: PatternGuide = %PatternGuide
 @onready var _tutorial_panel: TutorialPanel = %TutorialPanel
 @onready var _pause: PauseMenu = %PauseMenu
@@ -86,11 +104,19 @@ var _tutorial: Tutorial
 @onready var _hit_label: Label = %HitLabel
 @onready var _calibration_label: Label = %CalibrationLabel
 @onready var _rival_label: Label = %RivalLabel
+## Height of each text under the meter.
+@onready var _measures: Dictionary[Label, float] = {
+	_hit_label: _hit_label.position.y,
+	_calibration_label: _calibration_label.position.y,
+	_rival_label: _rival_label.position.y,
+}
 
 
 func _ready() -> void:
 	_prepare_match()
 	_music.set_song(song)
+	_clash_music.stream = song.clash_stream
+	_clash = ClashView.new(_clash_music)
 	var beat_length := BeatClock.seconds_per_beat(song.bpm)
 	var difficulty := Settings.get_difficulty()
 	_rules = MatchRules.new(
@@ -115,6 +141,8 @@ func _ready() -> void:
 	_results.rematch_requested.connect(Transition.cover.bind(_start_match))
 	_results.menu_requested.connect(_open_menu)
 	_results.selection_requested.connect(_open_selection)
+	Controls.changed.connect(_update_keys)
+	Input.joy_connection_changed.connect(_change_pad)
 	_tutorial_panel.fight_requested.connect(_leave_tutorial.bind(false))
 	_tutorial_panel.practice_requested.connect(_leave_tutorial.bind(true))
 	_tutorial_panel.menu_requested.connect(_open_menu)
@@ -202,20 +230,23 @@ func _process(delta: float) -> void:
 		_advance_finish(delta)
 	if _state.phase == FightState.Phase.MATCH_END:
 		_show_results()
+	_show_clash(delta)
 	var is_slow := _finish and _finish.is_slow()
 	_match_hud.set_announcements_visible(not is_slow and not _comic.is_taunting())
 	_shake_world(delta)
 	_meter.beat = _entrance.get_beat(song.bpm) if _entrance else _music.get_beat_position()
+	_show_big_rhythm()
 	_show_state()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"ui_cancel"):
+	var is_over := _state.phase == FightState.Phase.MATCH_END or _is_tutorial_finished()
+	if is_over and (event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause")):
 		get_viewport().set_input_as_handled()
-		if _state.phase == FightState.Phase.MATCH_END or _is_tutorial_finished():
-			_open_menu()
-		else:
-			_open_pause()
+		_open_menu()
+	elif event.is_action_pressed(&"pause"):
+		get_viewport().set_input_as_handled()
+		_open_pause()
 	elif _entrance:
 		if _comic.is_taunting() and event.is_pressed() and not event.is_echo():
 			_comic.skip_taunts()
@@ -232,6 +263,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"training_boxes"):
 		for view in _views:
 			view.shows_boxes = not view.shows_boxes
+
+
+func _show_big_rhythm() -> void:
+	var is_big := Settings.has_big_rhythm
+	_meter.scale = Vector2.ONE * (BIG_METER if is_big else 1.0)
+	_pulse.beat = _meter.beat
+	var is_playing := _entrance == null and _results.amount == 0.0
+	_pulse.visible = is_big and _meter.visible and is_playing
+	for label in _measures:
+		label.position.y = _measures[label] + (BIG_METER_ROOM if is_big else 0.0)
 
 
 func _show_state() -> void:
@@ -290,7 +331,7 @@ func _show_guide() -> void:
 ## Whole pixels of the art, so that they stay sharp.
 func _shake_world(delta: float) -> void:
 	_shake = maxf(_shake - delta / SHAKE_TIME, 0.0)
-	var reach := _shake * _shake * SHAKE_DISTANCE
+	var reach := _shake * _shake * SHAKE_DISTANCE * float(Settings.has_shake)
 	var offset := Vector2(randf_range(-reach, reach), randf_range(-reach, reach))
 	_shake_offset = offset.snappedf(3.0)
 	_place_world()
@@ -298,17 +339,20 @@ func _shake_world(delta: float) -> void:
 
 func _place_world() -> void:
 	StageCamera.place(_world, _entrance.get_zoom() if _entrance else 1.0, _shake_offset)
+	var size := Vector2(stage.width, StageView.HEIGHT * StageView.PIXEL_SIZE)
+	var area := Rect2(Vector2.ZERO, size)
+	var middle := get_viewport_rect().size / 2.0
+	if _clash.amount:
+		var amount := _clash.get_smooth_amount()
+		StageCamera.move_closer(_world, _clash.focus, middle, ClashView.ZOOM, amount, area)
 	if _finish:
-		var size := Vector2(stage.width, StageView.HEIGHT * StageView.PIXEL_SIZE)
 		var amount := _finish.get_amount()
-		var middle := get_viewport_rect().size / 2.0
-		var area := Rect2(Vector2.ZERO, size)
 		StageCamera.move_closer(_world, _finish.focus, middle, _finish.zoom, amount, area)
 	if _results.is_open():
 		var at := get_viewport_rect().size * MatchResults.WINNER_PLACE
 		var feet := _views[_results.winner].position
-		var area := _stage_view.get_drawn_area()
-		StageCamera.move_closer(_world, feet, at, MatchResults.ZOOM, _results.amount, area)
+		var drawn := _stage_view.get_drawn_area()
+		StageCamera.move_closer(_world, feet, at, MatchResults.ZOOM, _results.amount, drawn)
 	StageCamera.move_away(_world, _pause.zoom)
 
 
@@ -324,7 +368,22 @@ func _show_finish() -> void:
 	var amount := _finish.get_amount() if _finish else 0.0
 	_show_gray(amount)
 	_hud.modulate.a = 1.0 - amount
-	_music.volume_db = _music_volume - FINISH_MUSIC_DROP * amount
+	_update_music_volume()
+
+
+func _show_clash(delta: float) -> void:
+	var was_seen := _clash.amount > 0.0
+	_clash.advance(delta, _state, _music)
+	_clash_panel.show_state(_state.clash, _clash.amount)
+	_comic.show_clash(_clash.get_smooth_amount())
+	_update_music_volume()
+	if was_seen or _clash.amount > 0.0:
+		_show_gray(maxf(_finish.get_amount() if _finish else 0.0, _results.amount))
+
+
+func _update_music_volume() -> void:
+	var finish := _finish.get_amount() if _finish else 0.0
+	_music.volume_db = _music_volume - FINISH_MUSIC_DROP * finish + _clash.get_song_drop()
 
 
 func _show_results() -> void:
@@ -334,8 +393,9 @@ func _show_results() -> void:
 	_show_gray(_results.amount)
 
 
-## Only the fighters keep their color.
+## Only the fighters keep their color. A clash also darkens it.
 func _show_gray(amount: float) -> void:
+	amount = maxf(amount, _clash.get_smooth_amount() * ClashView.DARKNESS)
 	_shade.visible = amount > 0.0
 	_shade.size = get_viewport_rect().size
 	(_shade.material as ShaderMaterial).set_shader_parameter("amount", amount)
@@ -460,11 +520,18 @@ func _set_state(state: FightState) -> void:
 		hud.show_damage(0)
 	_update_rival_label()
 	_practice.visible = _is_training() and not _tutorial
-	var holds := _characters[0].special is FireballData
-	%AttacksLabel.text = ATTACKS_TEXT % ("MANTÉN O K" if holds else "O K")
+	_update_keys()
 	_meter.shows_history = _practice.visible
 	for hud in _huds:
 		hud.show_details(_practice.visible)
+
+
+func _update_keys() -> void:
+	var holds := _characters[0].special is FireballData
+	var attacks := ATTACKS_TEXT % (("MANTÉN " if holds else "") + HAND_KEYS)
+	%ControlsLabel.text = Controls.fill(MOVES_TEXT)
+	%AttacksLabel.text = Controls.fill(attacks) + ("" if Controls.is_pad else TOOLS_TEXT)
+	_update_rival_label()
 
 
 ## The practice teaches the rhythm, also if it is opened from a free fight.
@@ -474,7 +541,9 @@ func _apply_mode() -> void:
 	_meter.visible = _is_musical()
 	_sounds.listener = 0 if _is_musical() else FightState.NOBODY
 	_music_volume = _full_volume - (0.0 if _is_musical() else FREE_MUSIC_DROP)
-	_music.volume_db = _music_volume
+	_update_music_volume()
+	_cpu.is_musical = _is_musical()
+	_clash_panel.is_musical = _is_musical()
 	for hud in _huds:
 		hud.shows_multiplier = _is_musical()
 
@@ -515,10 +584,19 @@ func _change_rival() -> void:
 
 ## Leaving the window also stops the fight.
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready():
-		var is_over := _state.phase == FightState.Phase.MATCH_END or _is_tutorial_finished()
-		if not is_over and not Transition.is_covering:
-			_open_pause()
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready() and _can_pause():
+		_open_pause()
+
+
+## Without the pad, nobody can defend.
+func _change_pad(_device: int, is_connected_now: bool) -> void:
+	if not is_connected_now and _can_pause():
+		_open_pause()
+
+
+func _can_pause() -> bool:
+	var is_over := _state.phase == FightState.Phase.MATCH_END or _is_tutorial_finished()
+	return not is_over and not Transition.is_covering
 
 
 func _open_pause() -> void:
@@ -566,6 +644,7 @@ func _show_event(event: FightEvent) -> void:
 			victim.flash(WEAK_FLASH if event.is_weak else HIT_FLASH, time)
 			if event.is_weak:
 				_show_spark(event.fighter)
+			_vibrate(1 - event.fighter, HIT_VIBRATION)
 		FightEvent.Type.PETALS:
 			_huds[event.fighter].show_damage(event.damage)
 			victim.flash(PETALS_FLASH)
@@ -590,10 +669,18 @@ func _show_event(event: FightEvent) -> void:
 			victim.flash(GUARD_BREAK_FLASH)
 		FightEvent.Type.BURN:
 			_views[event.fighter].flash(BURN_FLASH)
+		FightEvent.Type.CLASH_HIT:
+			_shake = maxf(_shake, CLASH_SHAKE)
+			victim.flash(HIT_FLASH, FighterView.SHORT_FLASH_TIME)
+			_vibrate(1 - event.fighter, HIT_VIBRATION)
+		FightEvent.Type.CLASH_END:
+			_shake = 1.0
+			_vibrate(0, KO_VIBRATION)
 		FightEvent.Type.DRUM:
 			_shake = DRUM_SHAKE
 		FightEvent.Type.KNOCKOUT:
 			_shake = 1.0
+			_vibrate(event.fighter, KO_VIBRATION)
 			_views[event.fighter].flash(HIT_FLASH)
 			if not _finish:
 				_finish = RoundFinish.new(_state, get_viewport_rect().size.x)
@@ -613,6 +700,12 @@ func _open_comic_finish(event: FightEvent) -> void:
 		_comic.open_finish(winner)
 
 
+## Only what the player feels.
+func _vibrate(fighter: int, vibration: Vector2) -> void:
+	if fighter == 0:
+		Controls.vibrate(vibration.x, vibration.y)
+
+
 func _show_spark(attacker: int) -> void:
 	var victim := _state.fighters[1 - attacker]
 	var side := signi(_state.fighters[attacker].x - victim.x)
@@ -622,16 +715,16 @@ func _show_spark(attacker: int) -> void:
 func _show_press(event: FightEvent) -> void:
 	_meter.add_hit(event.offset_ms, event.timing)
 	_hit_label.text = ("GOLPE %d:  %+d MS" % [event.attack, event.offset_ms])
-	_hit_label.modulate = TimingMeter.COLORS[event.timing]
+	_hit_label.modulate = TimingMeter.get_color(event.timing)
 	# The art shows it with the trail of the attack.
 	if not _views[event.fighter].skin:
-		_views[event.fighter].flash(TimingMeter.COLORS[event.timing])
+		_views[event.fighter].flash(TimingMeter.get_color(event.timing))
 	_update_calibration_label()
 
 
 func _update_rival_label() -> void:
 	var rival := RIVAL_TEXTS[_trainer.mode] if _is_training() else "CPU"
-	_rival_label.text = "RIVAL: %s (F3)" % rival
+	_rival_label.text = Controls.fill("RIVAL: %s ({rival})" % rival)
 
 
 func _update_calibration_label() -> void:

@@ -63,7 +63,8 @@ func _draw() -> void:
 	var width := first + last * HALF_BEAT_WIDTH + Paw.SIZE.x * PAW_PIXEL + PADDING
 	draw_rect(Rect2(0, 0, width, HEIGHT), BACK_COLOR)
 	var is_complete := _complete_time > 0.0
-	var is_lit := is_complete and fmod(_complete_time * BLINKS, 1.0) < 0.5
+	var is_steady := Settings.flashes > 0
+	var is_lit := is_complete and (is_steady or fmod(_complete_time * BLINKS, 1.0) < 0.5)
 	var title_color := COMPLETE_COLOR if is_lit else Color.WHITE
 	var middle := Vector2(PADDING + title_width / 2.0, HEIGHT / 2.0)
 	MenuText.draw(self, pattern.title, middle, TITLE_SCALE, title_color)

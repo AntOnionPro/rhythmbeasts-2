@@ -46,10 +46,13 @@ const LAVA_MARGIN := 60 * FightSimulation.UNITS_PER_PIXEL
 		_map = FloorMap.new(stage)
 ## Which fighter of the state it controls.
 @export var fighter_index := 1
+## Whether the clashes follow the beat.
+@export var is_musical := true
 
 var random := RandomNumberGenerator.new()
 
 var _reflexes := CpuReflexes.new()
+var _clash := CpuClash.new()
 var _plan := Plan.WAIT
 var _target_beat := 0
 var _press_beat := 0.0
@@ -70,6 +73,8 @@ func take_command(state: FightState) -> FighterCommand:
 	_reflexes.random = random
 	_reflexes.data = data
 	_reflexes.update(state, me, rival)
+	if state.clash.is_active:
+		return _take_clash_command()
 	if special and SpecialMove.is_active(me):
 		_plan = Plan.WAIT
 		return _continue_special(me, rival)
@@ -122,6 +127,16 @@ func take_command(state: FightState) -> FighterCommand:
 		command.jump = true
 	if is_new_beat and can_burrow and Burrow.can_start(state, me, stage):
 		command.drop = command.drop or _reflexes.wants_to_burrow(state, me, rival)
+	return command
+
+
+func _take_clash_command() -> FighterCommand:
+	_plan = Plan.WAIT
+	_clash.random = random
+	_clash.data = data
+	var beat_ms := BeatClock.seconds_per_beat(conductor.bpm) * 1000.0
+	var command := _clash.take_command(is_musical, conductor.get_beat_position(), beat_ms)
+	command.attack_song_ms = roundi(conductor.get_song_position() * 1000.0)
 	return command
 
 

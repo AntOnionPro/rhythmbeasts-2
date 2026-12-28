@@ -64,6 +64,8 @@ Una orden (`FighterCommand`) es un dato pequeño con:
 
 Los controles usan acciones de Godot (`move_left`, `move_right`, `jump`, `attack_1`, `attack_2`, `attack_3`, `attack_3_other`, `block`), nunca teclas fijas, para poder reasignarlas.
 
+`Controls` (`src/input/controls.gd`) guarda la tecla y el botón de cada acción y los pone en `InputMap` al empezar. También convierte la palanca en la cruceta, sabe qué se usó último y escribe los textos: `Controls.fill("GOLPES: {attack_1}")`. En los menús se usan las acciones `ui_*`, que nunca cambian, y `pause` está separada de `ui_cancel` porque el botón B bloquea en la pelea.
+
 ### 3.4 Estados del personaje
 
 ```mermaid
@@ -190,7 +192,13 @@ stateDiagram-v2
 
 `MatchRules` lleva las fases dentro de la simulación, medidas en pasos. La entrada dura 4 beats y nadie puede actuar. Cuando empieza un round, la simulación emite un evento y la escena hace saltar la canción 4 beats antes del momento definido en `SongData`, para que la pelea y el drop empiecen juntos.
 
-En el prototipo no hay muerte súbita: un empate repite el round.
+Todavía no hay muerte súbita: un empate repite el round, también después de un choque.
+
+El choque no es una fase de `MatchRules`: ocurre dentro de la pelea, mientras `FightState.clash.is_active`. `Clash` tiene sus reglas y `ClashState` sus datos, que se copian y comparan con el resto. Mientras dura, el tiempo no baja y no se resuelven otros contactos.
+
+- Un golpe que conecta interrumpe al rival, así que casi nunca conectan los dos en el mismo paso. Por eso cuenta como cruce un golpe fuerte contra alguien que también había atacado, con 8 pasos o menos de diferencia, y que alcanzaba.
+- En Musical se comparan los golpes a tiempo con los beats que ya pasaron, y no el número de beat, porque la canción puede repetirse a la mitad.
+- Un beat se revisa 2 pasos después del siguiente, para dar tiempo a los golpes que la calibración retrasa.
 
 En muerte súbita la vida deja de importar: pierde el próximo que reciba daño. Si ambos lo reciben en el mismo paso, continúa.
 
@@ -261,6 +269,8 @@ El choque usa un audio aparte, uno por canción:
 - Empieza en el **siguiente beat** desde que se activa el choque.
 - Tiene el mismo BPM que la canción y dura un número entero de beats, entre 6 y 8 segundos.
 - La canción **sigue avanzando en silencio** y recupera el volumen al terminar. Así el reloj no cambia y los golpes se juzgan igual durante el choque.
+
+Está en `SongData.clash_stream` y dura `Clash.BEATS` (16). `ClashView` lo empieza en el punto exacto del beat, contando la latencia, y mezcla los dos volúmenes en 0.3 segundos. Sin ese audio, la canción sigue. **Los tres actuales son provisionales**, sintetizados, hasta tener los definitivos.
 
 ## 5. Preparación para el online
 
@@ -353,7 +363,7 @@ Nada de esta sección cambia la simulación: solo decide qué se muestra y cuán
 
 ### 8.5 Efectos de cómic
 
-`ComicEffects` reúne los retos, el estallido de cada round, la viñeta del golpe que gana y la del ganador. Solo cambian lo que se ve: mientras hay retos o viñeta, la escena no avanza la simulación.
+`ComicEffects` reúne los retos, el estallido de cada round, las líneas del choque, la viñeta del golpe que gana y la del ganador. Solo cambian lo que se ve: mientras hay retos o viñeta, la escena no avanza la simulación.
 
 - **Letras:** `ComicFont` guarda cada letra en cinco partes (borde, contorno, lado, relleno y fuego), y `ComicText` pinta una parte completa antes de la siguiente para que ninguna letra tape a la de al lado. `ComicLook` define colores y tamaño.
 - **Frases:** están en `CharacterData`. Una línea que empieza con `*` se escribe en grande. Una prueba revisa que quepan y que existan todas sus letras.
@@ -375,6 +385,10 @@ Nada de esta sección cambia la simulación: solo decide qué se muestra y cuán
 
 `Settings` aplica y guarda cada cambio en `user://settings.json`. Lo que falte o esté dañado usa su valor inicial. Las pruebas usan otro archivo.
 
+`SettingsMenu` abre tres pantallas: `CalibrationScreen`, `ControlsScreen` y `AccessibilityScreen`. Si falta una tecla, está repetida o dañada, ese dispositivo vuelve a sus controles iniciales.
+
+Los efectos leen la accesibilidad al dibujarse, así que cambia al momento, también desde la pausa: `Settings.get_flash_strength()` multiplica los destellos, `has_shake` la sacudida, `has_safe_colors` elige la paleta en `TimingMeter.get_color` y `has_big_rhythm` agranda el medidor y muestra `BeatPulse`.
+
 La dificultad también vive en `Settings`: se cambia al elegir rival, y la pelea la lee al empezar.
 
 ### 8.8 Tutorial
@@ -382,6 +396,8 @@ La dificultad también vive en `Settings`: se cambia al elegir rival, y la pelea
 `Tutorial` lleva los pasos y su avance. Solo lee `FightState` y `FightEvent` de cada paso de la simulación, así que no cambia sus reglas. `TutorialPanel` muestra la instrucción y las opciones del final. La escena de combate cambia lo que hace el rival y llena la barra en el último paso. `MatchSetup.is_tutorial` lo abre, sin tocar los peleadores ni el escenario elegidos antes.
 
 ## 9. Pruebas
+
+Los controles, la accesibilidad y el choque tienen las suyas en `test_controls.gd`, `test_accessibility.gd` y `test_clash.gd`.
 
 | Qué | Cómo |
 |---|---|

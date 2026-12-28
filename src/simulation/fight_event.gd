@@ -26,6 +26,12 @@ enum Type {
 	DRUM,
 	## The fighter lost all the health and flies away from the stage.
 	KNOCKOUT,
+	## Both fighters clash. Nobody caused it.
+	CLASH_START,
+	## A hit of a clash.
+	CLASH_HIT,
+	## The fighter won the clash, or nobody. It has the [member damage] that each loser received.
+	CLASH_END,
 	## A round other than the first one started. Nobody caused it.
 	ROUND_START,
 	## The fighter won the match.

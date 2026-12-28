@@ -14,6 +14,7 @@ const PAW_REST_COLOR := Color("6a5880")
 const PAW_COLOR := Color("ffd25a")
 ## Health colors, from more to less, and the part of the health where each one ends.
 const HEALTH_COLORS: Array[Color] = [Color("54dc64"), Color("f7cc42"), Color("f0483c")]
+const SAFE_HEALTH_COLORS: Array[Color] = [Color("56b4e9"), Color("f0e442"), Color("e0660a")]
 const HEALTH_LIMITS: Array[float] = [0.5, 0.25, 0.0]
 const FACE_RECT := Rect2(0, 0, 120, 120)
 const BAR_RECT := Rect2(126, 54, 514, 39)
@@ -169,7 +170,9 @@ func _draw_box(rect: Rect2, background: Color, frame: Color) -> void:
 
 ## It flashes when it is full. The heat of the lava is the last to be spent.
 func _draw_meter() -> void:
-	var is_lit := _full_time > 0.0 and fmod(_full_time * METER_BLINKS, 1.0) < 0.5
+	# Full, it has another color even if it does not flash.
+	var can_flash := _full_time > 0.0 and not Settings.flashes
+	var is_lit := can_flash and fmod(_full_time * METER_BLINKS, 1.0) < 0.5
 	_draw_box(METER_RECT, EMPTY_COLOR, Color.WHITE if is_lit else GOLD)
 	var inside := METER_RECT.grow(-PIXEL * 2.0)
 	var fill := METER_FULL_COLOR if _full_time > 0.0 else METER_COLOR
@@ -191,10 +194,11 @@ func _draw_fill(inside: Rect2, part: float, fill: Color) -> void:
 
 
 func _get_health_color() -> Color:
+	var colors := SAFE_HEALTH_COLORS if Settings.has_safe_colors else HEALTH_COLORS
 	for i in HEALTH_LIMITS.size():
 		if _health > HEALTH_LIMITS[i]:
-			return HEALTH_COLORS[i]
-	return HEALTH_COLORS.back()
+			return colors[i]
+	return colors.back()
 
 
 func _mirror(rect: Rect2) -> Rect2:

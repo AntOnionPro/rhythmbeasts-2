@@ -13,6 +13,7 @@ var _tween: Tween
 
 @onready var _bubbles: Array[ComicBubble] = [%PlayerBubble, %RivalBubble]
 @onready var _start: ComicStart = %Start
+@onready var _clash: ComicClash = %Clash
 @onready var _finish: ComicFinish = %Finish
 @onready var _winner: ComicWinner = %WinnerSide
 
@@ -53,6 +54,11 @@ static func choose_taunts(characters: Array[CharacterData]) -> Array[String]:
 
 func show_state(state: FightState) -> void:
 	_start.show_state(state)
+
+
+## [param amount] is how much of the clash is seen, from 0 to 1.
+func show_clash(amount: float) -> void:
+	_clash.show_amount(amount)
 
 
 func open_finish(winner: int) -> void:

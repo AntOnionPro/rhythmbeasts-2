@@ -96,7 +96,9 @@ Quien guste del arte digital, diseño, dibujo y pintura. Además, quien disfrute
 - **Golpe 3 (movimiento propio):** o; el del Lobo, o y k alternadas
 - **Bloquear:** p
 
-Todos configurables.
+**Mando** (nombres de Xbox): cruceta o palanca para moverse, A saltar, X golpe 1, Y golpe 2, LB y RB golpe 3, B bloquear y Menu pausa.
+
+Todos configurables, menos la pausa.
 
 Cada personaje tiene sus propios golpes, uno por tecla. El golpe 3 es siempre su movimiento propio y gasta la barra de ritmo (4.5).
 
@@ -210,11 +212,16 @@ Esto vale en la pelea **musical**. Para que no baste con machacar botones:
 
 Si ambos jugadores están frente a frente, muy juntos, y golpean sin parar al mismo tiempo, comienza el choque. Puede ocurrir en cualquier round, tiempo restante o parte de la canción.
 
-- **Inicio:** la cámara hace zoom a los jugadores, el fondo se oscurece o queda en blanco y negro y en el siguiente beat suena el build up o entrada al drop de la canción, un audio aparte (6 a 8 segundos).
-- **Durante el choque:** ambos siguen golpeando y el daño se va acumulando.
-- **Si uno falla, se detiene o se cubre:** recibe todo el daño acumulado y sale disparado a un extremo del escenario.
-- **Si ninguno se detiene al terminar la entrada al drop:** cada uno recibe la mitad del daño y salen disparados a costados diferentes de la pantalla. Si ambos quedan sin vida, comienza la muerte súbita.
-- **Final:** la cámara y el escenario vuelven a su estado normal.
+- **Cómo empieza:** dos golpes seguidos en los que ambos atacan casi a la vez (menos de 0.13 segundos) y se alcanzan. En Musical solo cuentan los golpes a tiempo. No aparece en la práctica ni en el tutorial.
+- **Inicio:** la cámara hace zoom a los jugadores, el fondo se oscurece y en el siguiente beat suena el build up o entrada al drop de la canción, un audio aparte (16 beats, de 6 a 8 segundos). La canción se apaga con una transición corta y sigue avanzando en silencio.
+- **Durante el choque:** ambos siguen golpeando sin hacerse daño. El daño se acumula, hasta 120, y se ve crecer. El tiempo del round espera. Los 2 primeros beats son para prepararse.
+- **En Musical** pierde quien falle un beat, golpee fuera de tiempo o se cubra.
+- **En Libre** pierde quien pase medio segundo sin golpear o se cubra.
+- **Quien pierde:** recibe todo el daño acumulado y sale disparado a un extremo del escenario.
+- **Si ninguno se detiene al terminar la entrada al drop:** cada uno recibe la mitad del daño y salen disparados a costados diferentes de la pantalla. Si ambos quedan sin vida, comienza la muerte súbita. Mientras no exista, el round se repite.
+- **Descanso:** no hay otro choque hasta 48 beats después, unos 20 segundos.
+- **CPU:** falla sola según su error de ritmo.
+- **Final:** la cámara, el escenario y la música vuelven a su estado normal.
 
 ### 5.4 Dificultad (ventana en ms antes o después del beat)
 
@@ -417,7 +424,7 @@ Menú → Cómo jugar → Combate 1vs1, Práctica o Menú
 
 Entre la elección y la pelea no hay cortes: el escenario elegido crece hasta llenar la pantalla, se lee un consejo mientras carga y los peleadores entran corriendo. Los demás cambios de pantalla se tapan con un zarpazo.
 
-**Dificultad:** se ve bajo el rival mientras se elige. A y D cambian de rival, W y S la dificultad.
+**Dificultad:** se ve bajo el rival mientras se elige. Izquierda y derecha cambian de rival, arriba y abajo la dificultad.
 
 **Elección:** la opción del centro es aleatoria, tanto en peleadores como en escenarios. Los bloqueados solo muestran "?".
 
@@ -442,18 +449,20 @@ La configuración se abre desde el menú principal y desde la pausa, y se guarda
 - Volumen general, de la música y de los efectos
 - Pantalla completa o ventana
 - Calibración: el juego toca un pulso, el jugador lo sigue de oído y se propone el ajuste. También se cambia a mano
+- Controles: la tecla y el botón de cada acción. Si ya estaba en uso, las dos se intercambian. También la vibración y restaurar los iniciales
+- Accesibilidad:
+  - Destellos normales, reducidos o apagados
+  - Sacudida de la cámara
+  - Colores para daltonismo. "¡PRONTO!" y "¡TARDE!" llevan además una flecha a su lado
+  - Ritmo visual grande: medidor más grande y los bordes de la pantalla laten con cada beat
 
-Pendiente: calidad gráfica, idioma y lo siguiente:
+**Mandos:** todo el juego se usa con mando. En los menús, las flechas, Enter, Esc y los botones A y B funcionan siempre, aunque se cambien los controles. Los textos muestran la tecla o el botón de lo último que se usó. Si el mando se desconecta, la pelea se pausa.
 
-- Accesibilidad
-- Destellos y fotosensibilidad
-- Daltonismo
-- Apoyo visual del ritmo
-- Reasignación de controles
+Pendiente: calidad gráfica e idioma.
 
 ## 11. Arte
 
-**Estilo cómic:** solo al inicio y al final de la pelea, para que siga siendo especial: los retos, "¡A PELEAR!" en cada round, la viñeta del golpe que gana y la del ganador. Durante la pelea no hay palabras ni viñetas.
+**Estilo cómic:** solo al inicio y al final de la pelea y en el choque, para que siga siendo especial: los retos, "¡A PELEAR!" en cada round, la viñeta del golpe que gana y la del ganador. En el choque, las líneas de velocidad del inicio rodean la pantalla. Durante el resto de la pelea no hay palabras ni viñetas.
 
 **Frases:** retadoras y distintas por personaje. Cada uno tiene dos o más para el inicio, una para el golpe que gana y una para la victoria. Son texto, no dibujo, para poder traducirlas. Los retos salen una vez, antes del primer round, y se saltan con cualquier botón.
 
