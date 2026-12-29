@@ -8,6 +8,7 @@
 [ext_resource type="Resource" path="res://data/songs/steel_resolve.tres" id="20_steel_resolve"]
 [ext_resource type="Resource" path="res://data/songs/cerezos_y_bambu.tres" id="21_cerezos_y_bambu"]
 [ext_resource type="Resource" path="res://data/songs/rapid_response.tres" id="22_rapid_response"]
+[ext_resource type="Resource" path="res://data/songs/rhythm_beasts.tres" id="23_rhythm_beasts"]
 [ext_resource type="Shader" path="res://src/ui/light_reveal.gdshader" id="6_reveal"]
 [ext_resource type="Shader" path="res://src/ui/menu_option.gdshader" id="7_option"]
 [ext_resource type="Script" path="res://src/ui/background/menu_background.gd" id="8_background"]
@@ -47,7 +48,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
-songs = Array[ExtResource("5_song")]([ExtResource("20_steel_resolve"), ExtResource("21_cerezos_y_bambu"), ExtResource("22_rapid_response")])
+songs = Array[ExtResource("5_song")]([ExtResource("20_steel_resolve"), ExtResource("21_cerezos_y_bambu"), ExtResource("22_rapid_response"), ExtResource("23_rhythm_beasts")])
 backgrounds = Array[String](["res://data/menu_backgrounds/classic.tres", "res://data/menu_backgrounds/lava.tres", "res://data/menu_backgrounds/cherry.tres", "res://data/menu_backgrounds/farm_duel.tres", "res://data/menu_backgrounds/sky.tres", "res://data/menu_backgrounds/farm.tres"])
 
 [node name="Background" type="Control" parent="."]
