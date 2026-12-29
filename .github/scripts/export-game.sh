@@ -19,4 +19,6 @@ for file in "linux/$name.x86_64" "linux/$name.pck" "windows/$name.exe" "windows/
 done
 
 # The Windows build cannot be started here, so only the Linux one is.
-GODOT="build/linux/$name.x86_64" timeout 60 "$run_godot" --quit-after 10
+# The intro loads the menu in the background: closing the game before it ends shows errors that are
+# not real, so it stays open long enough to finish.
+GODOT="build/linux/$name.x86_64" timeout 60 "$run_godot" --quit-after 600
