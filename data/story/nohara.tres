@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryZone" format=3]
+
+[ext_resource type="Script" path="res://src/ui/story/story_zone.gd" id="1_zone"]
+[ext_resource type="Texture2D" path="res://assets/story/map/nohara.png" id="2_texture"]
+
+[resource]
+script = ExtResource("1_zone")
+title = "NOHARA"
+text = "Una pradera llena de cerezos y una linda especie monocromática."
+is_locked = false
+ramp = 0
+texture = ExtResource("2_texture")
+rise_time = 1.0

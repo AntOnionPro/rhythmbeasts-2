@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryZone" format=3]
+
+[ext_resource type="Script" path="res://src/ui/story/story_zone.gd" id="1_zone"]
+[ext_resource type="Texture2D" path="res://assets/story/map/catania.png" id="2_texture"]
+
+[resource]
+script = ExtResource("1_zone")
+title = "CATANIA"
+text = "Tú sientes el miedo y sus garras la venganza."
+is_locked = false
+ramp = 1
+texture = ExtResource("2_texture")
+rise_time = 1.15

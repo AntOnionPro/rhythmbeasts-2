@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="StoryZone" format=3]
+
+[ext_resource type="Script" path="res://src/ui/story/story_zone.gd" id="1_zone"]
+[ext_resource type="Texture2D" path="res://assets/story/map/autumn.png" id="2_texture"]
+
+[resource]
+script = ExtResource("1_zone")
+title = "BOSQUE DE OTOÑO"
+texture = ExtResource("2_texture")
+lock_place = Vector2(59, 176)
+rise_time = 0.6

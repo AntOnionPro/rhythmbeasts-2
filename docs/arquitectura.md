@@ -420,6 +420,20 @@ La dificultad también vive en `Settings`: se cambia al elegir rival, y la pelea
 - Los títulos usan la letra del menú con los tonos de `ramps.png`, una fila por sección. Los demás textos usan `album_font`.
 - `art/album/scripts/go.sh` crea el arte, la letra y las fotos.
 
+### 8.11 Historia
+
+`StoryScreen` lleva un solo reloj. Primero muestra `StoryIntro`, luego `StoryMap`, y encima los subtítulos de `StoryNarration`. Las tres dibujan según el tiempo que reciben, en píxeles del arte a escala 3, así que cualquier momento se puede probar sin esperar.
+
+- La introducción empieza en silencio y su canción entra en `INTRO_SONG_TIME`, con la Tierra. Mientras suena, el reloj la sigue, para que el primer rayo caiga en su golpe aunque el juego se trabe. En `MAP_SONG_TIME` empieza la del mapa.
+- Al final la cámara baja de la tormenta al mapa: `StoryIntro.get_fall()` dice cuánto ha bajado, y las dos pantallas se mueven con eso. `StoryStorm` va por encima de ambas con la lluvia, la bruma que tapa la unión y la luz de los relámpagos, que respeta el ajuste de destellos.
+- `StoryTitle` es el nombre del juego: llega en la tormenta, se apaga un segundo con dos de los relámpagos (`BLACKOUTS`, con el mismo shader y neón del menú) y sube con la cámara hasta quedar arriba del mapa, también al elegir.
+- Al saltar la introducción se tapa la pantalla y el reloj pasa al inicio del mapa, sin narrador.
+- Cada tierra es un `StoryZone` en `data/story/`: nombre, frase, dibujo y si está bloqueada. Su dibujo mide lo mismo que el mapa, y de ahí sale qué tierra está bajo el mouse. El orden en `StoryMap.zones` es de atrás hacia adelante.
+- `map_zone.gdshader` pone gris a las bloqueadas y oscurece las demás al elegir. `weather.gdshader` recorta la lluvia y la nieve con la forma de su tierra.
+- Elegir un pueblo todavía no abre nada: `StoryScreen._choose()` es donde empezará la historia.
+- `StoryPause` es aparte de la pausa de la pelea, porque aquí no hay ritmo que retomar.
+- `art/story/scripts/go.sh` crea el arte.
+
 ## 9. Pruebas
 
 Los controles, la accesibilidad y el choque tienen las suyas en `test_controls.gd`, `test_accessibility.gd` y `test_clash.gd`.

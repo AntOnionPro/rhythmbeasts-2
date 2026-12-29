@@ -11,6 +11,9 @@ const LIGHT := Color("d8c8b8")
 const EDGE := Color("8c7a78")
 const TEXT_COLOR := Color("e8d8c8")
 
+## A dark edge around what they do, to read it over anything.
+@export var has_edge := false
+
 var _hints: Array[PackedStringArray] = []
 
 
@@ -33,7 +36,12 @@ func _draw() -> void:
 			Rect2(key.position + Vector2(1, KEY_HEIGHT - 3.0), Vector2(key.size.x - 2.0, 2)), EDGE
 		)
 		AlbumText.draw(self, hint[0], key.position + Vector2(KEY_MARGIN, 2))
-		AlbumText.draw(self, hint[1], Vector2(key.end.x + KEY_MARGIN, TOP + 3.0), TEXT_COLOR)
+		var text_corner := Vector2(key.end.x + KEY_MARGIN, TOP + 3.0)
+		if has_edge:
+			for side in 9:
+				var edge := Vector2(side % 3 - 1, floorf(side / 3.0) - 1.0)
+				AlbumText.draw(self, hint[1], text_corner + edge, DARK)
+		AlbumText.draw(self, hint[1], text_corner, TEXT_COLOR)
 		x += _get_width(hint) + GAP
 
 
