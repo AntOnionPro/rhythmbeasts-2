@@ -22,6 +22,7 @@ special = ExtResource("8_special")
 skin = ExtResource("5_skin")
 effects = ExtResource("9_effects")
 portrait = ExtResource("6_portrait")
+drop_colors = PackedColorArray(0.949, 0.604, 0.690, 1, 1.000, 0.784, 0.831, 1, 0.784, 0.416, 0.525, 1, 1.000, 0.816, 0.439, 1, 1.000, 1.000, 1.000, 1)
 comic = ExtResource("7_comic")
 intro_phrases = Array[String](["*¡OINC, OINC!
 ¿ESO ES TODO

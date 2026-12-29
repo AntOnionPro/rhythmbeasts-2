@@ -1,12 +1,13 @@
 extends GutTest
-## What every stage has to fulfill, and the rules of the farm and the sky.
+## What every stage has to fulfill, and the rules of the farm, the sky and the beach.
 
 const PX := FightSimulation.UNITS_PER_PIXEL
 const LAVA: StageData = preload("res://data/stages/lava.tres")
 const CHERRY: StageData = preload("res://data/stages/cherry.tres")
 const FARM: StageData = preload("res://data/stages/farm.tres")
 const SKY: StageData = preload("res://data/stages/sky.tres")
-const STAGES: Array[StageData] = [LAVA, CHERRY, FARM, SKY]
+const BEACH: StageData = preload("res://data/stages/beach.tres")
+const STAGES: Array[StageData] = [LAVA, CHERRY, FARM, SKY, BEACH]
 const ATTACKS: Array[AttackData] = [
 	preload("res://data/attacks/wolf_attack_1.tres"),
 	preload("res://data/attacks/wolf_attack_2.tres"),
@@ -43,13 +44,13 @@ func test_every_floor_can_be_reached() -> void:
 
 
 func test_the_cpu_goes_up_to_every_floor(stage: StageData = use_parameters(STAGES)) -> void:
-	for platform in stage.platforms:
-		_check_trip(stage, Vector2i(1200, FLOOR), _get_spot(platform))
+	for platform: Rect2i in stage.platforms:
+		_check_trip(stage, Vector2i(1200, stage.floor_y), _get_spot(platform))
 
 
 func test_the_cpu_goes_down_from_every_floor(stage: StageData = use_parameters(STAGES)) -> void:
-	for platform in stage.platforms:
-		_check_trip(stage, _get_spot(platform), Vector2i(1200, FLOOR))
+	for platform: Rect2i in stage.platforms:
+		_check_trip(stage, _get_spot(platform), Vector2i(1200, stage.floor_y))
 
 
 func test_nobody_starts_over_an_object() -> void:
@@ -131,11 +132,49 @@ func test_the_bell_pushes_the_rival() -> void:
 	assert_eq(_rival.health, FighterState.MAX_HEALTH)
 
 
+func test_the_shore_goes_down_little_by_little() -> void:
+	for x in range(1, BEACH.width):
+		var change := absi(BEACH.get_bed_y(x * PX) - BEACH.get_bed_y((x - 1) * PX))
+		assert_lt(change, PX, "at %d" % x)
+	assert_eq(BEACH.get_bed_y(1200 * PX), BEACH.floor_y * PX)
+	assert_eq(BEACH.get_bed_y(0), BEACH.get_bed_y(BEACH.width * PX))
+
+
+func test_the_sea_is_crossed_walking_without_leaving_the_floor() -> void:
+	_start(BEACH)
+	for fighter in _state.fighters:
+		assert_eq(fighter.y, BEACH.bed[0].y * PX, "they start over the sand")
+	_place(_player, 300, BEACH.bed[0].y)
+	_place(_rival, 60, BEACH.bed[0].y)
+	var was_in_water := false
+	for i in 600:
+		_advance(1, 1)
+		if not _player.on_floor or _player.y != BEACH.get_bed_y(_player.x):
+			fail_test("it left the floor at %d" % (_player.x / PX))
+			return
+		was_in_water = was_in_water or _player.is_in_water
+	assert_true(was_in_water)
+	assert_false(_player.is_in_water)
+	assert_gt(_player.x, 1840 * PX)
+
+
+func test_nobody_goes_down_through_the_sand() -> void:
+	_start(BEACH)
+	for x: int in [200, 780, 1200]:
+		_place(_player, x, BEACH.get_bed_y(x * PX) / PX)
+		_player.y = BEACH.get_bed_y(x * PX)
+		var command := FighterCommand.new()
+		command.drop = true
+		_advance_command(30, command)
+		assert_eq(_player.y, BEACH.get_bed_y(x * PX))
+
+
 ## The CPU has to hit or arrive to the floor of a player who does not move.
 func _check_trip(stage: StageData, from: Vector2i, to: Vector2i) -> void:
 	_start(stage)
 	_place(_player, to.x, to.y)
 	_place(_rival, from.x, from.y)
+	var map := FloorMap.new(stage)
 	var conductor: FakeConductor = autofree(FakeConductor.new())
 	conductor.bpm = BPM
 	var cpu: CpuController = autofree(CpuController.new())
@@ -154,7 +193,8 @@ func _check_trip(stage: StageData, from: Vector2i, to: Vector2i) -> void:
 			_place(_player, to.x, to.y)
 		# There is no room for both on the smallest ones, but it can hit there.
 		var has_hit := _player.health < FighterState.MAX_HEALTH
-		if has_hit or _rival.on_floor and _rival.y == _player.y:
+		var is_there := map.find_floor(_rival) == map.find_floor(_player)
+		if has_hit or _rival.on_floor and is_there:
 			pass_test("arrived")
 			return
 	fail_test(

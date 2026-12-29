@@ -27,6 +27,7 @@ blend_mode = 1
 texture_filter = 1
 scale = Vector2(3.75, 3.75)
 script = ExtResource("stage")
+art_style = 2
 spring_sound = ExtResource("spring_sound")
 drum_sound = ExtResource("drum_sound")
 beat_glow = 0.0

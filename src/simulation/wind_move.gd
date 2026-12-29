@@ -149,7 +149,7 @@ static func _move(wind: WindState, data: WindData, stage: StageData) -> void:
 	wind.gust_steps += 1
 	wind.gust_x += wind.gust_speed
 	var flown := absi(wind.gust_speed) * wind.gust_steps
-	var is_out := wind.gust_x != stage.clamp_x(wind.gust_x)
+	var is_out := not stage.is_open(wind.gust_x, wind.gust_y)
 	if is_out or flown >= data.gust_distance * FightSimulation.UNITS_PER_PIXEL:
 		wind.gust_speed = 0
 

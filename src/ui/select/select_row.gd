@@ -24,6 +24,14 @@ var cursors: Dictionary[String, int] = {}
 var colors: Dictionary[String, Color] = {}
 var beat := 0.0
 
+## The pictures with the style of each one. It has its own filter, to not change the texts.
+var _styled := CanvasTexture.new()
+
+
+func _ready() -> void:
+	_styled.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_styled.diffuse_texture = ArtStyle.find_mixed(atlas)
+
 
 func _process(_delta: float) -> void:
 	queue_redraw()
@@ -64,7 +72,11 @@ func _draw() -> void:
 		if i in cursors.values():
 			tint = Color.WHITE if is_available[i] else REST_TINT
 		var region := Rect2(Vector2(i * picture_size.x, 0.0), picture_size)
-		draw_texture_rect_region(atlas, rect, region, tint)
+		if _styled.diffuse_texture:
+			region = Rect2(region.position * ArtStyle.DETAIL, region.size * ArtStyle.DETAIL)
+			draw_texture_rect_region(_styled, rect, region, tint)
+		else:
+			draw_texture_rect_region(atlas, rect, region, tint)
 		if not is_available[i]:
 			_draw_lock(rect.end - Vector2(33, 36))
 	for cursor in cursors:

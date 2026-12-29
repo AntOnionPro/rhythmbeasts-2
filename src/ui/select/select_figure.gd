@@ -3,6 +3,8 @@ extends Node2D
 ## Big fighter of the selection screen. The locked ones are all the same sign,
 ## and the random one is a die.
 
+signal hit
+
 const FIGURE_SCALE := 9.0
 ## The skin measures its steps with the size that it has in a fight.
 const STEP_SCALE := 7.5 / FIGURE_SCALE
@@ -21,6 +23,8 @@ const RETURN_TIME := 0.25
 const POSE_ATTACK := 2
 
 @export var facing := 1
+## Color of its player.
+@export var outline := Color.WHITE
 @export var unknown: Texture2D
 @export var random: Texture2D
 
@@ -65,11 +69,16 @@ func show_character(character: CharacterData, is_alternate: bool) -> void:
 	_skin = character.skin.instantiate()
 	add_child(_skin)
 	_skin.scale = Vector2.ONE * FIGURE_SCALE
-	_skin.set_alternate(is_alternate)
+	_skin.set_look(character, is_alternate, outline)
 	_fighter.facing = facing
 	_fighter.running = true
 	_rest()
 	_enter()
+
+
+## Returns null if there is a sign instead.
+func get_shown_character() -> CharacterData:
+	return _character if _skin else null
 
 
 func show_random() -> void:
@@ -94,6 +103,7 @@ func celebrate() -> void:
 	_fighter.attack = POSE_ATTACK
 	_fighter.attack_step = 1
 	_fighter.attack_on_time = true
+	hit.emit()
 
 
 ## Runs to the middle, to hit there after some seconds.

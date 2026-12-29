@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="WaterData" format=3]
+
+[ext_resource type="Script" path="res://src/simulation/water_data.gd" id="1_special"]
+
+[resource]
+script = ExtResource("1_special")
+damage = 22
+startup_steps = 12
+knockback = 60
+stun_steps = 24
+recovery_steps = 18

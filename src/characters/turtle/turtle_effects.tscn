@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/characters/turtle/turtle_effects.gd" id="1_effects"]
+[ext_resource type="Resource" path="res://data/specials/turtle_special.tres" id="2_water"]
+[ext_resource type="Texture2D" path="res://assets/characters/turtle/wave.png" id="wave"]
+[ext_resource type="Texture2D" path="res://assets/characters/turtle/bubble.png" id="bubble"]
+[ext_resource type="Texture2D" path="res://assets/characters/turtle/cloud.png" id="cloud"]
+[ext_resource type="Texture2D" path="res://assets/characters/turtle/acid_drop.png" id="acid_drop"]
+[ext_resource type="Texture2D" path="res://assets/characters/turtle/acid_splash.png" id="acid_splash"]
+
+[node name="TurtleEffects" type="Node2D"]
+z_index = 1
+texture_filter = 1
+script = ExtResource("1_effects")
+water = ExtResource("2_water")
+
+[node name="Wave" type="Sprite2D" parent="."]
+visible = false
+texture = ExtResource("wave")
+scale = Vector2(3.75, 3.75)
+offset = Vector2(0, -24)
+hframes = 4
+
+[node name="Bubble" type="Sprite2D" parent="."]
+visible = false
+texture = ExtResource("bubble")
+scale = Vector2(3.75, 3.75)
+hframes = 6
+
+[node name="Cloud" type="Sprite2D" parent="."]
+visible = false
+texture = ExtResource("cloud")
+scale = Vector2(3.75, 3.75)
+hframes = 2
+
+[node name="Drop" type="Sprite2D" parent="."]
+visible = false
+texture = ExtResource("acid_drop")
+scale = Vector2(3.75, 3.75)
+
+[node name="Splash" type="Sprite2D" parent="."]
+visible = false
+texture = ExtResource("acid_splash")
+scale = Vector2(3.75, 3.75)
+offset = Vector2(0, -10)
+hframes = 3

@@ -72,6 +72,7 @@ var _is_rolling := false
 var _shuffle_step := 0
 var _tween: Tween
 var _hit_shake := 0.0
+var _loader := StyleLoader.new()
 var _hit_shake_distance := 0.0
 
 @onready var _music: Conductor = %Music
@@ -82,6 +83,7 @@ var _hit_shake_distance := 0.0
 @onready var _characters_row: SelectRow = %CharactersRow
 @onready var _stages_row: SelectRow = %StagesRow
 @onready var _figures: Array[SelectFigure] = [%PlayerFigure, %RivalFigure]
+@onready var _styles: SelectStyles = %Styles
 @onready var _names: Array[Label] = [%PlayerName, %RivalName]
 @onready var _title: Label = %Title
 @onready var _info: Control = %Info
@@ -112,6 +114,9 @@ func _ready() -> void:
 		row.colors = CURSOR_COLORS
 		row.hovered.connect(_point_at)
 		row.chosen.connect(_click)
+	_styles.watch(_hall, _figures)
+	_loader.load_characters(characters)
+	_loader.load_stages(stages)
 	Controls.changed.connect(_show_hint)
 	_difficulty.picked.connect(_set_difficulty)
 	_music.set_song(song)
@@ -129,6 +134,8 @@ func _process(delta: float) -> void:
 	_hall.self_modulate = Color.WHITE * (1.0 - HALL_GLOW + HALL_GLOW * pulse)
 	_hall.self_modulate.a = 1.0
 	_paws.beat = beat
+	if _characters_panel.visible:
+		_styles.advance(delta, _hall.position.x)
 	if _stages_panel.visible:
 		_showcase.show_beat(beat)
 		_shuffle_stages(beat)
@@ -443,6 +450,7 @@ func _crash() -> void:
 
 func _open_stages() -> void:
 	_showcase.prepare(stages)
+	_showcase.set_styles([MatchSetup.player, MatchSetup.rival])
 	ResourceLoader.load_threaded_request(FIGHT_SCENE)
 	_open_phase(Phase.STAGE, _find_slot(_stage_slots, MatchSetup.stage))
 

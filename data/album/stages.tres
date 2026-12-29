@@ -6,10 +6,11 @@
 [ext_resource type="Resource" path="res://data/album/stage/cherry.tres" id="cherry"]
 [ext_resource type="Resource" path="res://data/album/stage/farm.tres" id="farm"]
 [ext_resource type="Resource" path="res://data/album/stage/sky.tres" id="sky"]
+[ext_resource type="Resource" path="res://data/album/stage/beach.tres" id="beach"]
 
 [resource]
 script = ExtResource("1_section")
 title = "ESCENARIOS"
 layout = 1
 slots = 12
-stamps = Array[ExtResource("2_stamp")]([ExtResource("lava"), ExtResource("cherry"), ExtResource("farm"), ExtResource("sky")])
+stamps = Array[ExtResource("2_stamp")]([ExtResource("lava"), ExtResource("cherry"), ExtResource("farm"), ExtResource("sky"), ExtResource("beach")])

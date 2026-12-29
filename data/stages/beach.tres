@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://src/simulation/stage_data.gd" id="1_stage"]
+[ext_resource type="PackedScene" path="res://src/stages/beach/beach_stage.tscn" id="3_scene"]
+[ext_resource type="Script" path="res://src/simulation/song_pattern.gd" id="4_pattern"]
+[ext_resource type="Resource" path="res://data/patterns/acid_storm.tres" id="5_storm"]
+[ext_resource type="Resource" path="res://data/songs/steel_resolve.tres" id="6_song"]
+
+[resource]
+script = ExtResource("1_stage")
+title = "PLAYA"
+stamp = &"stage/beach"
+genre = "DUBSTEP"
+is_available = true
+tip = "DEL AGUA SE SALE CAMINANDO O SALTANDO"
+scene = ExtResource("3_scene")
+width = 2400
+floor_y = 1316
+song = ExtResource("6_song")
+start_distance = 700
+patterns = Array[ExtResource("4_pattern")]([ExtResource("5_storm")])
+bed = Array[Vector2i]([Vector2i(0, 1065), Vector2i(560, 1065), Vector2i(660, 1085), Vector2i(900, 1270), Vector2i(1000, 1316), Vector2i(1400, 1316), Vector2i(1500, 1270), Vector2i(1740, 1085), Vector2i(1840, 1065), Vector2i(2400, 1065)])
+water = Rect2i(560, 1102, 1280, 214)
+platforms = Array[Rect2i]([Rect2i(118, 855, 233, 40), Rect2i(2049, 855, 233, 40), Rect2i(487, 645, 629, 40), Rect2i(1266, 645, 646, 40)])

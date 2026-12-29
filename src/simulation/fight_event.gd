@@ -36,6 +36,8 @@ enum Type {
 	ROUND_START,
 	## The fighter won the match.
 	MATCH_END,
+	## The acid of the fighter rained over the rival. It has [member damage].
+	ACID,
 }
 
 var type: Type

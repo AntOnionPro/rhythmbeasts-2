@@ -5,8 +5,6 @@ extends Control
 signal closed
 
 const CALIBRATION_STEP_MS := 5
-const FULL_TEXT := "COMPLETA"
-const WINDOW_TEXT := "VENTANA"
 const HINT := "CAMBIAR: {move_left} {move_right}     VOLVER: {cancel}"
 const CALIBRATION_HINT := (
 	"CAMBIAR: {move_left} {move_right}" + "     HACER LA PRUEBA: {accept}     VOLVER: {cancel}"
@@ -15,7 +13,8 @@ const CALIBRATION_HINT := (
 @onready var _main: Control = %SettingsMain
 @onready var _list: OptionList = %SettingsList
 @onready var _hint: Label = %SettingsHint
-@onready var _screen: SettingOption = %ScreenOption
+@onready var _graphics: MenuOption = %GraphicsOption
+@onready var _graphics_screen: GraphicsScreen = %Graphics
 @onready var _calibration: SettingOption = %CalibrationOption
 @onready var _calibration_screen: CalibrationScreen = %Calibration
 @onready var _controls: MenuOption = %ControlsOption
@@ -33,8 +32,8 @@ func _ready() -> void:
 	for bus in _volumes:
 		_volumes[bus].stepped.connect(_step_volume.bind(bus))
 		_volumes[bus].level_picked.connect(_set_volume.bind(bus))
-	_screen.stepped.connect(_switch_screen.unbind(1))
-	_screen.pressed.connect(_switch_screen)
+	_graphics.pressed.connect(_open_screen.bind(_graphics_screen))
+	_graphics_screen.closed.connect(_close_screen.bind(_graphics))
 	_calibration.stepped.connect(_step_calibration)
 	_calibration.pressed.connect(_open_screen.bind(_calibration_screen))
 	_calibration.focus_entered.connect(_show_hint)
@@ -85,7 +84,6 @@ func _show_hint() -> void:
 func _show_values() -> void:
 	for bus in _volumes:
 		_volumes[bus].show_level(Settings.volumes[bus])
-	_screen.show_value(FULL_TEXT if Settings.is_fullscreen else WINDOW_TEXT)
 	_calibration.show_value(get_calibration_text(Settings.calibration_ms))
 
 
@@ -100,18 +98,13 @@ func _set_volume(volume: int, bus: StringName) -> void:
 	_show_values()
 
 
-func _switch_screen() -> void:
-	Settings.set_fullscreen(not Settings.is_fullscreen)
-	_show_values()
-
-
 func _step_calibration(direction: int) -> void:
 	Settings.set_calibration(Settings.calibration_ms + direction * CALIBRATION_STEP_MS)
 	UiSounds.play(UiSounds.move)
 	_show_values()
 
 
-## [param screen] is the one of the calibration, the controls or the accessibility.
+## [param screen] is the one of the graphics, the calibration, the controls or the accessibility.
 func _open_screen(screen: Control) -> void:
 	_main.hide()
 	screen.call(&"open")

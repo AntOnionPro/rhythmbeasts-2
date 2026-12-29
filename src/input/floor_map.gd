@@ -47,7 +47,7 @@ func find_floor(fighter: FighterState) -> int:
 	if not fighter.on_floor:
 		return -1
 	for i in floors.size():
-		if floors[i].position.y * PX == fighter.y and _stage.is_over(floors[i], fighter.x):
+		if _get_floor_y(i, fighter.x) == fighter.y and _stage.is_over(floors[i], fighter.x):
 			return i
 	return -1
 
@@ -89,6 +89,11 @@ func get_landing_x(index: int, x: int) -> int:
 	var right := floors[index].end.x * PX
 	var margin := mini(LANDING_MARGIN, (right - left) / 2)
 	return clampi(x, left + margin, right - margin)
+
+
+## The main floor can go up and down.
+func _get_floor_y(index: int, x: int) -> int:
+	return floors[index].position.y * PX if index else _stage.get_bed_y(x)
 
 
 func _find_links(from: int) -> Array[Link]:
@@ -135,7 +140,7 @@ func _find_drops(from: int, to: int) -> Array[int]:
 	var starts: Array[int] = []
 	var top := floors[from].position.y * PX
 	for x: int in _get_places(from):
-		if _stage.get_floor_y(x, top + 1) == floors[to].position.y * PX:
+		if _stage.get_floor_y(x, top + 1) == _get_floor_y(to, x):
 			if _stage.is_over(floors[to], x):
 				starts.append(x)
 	return starts
@@ -146,6 +151,9 @@ func _find_jumps(from: int, to: int, height: int) -> Array[int]:
 	var reach := _get_reach(FightSimulation.JUMP_SPEED, height)
 	for x: int in _get_places(from):
 		if absi(get_landing_x(to, x) - x) > reach:
+			continue
+		# From the lower part of a shore it does not arrive.
+		if _get_floor_y(from, x) != floors[from].position.y * PX:
 			continue
 		if from > 0 or _stage.find_spring(x, _stage.floor_y * PX) < 0:
 			starts.append(x)

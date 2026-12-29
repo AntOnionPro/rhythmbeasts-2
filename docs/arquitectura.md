@@ -155,6 +155,13 @@ daño = daño base × porcentaje / 100           (/ 3 si el rival bloquea, / 2 s
 - `WindMove` levanta o aturde al rival, con los valores de `WindData`, que extiende `SpecialData`. Cada peleador tiene un `WindState`. Usa el golpe 6 en los eventos. Los estados `LIFTED` y `STUNNED` no se cortan con un golpe.
 - `SkyHunt` lleva la caza: `x` y `y` son las de la sombra y `FighterState.altitude` la altura del Águila sobre ella. Empieza cuando se completa un `SongPattern` con el efecto `HUNT`.
 
+**Reglas de la Tortuga y la playa:**
+
+- `StageData.bed` es el suelo principal cuando sube y baja, como la orilla: una línea de puntos, y `get_bed_y` da su altura en cada lugar. `StageData.water` es el agua que lo cubre.
+- `Swim` da el movimiento en el agua. `CharacterData.can_swim` dice quién es rápido en ella, y `FighterState.is_in_water` quién está dentro.
+- `WaterMove` lanza la burbuja y la ola, con los valores de `WaterData`, que extiende `SpecialData`. Cada peleador tiene un `WaterState`. Usa el golpe 7 en los eventos.
+- `AcidStorm` lleva la tormenta, con su estado en `FightState`. Empieza con el efecto `STORM` y daña con el evento `ACID`. Cualquier plataforma sobre la cabeza del rival es un techo.
+
 `HitEffects` tiene lo que le pasa a quien recibe un golpe y `SongEffects` lo que hacen los combos de la canción.
 
 **Reglas del Panda:** cada una tiene su clase y solo usa `FightState` y `FighterState`.
@@ -332,6 +339,7 @@ src/
   fight/         escena de combate, vistas, HUD, pausa, golpe final y resultados
   characters/    FighterSkin y FighterFrames, comunes, y la vista y los efectos de cada personaje
   stages/        vista de cada escenario
+  styles/        estilos de dibujo y lo que pinta cada personaje
   ui/            menú, elección de peleador y escenario, transiciones, configuración y piezas comunes
 test/unit/       pruebas
 ```
@@ -392,11 +400,13 @@ El juego empieza en `src/ui/intro/intro.tscn`, el logo de BlackFlow. El menú se
 
 `Settings` aplica y guarda cada cambio en `user://settings.json`. Lo que falte o esté dañado usa su valor inicial. Las pruebas usan otro archivo.
 
-`SettingsMenu` abre tres pantallas: `CalibrationScreen`, `ControlsScreen` y `AccessibilityScreen`. Si falta una tecla, está repetida o dañada, ese dispositivo vuelve a sus controles iniciales.
+`SettingsMenu` abre cuatro pantallas: `GraphicsScreen`, `CalibrationScreen`, `ControlsScreen` y `AccessibilityScreen`. Si falta una tecla, está repetida o dañada, ese dispositivo vuelve a sus controles iniciales.
 
 Los efectos leen la accesibilidad al dibujarse, así que cambia al momento, también desde la pausa: `Settings.get_flash_strength()` multiplica los destellos, `has_shake` la sacudida, `has_safe_colors` elige la paleta en `TimingMeter.get_color` y `has_big_rhythm` agranda el medidor y muestra `BeatPulse`. `has_menu_movement` detiene los fondos del menú; en ellos los destellos también controlan los rayos y las luces de la fiesta.
 
 La dificultad también vive en `Settings`: se cambia al elegir rival, y la pelea la lee al empezar.
+
+Los gráficos usan `Settings.change_graphics()`, que avisa con `graphics_changed` a lo que está en pantalla. En pantalla completa, la resolución cambia el tamaño con el que se dibuja sin mover la interfaz, que siempre mide 1920x1080. Godot no tiene esa opción para la ventana, así que `Settings` lo cambia en `RenderingServer` cada vez que la ventana cambia.
 
 ### 8.8 Tutorial
 
@@ -436,6 +446,18 @@ La dificultad también vive en `Settings`: se cambia al elegir rival, y la pelea
 - `StoryPause` es aparte de la pausa de la pelea, porque aquí no hay ritmo que retomar.
 - `art/story/scripts/go.sh` crea el arte. El cielo pintado, la colina y el latido salen de `night.py`, `hill.py` y `heartbeat.py`.
 
+### 8.12 Estilos
+
+El pixel art es la base: posiciones, cuadros y tiempos salen de él. Los otros estilos son los mismos dibujos a 4 veces su tamaño, en `assets/styles/<estilo>/` con la misma ruta que el original. `ArtStyle` los busca y los carga solo si se van a ver.
+
+- **`FighterLook`** viste a un personaje y elige el shader de sus colores alternos. El pixel art los cambia uno por uno; los dibujos pintados tienen demasiados, así que cada color se mueve con los más cercanos de `CharacterData.painted_colors`.
+- **`StyleCanvas`** muestra un escenario, con sus objetos, en su estilo (`StageView.art_style`) y en los que se le pintan encima. En "solo pixel art" todo conserva su material original.
+- **`StyleTrail`** guarda en una imagen pequeña dónde pintó cada estilo, con un canal de color para cada uno; la gomita es el blanco, lo que comparten los tres. `styles.gdshaderinc` la lee para mezclar los dibujos. Sin nada pintado, los shaders se saltan casi todo el trabajo.
+- **`FighterTrails`** en la pelea y **`SelectStyles`** en la elección pintan por donde pasan los personajes. Solo leen el estado.
+- **`StyleLoader`** carga los dibujos grandes en segundo plano desde la elección.
+
+Para agregar un personaje con otro estilo: sus dibujos en la carpeta del estilo, y `art_style`, `drop_colors`, `painted_colors` y `alternate_colors` en sus datos. Para agregar un estilo: además, su valor en `ArtStyle.Kind`, su forma de entrar en `styles.gdshaderinc` y su versión de cada escenario.
+
 ## 9. Pruebas
 
 Los controles, la accesibilidad y el choque tienen las suyas en `test_controls.gd`, `test_accessibility.gd` y `test_clash.gd`.
@@ -453,6 +475,7 @@ Los controles, la accesibilidad y el choque tienen las suyas en `test_controls.g
 | Cerdo | GUT: carga, defensa, pisos que arden, charcos, CPU y copiar el estado a la mitad |
 | Panda | GUT: velocidad, abanicos, baile, sentarse, CPU y copiar el estado a la mitad |
 | Águila | GUT: doble brinco, planeo, viento, caza, meditar, CPU y copiar el estado a la mitad |
+| Tortuga | GUT: velocidad en tierra y agua, burbuja, ola, tormenta, techos, CPU y copiar el estado a la mitad |
 | Progreso | GUT: guardar, archivos dañados y los combos de versiones anteriores |
 | Álbum | GUT: datos completos, textos que caben, moverse, qué se desbloquea y qué no |
 | Tutorial | GUT: cada paso, lo que no cuenta, saltarlo, reiniciar y salir |

@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://src/simulation/character_data.gd" id="1_character"]
+[ext_resource type="Script" path="res://src/simulation/attack_data.gd" id="2_data"]
+[ext_resource type="Resource" path="res://data/attacks/turtle_attack_1.tres" id="3_attack"]
+[ext_resource type="Resource" path="res://data/attacks/turtle_attack_2.tres" id="4_attack"]
+[ext_resource type="PackedScene" path="res://src/characters/turtle/turtle_skin.tscn" id="5_skin"]
+[ext_resource type="Texture2D" path="res://assets/characters/turtle/portrait.png" id="6_portrait"]
+[ext_resource type="Texture2D" path="res://assets/characters/turtle/turtle_comic.png" id="7_comic"]
+[ext_resource type="Resource" path="res://data/specials/turtle_special.tres" id="8_special"]
+[ext_resource type="PackedScene" path="res://src/characters/turtle/turtle_effects.tscn" id="9_effects"]
+
+[resource]
+script = ExtResource("1_character")
+title = "TORTUGA"
+stamp = &"character/turtle"
+is_available = true
+attacks = Array[ExtResource("2_data")]([ExtResource("3_attack"), ExtResource("4_attack")])
+speed_percent = 85
+can_swim = true
+special = ExtResource("8_special")
+skin = ExtResource("5_skin")
+effects = ExtResource("9_effects")
+portrait = ExtResource("6_portrait")
+art_style = 3
+drop_colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 0.784, 1, 0.847, 1)
+painted_colors = PackedColorArray(0.914, 0.910, 0.800, 1, 0.722, 0.871, 0.220, 1, 0.961, 0.800, 0.463, 1, 0.776, 0.757, 0.580, 1, 0.635, 0.820, 0.420, 1, 0.549, 0.780, 0.200, 1, 0.431, 0.745, 0.333, 1, 0.925, 0.686, 0.259, 1, 0.384, 0.737, 0.553, 1, 0.243, 0.643, 0.349, 1, 0.706, 0.463, 0.353, 1, 0.396, 0.227, 0.267, 1)
+alternate_colors = PackedColorArray(0.914, 0.910, 0.800, 1, 0.812, 0.420, 0.906, 1, 1.000, 0.933, 0.714, 1, 0.824, 0.796, 0.710, 1, 0.776, 0.553, 0.851, 1, 0.710, 0.376, 0.812, 1, 0.675, 0.467, 0.776, 1, 0.980, 0.890, 0.592, 1, 0.631, 0.502, 0.769, 1, 0.533, 0.369, 0.671, 1, 0.341, 0.592, 0.651, 1, 0.216, 0.365, 0.361, 1)
+comic = ExtResource("7_comic")
+intro_phrases = Array[String](["SIN PRISA...
+*¡PERO SIN PAUSA!", "TRAE TOALLA.
+*¡VA A LLOVER!"])
+finish_phrase = "¡AL AGUA
+CON TODO!"
+win_phrase = "LENTA EN TIERRA.
+*¿Y QUÉ?"
+style = "CERCA Y LEJOS"
+strength = "MUY RÁPIDA EN EL AGUA"
+weakness = "LENTA EN TIERRA"
+music = "DUBSTEP"

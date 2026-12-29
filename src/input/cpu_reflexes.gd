@@ -1,7 +1,8 @@
 class_name CpuReflexes
 extends RefCounted
-## What the CPU does about the fire, the fans, the petals, the wind and the mud. It decides once
-## for each danger whether it notices it, so that the easy ones fall for it more often.
+## What the CPU does about the fire, the fans, the petals, the wind, the water and the mud. It
+## decides once for each danger whether it notices it, so that the easy ones fall for it more
+## often.
 
 const PX := FightSimulation.UNITS_PER_PIXEL
 ## How close the fire has to be to cover itself.
@@ -23,6 +24,10 @@ const GUST_FAR := 620 * PX
 const DANGER_DISTANCE := 150 * PX
 ## Part of the times that it lifts the rival instead of stunning them.
 const LIFT_CHANCE := 0.5
+## Farther than this from the middle of the cloud, it does not get wet.
+const RAIN_DISTANCE := 220 * PX
+const WAVE_DISTANCE := 330 * PX
+const WAVE_GAP := 420 * PX
 
 var random: RandomNumberGenerator
 var data: CpuData
@@ -37,6 +42,8 @@ var _dodges_whirl := false
 var _had_whirl := false
 var _dodges_hunt := false
 var _hunt_beats := 0
+var _dodges_rain := false
+var _storm_beats := 0
 var _fetches := false
 var _charge_goal := 0
 var _last_beats := 0
@@ -64,6 +71,10 @@ func update(state: FightState, me: FighterState, rival: FighterState) -> void:
 	if beats != _hunt_beats and beats % 2:
 		_dodges_hunt = random.randf() < data.defense + DODGE_BONUS
 	_hunt_beats = beats
+	var storm := state.storm_beats if state.storm_owner == rival.index else 0
+	if storm != _storm_beats and storm % 2:
+		_dodges_rain = random.randf() < data.defense + DODGE_BONUS
+	_storm_beats = storm
 	if not SpecialMove.is_active(me):
 		_charge_goal = 0
 
@@ -86,6 +97,41 @@ func wants_to_jump_gust(state: FightState, me: FighterState) -> bool:
 			var distance := (me.x - gust.x) * gust.side
 			return gust.y == me.y and distance > GUST_NEAR and distance < GUST_FAR
 	)
+
+
+## Returns the direction in which it leaves the cloud of acid, if it is not under a roof, or 0.
+func get_rain_side(state: FightState, me: FighterState, stage: StageData) -> int:
+	if not _storm_beats or not _dodges_rain:
+		return 0
+	var distance := me.x - state.storm_x
+	if absi(distance) > RAIN_DISTANCE:
+		return 0
+	if stage.has_roof(me.x, me.y - FightSimulation.BODY_HEIGHT):
+		return 0
+	var side := 1 if distance >= 0 else -1
+	var beside := state.storm_x + side * RAIN_DISTANCE
+	return side if beside == stage.clamp_x(beside) else -side
+
+
+## Whether a wave is about to reach it over its floor.
+func wants_to_jump_wave(me: FighterState, rival: FighterState) -> bool:
+	var water := rival.water
+	if not _blocks_ball or not me.on_floor or not water.wave_speed or water.wave_y != me.y:
+		return false
+	var distance := (me.x - water.wave_x) * signi(water.wave_speed)
+	return distance > 0 and distance < WAVE_DISTANCE
+
+
+## Returns the key of the water to use now, if any. The wave is for who is close.
+func choose_water(me: FighterState, rival: FighterState, water: WaterData) -> SpecialMove.Hand:
+	var gap := absi(rival.x - me.x)
+	var is_level := absi(rival.y - me.y) < BALL_FLOOR_GAP
+	if not is_level or not me.on_floor or Burrow.is_hidden(rival):
+		return SpecialMove.Hand.NONE
+	if gap > water.bubble_distance * PX:
+		return SpecialMove.Hand.NONE
+	var key := WaterMove.WAVE_KEY if gap < WAVE_GAP else WaterMove.BUBBLE_KEY
+	return key if WaterMove.can_start(me, key, water) else SpecialMove.Hand.NONE
 
 
 ## Returns the direction in which it leaves a whirl or the shadow of a hunter, or 0.
@@ -162,6 +208,10 @@ func _get_thrown(rival: FighterState) -> Array[Vector2i]:
 	for fan in rival.fans:
 		if fan.status == FanState.Status.FLYING:
 			thrown.append(Vector2i(fan.x, fan.speed))
+	if rival.water.bubble_speed:
+		thrown.append(Vector2i(rival.water.bubble_x, rival.water.bubble_speed))
+	if rival.water.wave_speed:
+		thrown.append(Vector2i(rival.water.wave_x, rival.water.wave_speed))
 	if rival.wind.gust_speed:
 		thrown.append(Vector2i(rival.wind.gust_x, rival.wind.gust_speed))
 	return thrown

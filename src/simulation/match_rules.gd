@@ -114,3 +114,4 @@ func _start_round(state: FightState) -> void:
 	state.clash = ClashState.new()
 	FloorFlames.stop(state)
 	PetalDance.stop(state)
+	AcidStorm.stop(state)

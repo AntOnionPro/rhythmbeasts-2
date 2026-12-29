@@ -10,6 +10,9 @@ const GESTURE_WAIT := Vector2(3.5, 8.0)
 const BLINK_WAIT := Vector2(1.5, 5.0)
 const BLINK_TIME := 0.12
 
+var _character: CharacterData
+var _is_alternate := false
+var _outline := Color.TRANSPARENT
 var _distance := 0.0
 var _still_time := 0.0
 var _gesture_at := GESTURE_WAIT.y
@@ -21,6 +24,7 @@ var _blink_in := BLINK_WAIT.y
 
 func _ready() -> void:
 	_choose_gesture()
+	Settings.graphics_changed.connect(_show_look)
 
 
 ## [param moved] is how far it went in the last step, in pixels.
@@ -42,12 +46,30 @@ func show_state(fighter: FighterState, attack: AttackData, moved: float, beat: f
 
 func set_flash(color: Color) -> void:
 	var strength := FLASH_STRENGTH * Settings.get_flash_strength() if color.a else 0.0
-	(_sprite.material as ShaderMaterial).set_shader_parameter("flash", Color(color, strength))
+	for sprite in _get_bodies():
+		(sprite.material as ShaderMaterial).set_shader_parameter("flash", Color(color, strength))
 
 
-## Uses other colors, to tell apart two fighters that are the same.
-func set_alternate(is_alternate: bool) -> void:
-	(_sprite.material as ShaderMaterial).set_shader_parameter("alternate", is_alternate)
+## [param is_alternate] is to tell apart two fighters that are the same, and [param outline]
+## the color of the player, for who wants to see it around the fighter.
+func set_look(character: CharacterData, is_alternate: bool, outline: Color) -> void:
+	_character = character
+	_is_alternate = is_alternate
+	_outline = outline
+	_show_look()
+
+
+## The sprites that have the shape of the fighter. The first one is its body.
+func _get_bodies() -> Array[Sprite2D]:
+	return [_sprite]
+
+
+func _show_look() -> void:
+	if not _character:
+		return
+	for sprite in _get_bodies():
+		FighterLook.dress(sprite, _character, _is_alternate)
+	FighterLook.show_outline(_sprite, _outline)
 
 
 ## Returns the frame of a move that is only of this character, or -1.

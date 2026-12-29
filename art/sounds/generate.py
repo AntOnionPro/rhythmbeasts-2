@@ -201,6 +201,39 @@ SOUNDS = {
         (swell(square(sweep(2300, 1350, 0.26, 2), 0.3), 0.15), 0.35, 0),
         (swell(noise(sweep(9000, 1800, 0.3)), 0.5), 1.0, 0),
     ),
+    # La Tortuga: suelta el agua, pega con ella, cae al mar y llama a la tormenta.
+    "water_throw": lambda: mix(
+        (swell(noise(sweep(700, 3800, 0.34)), 0.35), 0.8, 0),
+        *[
+            (fade(sine(sweep(f, f * 2.3, 0.08)), 24), 0.6, at)
+            for f, at in [(320, 0.02), (430, 0.09), (560, 0.15), (720, 0.2)]
+        ],
+    ),
+    "water_hit": lambda: mix(
+        (fade(noise(sweep(5200, 900, 0.26)), 14), 1.0, 0),
+        (fade(triangle(sweep(300, 70, 0.2, 3)), 14), 1.0, 0),
+        *[(fade(sine(sweep(f, f * 1.8, 0.07)), 26), 0.35, at) for f, at in [(620, 0.08), (840, 0.14)]],
+    ),
+    "splash": lambda: mix(
+        (fade(noise(sweep(3600, 700, 0.42)), 9), 1.0, 0),
+        (swell(noise(sweep(1200, 4200, 0.3)), 0.2), 0.4, 0.08),
+        *[
+            (fade(sine(sweep(f, f * 2.0, 0.09)), 22), 0.4, at)
+            for f, at in [(240, 0.06), (380, 0.16), (300, 0.25)]
+        ],
+    ),
+    "acid_rain": lambda: mix(
+        (swell(noise(sweep(7500, 5200, 0.5)), 0.25), 0.7, 0),
+        *[
+            (fade(square(sweep(f, f * 0.5, 0.05), 0.3), 40), 0.3, at)
+            for f, at in [(1500, 0.05), (1150, 0.12), (1750, 0.18), (1300, 0.26), (1600, 0.33)]
+        ],
+    ),
+    "storm": lambda: mix(
+        (fade(noise(sweep(9000, 260, 1.1, 3)), 3.4), 1.0, 0),
+        (fade(triangle(sweep(120, 34, 1.1, 2)), 2.8), 1.0, 0.03),
+        (fade(noise(sweep(2600, 300, 0.7, 2)), 5), 0.6, 0.22),
+    ),
     "guard_break": lambda: mix(
         (fade(square(sweep(1100, 90, 0.45, 2), 0.25), 6), 0.6, 0),
         (fade(noise(sweep(11000, 1200, 0.5, 2)), 8), 0.9, 0),

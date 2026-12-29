@@ -87,12 +87,12 @@ func test_the_stamps_do_not_overlap_and_are_inside_the_page() -> void:
 func test_it_only_tells_about_the_unlocked_ones() -> void:
 	assert_false(_sheet.is_unlocked())
 	assert_eq(_get_text("%StampName"), AlbumScreen.UNKNOWN)
-	assert_eq(_get_text("%Total"), "0/15")
+	assert_eq(_get_text("%Total"), "0/18")
 	Progress.unlock(WOLF.stamp)
 	_open()
 	assert_true(_sheet.is_unlocked())
 	assert_eq(_get_text("%StampName"), "LOBO")
-	assert_eq(_get_text("%Total"), "1/15")
+	assert_eq(_get_text("%Total"), "1/18")
 
 
 func test_the_places_without_a_stamp_can_be_visited() -> void:

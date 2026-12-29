@@ -6,10 +6,11 @@
 [ext_resource type="Resource" path="res://data/album/combo/oink.tres" id="oink"]
 [ext_resource type="Resource" path="res://data/album/combo/petals.tres" id="petals"]
 [ext_resource type="Resource" path="res://data/album/combo/hunt.tres" id="hunt"]
+[ext_resource type="Resource" path="res://data/album/combo/acid_storm.tres" id="acid_storm"]
 
 [resource]
 script = ExtResource("1_section")
 title = "COMBOS"
 layout = 0
 slots = 12
-stamps = Array[ExtResource("2_stamp")]([ExtResource("eruption"), ExtResource("oink"), ExtResource("petals"), ExtResource("hunt")])
+stamps = Array[ExtResource("2_stamp")]([ExtResource("eruption"), ExtResource("oink"), ExtResource("petals"), ExtResource("hunt"), ExtResource("acid_storm")])

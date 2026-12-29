@@ -12,10 +12,12 @@
 [ext_resource type="Resource" path="res://data/characters/panda.tres" id="c_panda"]
 [ext_resource type="Resource" path="res://data/characters/pig.tres" id="c_pig"]
 [ext_resource type="Resource" path="res://data/characters/eagle.tres" id="c_eagle"]
+[ext_resource type="Resource" path="res://data/characters/turtle.tres" id="c_turtle"]
 [ext_resource type="Resource" path="res://data/stages/lava.tres" id="s_lava"]
 [ext_resource type="Resource" path="res://data/stages/cherry.tres" id="s_cherry"]
 [ext_resource type="Resource" path="res://data/stages/farm.tres" id="s_farm"]
 [ext_resource type="Resource" path="res://data/stages/sky.tres" id="s_sky"]
+[ext_resource type="Resource" path="res://data/stages/beach.tres" id="s_beach"]
 [ext_resource type="Texture2D" path="res://assets/select/hall.png" id="t_hall"]
 [ext_resource type="Texture2D" path="res://assets/select/portraits.png" id="t_portraits"]
 [ext_resource type="Texture2D" path="res://assets/select/unknown.png" id="t_unknown"]
@@ -27,6 +29,7 @@
 [ext_resource type="Texture2D" path="res://assets/select/stages.png" id="t_stages"]
 [ext_resource type="Shader" path="res://src/ui/golden_text.gdshader" id="golden_shader"]
 [ext_resource type="Script" path="res://src/ui/select/difficulty_picker.gd" id="difficulty"]
+[ext_resource type="Script" path="res://src/ui/select/select_styles.gd" id="styles"]
 
 [sub_resource type="ShaderMaterial" id="golden"]
 shader = ExtResource("golden_shader")
@@ -47,8 +50,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("screen")
 song = ExtResource("song")
-characters = Array[ExtResource("character")]([ExtResource("c_wolf"), ExtResource("c_panda"), ExtResource("c_pig"), ExtResource("c_eagle")])
-stages = Array[ExtResource("stage")]([ExtResource("s_lava"), ExtResource("s_cherry"), ExtResource("s_farm"), ExtResource("s_sky")])
+characters = Array[ExtResource("character")]([ExtResource("c_wolf"), ExtResource("c_panda"), ExtResource("c_pig"), ExtResource("c_eagle"), ExtResource("c_turtle")])
+stages = Array[ExtResource("stage")]([ExtResource("s_lava"), ExtResource("s_cherry"), ExtResource("s_farm"), ExtResource("s_sky"), ExtResource("s_beach")])
 
 [node name="CharactersPanel" type="Control" parent="."]
 unique_name_in_owner = true
@@ -70,11 +73,16 @@ mouse_filter = 2
 texture = ExtResource("t_hall")
 expand_mode = 1
 
+[node name="Styles" type="Node2D" parent="CharactersPanel"]
+unique_name_in_owner = true
+script = ExtResource("styles")
+
 [node name="PlayerFigure" type="Node2D" parent="CharactersPanel"]
 unique_name_in_owner = true
 position = Vector2(330, 954)
 script = ExtResource("figure")
 facing = 1
+outline = Color(1, 0.353, 0.29, 1)
 unknown = ExtResource("t_unknown")
 random = ExtResource("t_random")
 
@@ -105,6 +113,7 @@ unique_name_in_owner = true
 position = Vector2(1590, 954)
 script = ExtResource("figure")
 facing = -1
+outline = Color(0.361, 0.706, 0.918, 1)
 unknown = ExtResource("t_unknown")
 random = ExtResource("t_random")
 
@@ -216,12 +225,13 @@ expand_mode = 1
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 540
-offset_top = 786
+offset_top = 799
 offset_right = 1380
-offset_bottom = 942
+offset_bottom = 929
 mouse_filter = 0
 script = ExtResource("row")
 atlas = ExtResource("t_portraits")
+picture_scale = 2.5
 gap = 12.0
 
 [node name="Info" type="Control" parent="CharactersPanel"]
@@ -476,7 +486,8 @@ mouse_filter = 0
 script = ExtResource("row")
 atlas = ExtResource("t_stages")
 picture_size = Vector2(112, 63)
-gap = 24.0
+picture_scale = 2.5
+gap = 18.0
 
 [node name="Bars" type="Control" parent="."]
 unique_name_in_owner = true

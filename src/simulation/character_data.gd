@@ -16,6 +16,8 @@ extends Resource
 @export var can_burrow := false
 ## Whether it jumps again in the air and falls slowly, but without attacking. See [Flight].
 @export var can_fly := false
+## Whether it is very fast in the water. See [Swim].
+@export var can_swim := false
 ## Move that spends the bar. It may be empty.
 @export var special: SpecialData
 ## Art of the fighter, that must be a [FighterSkin].
@@ -24,6 +26,17 @@ extends Resource
 @export var effects: PackedScene
 ## Face shown during the fight.
 @export var portrait: Texture2D
+
+@export_group("Style")
+## How it is drawn, and what it paints on the stage. It is an [enum ArtStyle.Kind], but the
+## simulation does not know how anything is drawn.
+@export_enum("Pixel", "Watercolor", "Flat", "Jelly") var art_style := 0
+## What it splashes when moving and hitting.
+@export var drop_colors: PackedColorArray = []
+## Main colors of its painted art and the ones that they have if both fighters are the same. The
+## pixel art has its own in its shader.
+@export var painted_colors: PackedColorArray = []
+@export var alternate_colors: PackedColorArray = []
 
 @export_group("Comic")
 ## Its hit, being hit and winning, one after the other.

@@ -56,6 +56,15 @@ var hunt_owner := NOBODY
 var hunt_damage := 0
 var hunt_steps := 0
 var hunt_has_hit := false
+## Beats left of the storm of acid, or 0, who does it, where its cloud is, steps since it appeared
+## and steps since the last rain started, or 0. See [AcidStorm].
+var storm_beats := 0
+var storm_owner := NOBODY
+var storm_damage := 0
+var storm_x := 0
+var storm_steps := 0
+var rain_steps := 0
+var rain_has_hit := false
 var clash := ClashState.new()
 ## The same seed always gives the same luck.
 var random_seed := 1
@@ -107,6 +116,13 @@ func copy() -> FightState:
 	other.hunt_damage = hunt_damage
 	other.hunt_steps = hunt_steps
 	other.hunt_has_hit = hunt_has_hit
+	other.storm_beats = storm_beats
+	other.storm_owner = storm_owner
+	other.storm_damage = storm_damage
+	other.storm_x = storm_x
+	other.storm_steps = storm_steps
+	other.rain_steps = rain_steps
+	other.rain_has_hit = rain_has_hit
 	other.clash = clash.copy()
 	other.random_seed = random_seed
 	for fighter in fighters:
@@ -127,6 +143,8 @@ func to_array() -> Array:
 	values.append_array([dance_beats, dance_owner, dance_damage])
 	values.append(gusts.map(func(gust: PetalGust) -> Array: return gust.to_array()))
 	values.append_array([hunt_beats, hunt_owner, hunt_damage, hunt_steps, hunt_has_hit])
+	values.append_array([storm_beats, storm_owner, storm_damage, storm_x, storm_steps])
+	values.append_array([rain_steps, rain_has_hit])
 	values.append(clash.to_array())
 	for fighter in fighters:
 		values.append(fighter.to_array())
