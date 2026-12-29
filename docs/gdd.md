@@ -416,6 +416,19 @@ Una especie depredadora se conoce por querer invadir y gobernar poblaciones pres
 
 Cada especie busca únicamente su permanencia, dependiendo el personaje elegido para arrancar el modo historia, siempre creerá ser el personaje “bueno” y verá a las demás especies como los villanos.
 
+**Introducción:** de la oscuridad al universo, la Tierra, un vuelo sobre océano, hielo, desierto, sabana y volcanes, y el nombre del juego en medio de una tormenta. Desde ahí la cámara baja hasta el mapa, y el nombre se queda arriba. El espacio va en silencio; con la Tierra empieza "When All Started", y el mapa tiene su propia música. Un narrador cuenta por qué se separaron las especies. Dura unos 49 segundos y se puede saltar.
+
+**Mapa:** 12 tierras separadas por ríos y un lago. Al pasar por un pueblo se lee su frase. Por ahora elegirlo no hace nada.
+
+| Tierra | Paisaje | Estado |
+|---|---|---|
+| Atenas | Montañas nevadas y templos | Se puede elegir |
+| Nohara | Cerezos y bambú | Se puede elegir |
+| Corn Valley | Granjas | Se puede elegir |
+| Catania | Lava y ruinas | Se puede elegir |
+| Parque central | Colina con un fénix de piedra y una espada | Solo se mira |
+| Selva, desierto, cristales, pantano, bosque de otoño, playa y ciudad de robots | — | Bloqueadas |
+
 **Ideas futuras para extender la historia:**
 
 Más especies animales como changos en su escenario selvático, se columpian.
@@ -431,6 +444,8 @@ Logo de BlackFlow → Menú. Solo al abrir el juego, dura 3 segundos y se salta 
 Menú → Combate 1vs1 → Musical o Libre → Elegir peleador → Elegir rival → Elegir escenario → Combate → Resultados
 
 Menú → Combate 1vs1 → Práctica → la misma elección → Práctica
+
+Menú → Historia → Introducción → Mapa → Menú
 
 Menú → Álbum → Menú
 

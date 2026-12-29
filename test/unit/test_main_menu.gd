@@ -11,7 +11,9 @@ const TEXTS: Array[String] = [
 	"CONFIGURACIÓN",
 	"SALIR",
 ]
-const AVAILABLE: Array[String] = ["COMBATE 1VS1", "CÓMO JUGAR", "ÁLBUM", "CONFIGURACIÓN", "SALIR"]
+const AVAILABLE: Array[String] = [
+	"COMBATE 1VS1", "CÓMO JUGAR", "HISTORIA", "ÁLBUM", "CONFIGURACIÓN", "SALIR"
+]
 const MODES: Array[String] = ["MUSICAL", "LIBRE", "PRÁCTICA"]
 const ANIMATION_WAIT := MenuOption.ANIMATION_TIME + 0.1
 

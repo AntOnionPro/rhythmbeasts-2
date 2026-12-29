@@ -1,0 +1,5 @@
+// La Tierra desenrollada (1024x512). El juego la dobla en una esfera.
+function sph(x,y,f,s,o){var a=x/W*Math.PI*2,l=(y/H-.5)*Math.PI,X=Math.cos(a)*Math.cos(l),Y=Math.sin(a)*Math.cos(l),Z=Math.sin(l);return (fbm(X*f+20,Y*f+Z*f*.7+20,s,o)+fbm(Y*f+40,Z*f-X*f*.6+40,s+5,o))/2}
+draw('tierra',function(b){var sea=pal('0c2454 103470 184c90 2870b0 48a0cc'),low=pal('205c34 34803c 58a048 8cbc58'),dry=pal('a87c3c cca454 e8cc80'),ice=pal('b8d4e8 e0f0f8 ffffff'),rock=pal('5c4c44 846c58 b09c84');for(var y=0;y<H;y+=2)for(var x=0;x<W;x+=2){var e=sph(x,y,2.1,3,5),lat=Math.abs(y/H-.5)*2,d=sph(x,y,3.4,11,3),c;if(lat+(e-.5)*.7>.86)c=ton(ice,.5+(sph(x,y,14,20,2)-.5)*2);else if(e<.505)c=ton(sea,.1+(e-.36)/.145*.8+(sph(x,y,18,22,2)-.5)*.3);else{var h=e-.505,t=.5+(sph(x,y,16,24,2)-.5)*2;c=h>.09?ton(h>.115?ice:rock,t):Math.abs(lat-.27)<.13&&d>.47||d>.57?ton(dry,t):ton(low,t-.0+(lat>.6?-.3:0))}b.rect(x,y,2,2,c)}});
+draw('nubes',function(b){for(var y=0;y<H;y+=2)for(var x=0;x<W;x+=2){var lat=(y/H-.5)*6,n=sph(x+Math.sin(lat*2)*60,y,3.6,41,5)+Math.cos(lat*3.2)*.03;if(n>.535)b.rect(x,y,2,2,hex(n>.58?'ffffff':n>.555?'e4f0fc':'b8d0ec'))}});
+spr.saveAs(OUT,true);console.log('listo');
