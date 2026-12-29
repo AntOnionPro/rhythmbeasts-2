@@ -52,10 +52,16 @@ func test_everything_that_unlocks_has_its_stamp() -> void:
 	for section in _album.sections:
 		for stamp in section.stamps:
 			ids.append(stamp.id)
+	var fight_songs: Array[SongData] = []
+	for file in DirAccess.get_files_at("res://data/stages"):
+		fight_songs.append((load("res://data/stages".path_join(file)) as StageData).song)
 	var found := 0
 	for folder: String in ["characters", "stages", "songs", "patterns"]:
 		for file in DirAccess.get_files_at("res://data/%s" % folder):
 			var data: Resource = load("res://data/%s/%s" % [folder, file])
+			if data is SongData and not data.stamp:
+				assert_does_not_have(fight_songs, data, "%s is heard in a fight" % file)
+				continue
 			assert_has(ids, data.get(&"stamp"), file)
 			found += 1
 	assert_eq(found, ids.size())
