@@ -33,10 +33,11 @@ var _attack: AttackData
 var _flash_color := Color.TRANSPARENT
 
 
-func set_character(character: CharacterData, is_alternate: bool) -> void:
+## [param outline] is for who wants to see the color of the player around it.
+func set_character(character: CharacterData, is_alternate: bool, outline: Color) -> void:
 	skin = character.skin.instantiate()
 	add_child(skin)
-	skin.set_alternate(is_alternate)
+	skin.set_look(character, is_alternate, outline)
 
 
 ## Places the box between two states, since the screen may be faster than the simulation.

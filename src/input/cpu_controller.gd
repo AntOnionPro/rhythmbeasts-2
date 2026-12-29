@@ -5,6 +5,8 @@ extends Node
 
 enum Plan { WAIT, ATTACK, BLOCK, RETREAT, JUMP, SPECIAL }
 
+## Steps after which who cannot swim wants to leave the water.
+const WET_STEPS := 180
 const RUN_GAP := 400 * FightSimulation.UNITS_PER_PIXEL
 const HEAVY_ATTACK_CHANCE := 0.4
 const JUMP_CHANCE := 0.15
@@ -49,8 +51,12 @@ const LAVA_MARGIN := 60 * FightSimulation.UNITS_PER_PIXEL
 ## Whether the clashes follow the beat.
 @export var is_musical := true
 
+## Whether its fighter is fast in the water, so that it stays there.
+var can_swim := false
 var random := RandomNumberGenerator.new()
 
+## Steps that it has been in the water since the last time it left it.
+var _wet_steps := 0
 var _reflexes := CpuReflexes.new()
 var _clash := CpuClash.new()
 var _plan := Plan.WAIT
@@ -116,18 +122,41 @@ func take_command(state: FightState) -> FighterCommand:
 		command.block = true
 		command.attack = 0
 	var escape := _reflexes.get_escape_side(me, rival, stage)
+	if not escape:
+		escape = _reflexes.get_rain_side(state, me, stage)
 	if escape:
 		command.move = escape
 		command.block = false
 		command.attack = 0
 	if can_fly and _reflexes.wants_to_fly(me, rival):
 		command.jump = true
-	if _reflexes.wants_to_jump_gust(state, me):
+	_wet_steps = 0 if me.on_floor and not me.is_in_water else _wet_steps + int(me.is_in_water)
+	if me.is_in_water or _is_tired():
+		_swim(command, me, rival)
+	if _reflexes.wants_to_jump_gust(state, me) or _reflexes.wants_to_jump_wave(me, rival):
 		command.block = false
 		command.jump = true
 	if is_new_beat and can_burrow and Burrow.can_start(state, me, stage):
 		command.drop = command.drop or _reflexes.wants_to_burrow(state, me, rival)
 	return command
+
+
+## It lasts until it is on another floor, so that it does not fall again.
+func _is_tired() -> bool:
+	return not can_swim and _wet_steps > WET_STEPS
+
+
+## It leaves the water to follow the rival. Who cannot swim also does it after some time.
+func _swim(command: FighterCommand, me: FighterState, rival: FighterState) -> void:
+	var is_tired := _is_tired()
+	if not is_tired and (rival.is_in_water or me.y - rival.y < FLOOR_GAP):
+		return
+	command.jump = me.is_in_water and me.velocity_y >= 0
+	command.block = false
+	@warning_ignore("integer_division")
+	var middle := (stage.water.position.x + stage.water.end.x) / 2 * FightSimulation.UNITS_PER_PIXEL
+	var is_right := me.x > middle if is_tired else rival.x > me.x
+	command.move = 1 if is_right else -1
 
 
 func _take_clash_command() -> FighterCommand:
@@ -142,15 +171,25 @@ func _take_clash_command() -> FighterCommand:
 
 func _start_special(command: FighterCommand, me: FighterState, rival: FighterState) -> void:
 	var fireball := special as FireballData
-	var fans := special as FanData
-	if special is WindData:
-		command.special = _reflexes.choose_wind(me, rival, special as WindData)
-	elif fans:
-		command.special = _reflexes.choose_fan(me, rival, fans)
+	if _has_thrown_keys():
+		command.special = _choose_key(me, rival)
 	elif fireball:
 		command.charge = _reflexes.can_throw(me, rival, fireball)
 	elif _can_scratch(me, rival, special.reach):
 		command.special = SpecialMove.Hand.FIRST
+
+
+## Whether each key of its special move throws a thing.
+func _has_thrown_keys() -> bool:
+	return special is FanData or special is WindData or special is WaterData
+
+
+func _choose_key(me: FighterState, rival: FighterState) -> SpecialMove.Hand:
+	if special is WindData:
+		return _reflexes.choose_wind(me, rival, special as WindData)
+	if special is WaterData:
+		return _reflexes.choose_water(me, rival, special as WaterData)
+	return _reflexes.choose_fan(me, rival, special as FanData)
 
 
 ## Decides with the rival a bit farther than its claws reach, since it gets closer meanwhile.
@@ -158,12 +197,8 @@ func _wants_special(me: FighterState, rival: FighterState) -> bool:
 	if not special or me.status == FighterState.Status.HIT:
 		return false
 	var fireball := special as FireballData
-	var fans := special as FanData
-	if special is WindData:
-		if not _reflexes.choose_wind(me, rival, special as WindData):
-			return false
-	elif fans:
-		if not _reflexes.choose_fan(me, rival, fans):
+	if _has_thrown_keys():
+		if not _choose_key(me, rival):
 			return false
 	elif fireball:
 		if not _reflexes.can_throw(me, rival, fireball):
@@ -181,7 +216,7 @@ func _can_scratch(me: FighterState, rival: FighterState, reach: int) -> bool:
 ## Presses the other key at its own speed. It does not waste the bar on the air nor on a guard.
 func _continue_special(me: FighterState, rival: FighterState) -> FighterCommand:
 	var command := FighterCommand.new()
-	if special is FanData or special is WindData:
+	if _has_thrown_keys():
 		return command
 	var fireball := special as FireballData
 	if fireball:
@@ -217,6 +252,9 @@ func _choose_plan(me: FighterState, rival: FighterState) -> void:
 
 
 func _can_throw(me: FighterState) -> bool:
+	var water := special as WaterData
+	if water:
+		return WaterMove.can_start(me, WaterMove.BUBBLE_KEY, water)
 	var wind := special as WindData
 	if wind:
 		return WindMove.can_start(me, WindMove.STUN_KEY, wind)

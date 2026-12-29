@@ -48,7 +48,7 @@ func test_chooses_fighter_rival_and_stage() -> void:
 func test_what_is_locked_cannot_be_chosen() -> void:
 	# Now all of them can be chosen, so one is locked for this.
 	_screen._character_slots[EAGLE] = CharacterData.new()
-	for i in range(1, 5):
+	for i in range(1, 6):
 		_press("ui_right")
 		if i != EAGLE:
 			continue
@@ -67,7 +67,7 @@ func test_each_player_can_choose_a_different_fighter() -> void:
 	assert_eq(_screen.get_node("%PlayerName").text, "CERDO")
 	_press("ui_accept")
 	assert_eq(MatchSetup.player.title, "CERDO")
-	for i in 5:
+	for i in 6:
 		if _screen.get_node("%RivalName").text != "LOBO":
 			_press("ui_right")
 	_press("ui_accept")
@@ -105,7 +105,7 @@ func test_the_mouse_chooses() -> void:
 
 func test_the_random_one_is_in_the_middle_and_chooses() -> void:
 	for slots: Array in [_screen._character_slots, _screen._stage_slots]:
-		assert_eq(slots.size(), 5)
+		assert_eq(slots.size(), 6)
 		assert_null(slots[RANDOM])
 	_press("ui_right")
 	_press("ui_right")

@@ -6,10 +6,11 @@
 [ext_resource type="Resource" path="res://data/album/character/pig.tres" id="pig"]
 [ext_resource type="Resource" path="res://data/album/character/panda.tres" id="panda"]
 [ext_resource type="Resource" path="res://data/album/character/eagle.tres" id="eagle"]
+[ext_resource type="Resource" path="res://data/album/character/turtle.tres" id="turtle"]
 
 [resource]
 script = ExtResource("1_section")
 title = "PERSONAJES"
 layout = 0
 slots = 12
-stamps = Array[ExtResource("2_stamp")]([ExtResource("wolf"), ExtResource("pig"), ExtResource("panda"), ExtResource("eagle")])
+stamps = Array[ExtResource("2_stamp")]([ExtResource("wolf"), ExtResource("pig"), ExtResource("panda"), ExtResource("eagle"), ExtResource("turtle")])

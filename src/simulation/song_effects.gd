@@ -19,6 +19,10 @@ static func complete(state: FightState, hit: FightEvent, stage: StageData) -> Fi
 			HitEffects.end_attack(attacker, FighterState.Status.HUNTING)
 			SkyHunt.start(state, hit.fighter, hit.pattern.bonus_damage)
 			_sound_drum(state, hit.fighter)
+		SongPattern.Effect.STORM:
+			HitEffects.end_attack(attacker, FighterState.Status.CASTING)
+			attacker.status_steps = AcidStorm.CAST_STEPS
+			AcidStorm.start(state, hit.fighter, hit.pattern.bonus_damage)
 		_:
 			HitEffects.end_attack(attacker, FighterState.Status.CASTING)
 			attacker.status_steps = FloorFlames.CAST_STEPS
@@ -30,6 +34,7 @@ static func complete(state: FightState, hit: FightEvent, stage: StageData) -> Fi
 ## Must be called when the beat changes.
 static func advance_beat(state: FightState, stage: StageData, events: Array[FightEvent]) -> void:
 	SkyHunt.advance_beat(state)
+	AcidStorm.advance_beat(state)
 	if not PetalDance.advance_beat(state, stage):
 		return
 	_sound_drum(state, state.dance_owner)
@@ -41,12 +46,14 @@ static func resolve(state: FightState, stage: StageData, events: Array[FightEven
 	_resolve_flames(state, stage, events)
 	_resolve_gusts(state, stage, events)
 	_resolve_hunt(state, stage, events)
+	_resolve_storm(state, stage, events)
 
 
 static func stop(state: FightState, stage: StageData) -> void:
 	FloorFlames.stop(state)
 	PetalDance.stop(state)
 	SkyHunt.stop(state, stage)
+	AcidStorm.stop(state)
 
 
 ## The drum sounds alone, without its wave pushing anybody.
@@ -108,6 +115,17 @@ static func _resolve_hunt(state: FightState, stage: StageData, events: Array[Fig
 		return
 	var event := FightEvent.new(FightEvent.Type.HUNT, owner)
 	_hurt(victim, event, state.hunt_damage, SkyHunt.STUN_STEPS)
+	events.append(event)
+
+
+static func _resolve_storm(state: FightState, stage: StageData, events: Array[FightEvent]) -> void:
+	if state.storm_owner == FightState.NOBODY:
+		return
+	var victim := state.fighters[1 - state.storm_owner]
+	var event := FightEvent.new(FightEvent.Type.ACID, state.storm_owner)
+	if not AcidStorm.advance(state, stage, _get_body(victim)):
+		return
+	_hurt(victim, event, state.storm_damage, AcidStorm.STUN_STEPS)
 	events.append(event)
 
 

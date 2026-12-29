@@ -19,6 +19,8 @@ const FEET_MARGIN := 25 * UNITS_PER_PIXEL
 
 ## Difference of height between two floors that is climbed by walking.
 const STEP_HEIGHT := 40 * UNITS_PER_PIXEL
+## The most that the main floor can go down in a step without leaving it.
+const SLOPE_HEIGHT := 25 * UNITS_PER_PIXEL
 
 const WALK_SPEED := 720
 const MUD_SPEED := 360
@@ -72,6 +74,7 @@ var _specials: Array[SpecialData]
 var _block_delays: Array[int] = [0, 0]
 var _can_burrow: Array[bool] = [false, false]
 var _can_fly: Array[bool] = [false, false]
+var _can_swim: Array[bool] = [false, false]
 var _speed_percents: Array[int] = [100, 100]
 ## Combos of the song that each fighter can do.
 var _patterns: Array[Array] = [[] as Array[SongPattern], [] as Array[SongPattern]]
@@ -103,6 +106,7 @@ func set_characters(characters: Array[CharacterData]) -> void:
 		_block_delays[i] = characters[i].block_delay_steps
 		_can_burrow[i] = characters[i].can_burrow
 		_can_fly[i] = characters[i].can_fly
+		_can_swim[i] = characters[i].can_swim
 		_speed_percents[i] = characters[i].speed_percent
 		if characters[i].attacks:
 			_attacks[i] = characters[i].attacks
@@ -122,7 +126,7 @@ static func create_state(stage := StageData.new()) -> FightState:
 			distance = stage.start_distance * UNITS_PER_PIXEL
 		@warning_ignore("integer_division")
 		fighter.x = width / 2 + side * distance
-		fighter.y = stage.floor_y * UNITS_PER_PIXEL
+		fighter.y = stage.get_bed_y(fighter.x)
 		fighter.facing = -side
 		state.fighters.append(fighter)
 	return state
@@ -214,6 +218,8 @@ func advance(
 	for i in state.fighters.size():
 		if _get_wind(state.fighters[i]):
 			WindMove.resolve(state, i, _get_wind(state.fighters[i]), _stage, events)
+		if _get_water(state.fighters[i]):
+			WaterMove.resolve(state, i, _get_water(state.fighters[i]), _stage, events)
 	events.append_array(_rules.advance(state))
 	return events
 
@@ -312,6 +318,11 @@ func _get_wind(fighter: FighterState) -> WindData:
 	return _specials[fighter.index] as WindData
 
 
+## Returns null if its special move is not the water.
+func _get_water(fighter: FighterState) -> WaterData:
+	return _specials[fighter.index] as WaterData
+
+
 ## The end is the same in all of them.
 func _advance_special(fighter: FighterState) -> void:
 	if fighter.special_rest or _has_swipes(fighter.index):
@@ -361,6 +372,13 @@ func _command_special(state: FightState, fighter: FighterState, command: Fighter
 			if WindMove.can_start(fighter, command.special, wind):
 				WindMove.start(fighter, command.special)
 		WindMove.advance(fighter, state.fighters[1 - fighter.index], wind, _stage)
+		return
+	var water := _get_water(fighter)
+	if water:
+		if fighter.on_floor and _can_attack(fighter):
+			if WaterMove.can_start(fighter, command.special, water):
+				WaterMove.start(fighter, command.special)
+		WaterMove.advance(fighter, water, _stage)
 		return
 	var fans := _get_fans(fighter)
 	if fans:
@@ -418,7 +436,11 @@ func _apply_command(fighter: FighterState, command: FighterCommand) -> void:
 	if fighter.status == FighterState.Status.LIFTED:
 		WindMove.hold(fighter)
 		return
-	fighter.velocity_y += GRAVITY
+	fighter.is_in_water = Swim.is_in(fighter, _stage)
+	if fighter.is_in_water:
+		Swim.advance(fighter, command, _stage, _can_swim[fighter.index])
+	else:
+		fighter.velocity_y += GRAVITY
 	fighter.guard_wait = fighter.guard_wait + 1 if command.block else 0
 	if fighter.status == FighterState.Status.BLOCKING and not command.block:
 		fighter.status = FighterState.Status.FREE
@@ -426,9 +448,9 @@ func _apply_command(fighter: FighterState, command: FighterCommand) -> void:
 		if command.block and not fighter.guard_lock_steps:
 			if fighter.guard_wait >= _block_delays[fighter.index]:
 				fighter.status = FighterState.Status.BLOCKING
-		elif command.jump:
+		elif command.jump and not fighter.is_in_water:
 			fighter.velocity_y = -JUMP_SPEED
-	if _can_fly[fighter.index]:
+	if _can_fly[fighter.index] and not fighter.is_in_water:
 		Flight.advance(fighter, command, _stage)
 	if fighter.buffer_steps and _can_attack(fighter):
 		_start_attack(fighter)
@@ -643,6 +665,7 @@ func _stop_specials(state: FightState) -> void:
 		fighter.drag_speed = 0
 		fighter.ball_speed = 0
 		WindMove.calm(fighter.wind)
+		WaterMove.calm(fighter.water)
 		if fighter.status == FighterState.Status.DANCING:
 			fighter.status = FighterState.Status.FREE
 		for fan in fighter.fans:
@@ -657,6 +680,8 @@ func _stop_specials(state: FightState) -> void:
 			FanMove.stop(fighter, _get_fans(fighter))
 		elif _get_wind(fighter):
 			WindMove.stop(fighter, _get_wind(fighter))
+		elif _get_water(fighter):
+			WaterMove.stop(fighter, _get_water(fighter))
 		else:
 			SpecialMove.stop(fighter, _specials[fighter.index])
 
@@ -670,7 +695,8 @@ func _resolve_balls(fighters: Array[FighterState], events: Array[FightEvent]) ->
 			continue
 		var data := _get_fireball(owner)
 		owner.ball_x += owner.ball_speed
-		if owner.ball_x < 0 or owner.ball_x > _stage.width * UNITS_PER_PIXEL:
+		var is_out := owner.ball_x < 0 or owner.ball_x > _stage.width * UNITS_PER_PIXEL
+		if is_out or not _stage.is_open(_stage.clamp_x(owner.ball_x), owner.ball_y):
 			owner.ball_speed = 0
 		elif can_be_hit(victim):
 			if FireballMove.get_area(owner, data).intersects(get_body_rect(victim)):
@@ -873,6 +899,9 @@ func _get_speed(fighter: FighterState) -> int:
 
 ## Without counting how fast its character is.
 func _get_usual_speed(fighter: FighterState) -> int:
+	var is_free := fighter.status in [FighterState.Status.FREE, FighterState.Status.ATTACKING]
+	if is_free and fighter.is_in_water:
+		return Swim.SWIMMER_SPEED if _can_swim[fighter.index] else Swim.SPEED
 	match fighter.status:
 		FighterState.Status.FREE:
 			if fighter.on_floor and _stage.is_mud(fighter.x, fighter.y):
@@ -886,14 +915,20 @@ func _get_usual_speed(fighter: FighterState) -> int:
 func _get_move_y(fighter: FighterState, command: FighterCommand) -> int:
 	if fighter.status == FighterState.Status.KO:
 		return 0
+	var bed_y := _stage.get_bed_y(fighter.x)
 	if fighter.velocity_y < 0:
-		return fighter.velocity_y
+		# The floor can go up faster than it.
+		return mini(fighter.velocity_y, bed_y - fighter.y)
 	# To go down, the floor that is being stepped on stops counting.
 	var drops := command.drop and fighter.on_floor and fighter.status == FighterState.Status.FREE
 	if fighter.on_floor and not drops:
 		var step_y := _stage.get_step_y(fighter.x, fighter.y)
 		if step_y < fighter.y:
 			return step_y - fighter.y
+		# It does not leave the floor where it goes down.
+		var is_near := bed_y > fighter.y and bed_y - fighter.y <= SLOPE_HEIGHT
+		if is_near and _stage.get_floor_y(fighter.x, fighter.y) == bed_y:
+			return bed_y - fighter.y
 	var feet := fighter.y + 1 if drops else fighter.y
 	var closest := _stage.get_floor_y(fighter.x, feet)
 	return mini(fighter.y + fighter.velocity_y, closest) - fighter.y

@@ -17,6 +17,8 @@ const GUST_FRONT := 90.0
 @export var gust: Texture2D
 
 var _state: FightState
+## The one of its style.
+var _shown_gust: Texture2D
 var _index := 0
 var _weight := 0.0
 
@@ -33,10 +35,15 @@ func show_state(previous: FightState, current: FightState, index: int, weight: f
 	queue_redraw()
 
 
-## Uses other colors, so that each one knows which fans are theirs.
-func set_alternate(is_alternate: bool) -> void:
-	for sprite: Sprite2D in _fans:
-		(sprite.material as ShaderMaterial).set_shader_parameter("alternate", is_alternate)
+func _get_sprites() -> Array[Sprite2D]:
+	return _fans + _impacts
+
+
+func _show_look() -> void:
+	super()
+	var painted := ArtStyle.find(gust, ArtStyle.get_shown(_character.art_style as ArtStyle.Kind))
+	_shown_gust = painted if painted else gust
+	texture_filter = ArtStyle.get_filter(true) if painted else CanvasItem.TEXTURE_FILTER_NEAREST
 
 
 func _show_fan(i: int, before: FanState, fan: FanState) -> void:
@@ -48,7 +55,7 @@ func _show_fan(i: int, before: FanState, fan: FanState) -> void:
 	sprite.position = at / FightSimulation.UNITS_PER_PIXEL
 	if fan.status == FanState.Status.LANDED:
 		# Its lowest pixels touch the floor.
-		sprite.position.y -= sprite.texture.get_height() / 2.0 * StageView.PIXEL_SIZE
+		sprite.position.y -= sprite.texture.get_height() / 2.0 * sprite.scale.y
 		@warning_ignore("integer_division")
 		sprite.frame = LANDED_FRAME + fan.steps / SHINE_STEPS % 2
 	else:
@@ -69,10 +76,12 @@ func _draw() -> void:
 	var frame := _state.step / GUST_STEPS % GUST_FRAMES
 	@warning_ignore("integer_division")
 	var cell := Vector2(frame % GUST_COLUMNS, frame / GUST_COLUMNS)
-	var source := Rect2(cell * GUST_SIZE, GUST_SIZE)
+	var detail := float(_shown_gust.get_width()) / gust.get_width()
+	var source := Rect2(cell * GUST_SIZE * detail, GUST_SIZE * detail)
 	for wind in _state.gusts:
 		# It is drawn between the previous step and this one.
 		var x := float(wind.x - roundi(wind.side * PetalDance.SPEED * (1.0 - _weight)))
 		var front := Vector2(x, wind.y) / FightSimulation.UNITS_PER_PIXEL
 		draw_set_transform(front, 0.0, Vector2(wind.side, 1) * StageView.PIXEL_SIZE)
-		draw_texture_rect_region(gust, Rect2(Vector2(-GUST_FRONT, -GUST_SIZE.y), GUST_SIZE), source)
+		var area := Rect2(Vector2(-GUST_FRONT, -GUST_SIZE.y), GUST_SIZE)
+		draw_texture_rect_region(_shown_gust, area, source)

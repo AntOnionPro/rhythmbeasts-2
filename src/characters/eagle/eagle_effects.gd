@@ -37,6 +37,10 @@ func show_state(previous: FightState, current: FightState, index: int, weight: f
 	_show_shadow(previous, current, index, weight)
 
 
+func _get_sprites() -> Array[Sprite2D]:
+	return [_whirl, _gust, _dizzy, _shadow]
+
+
 ## It goes with who is in it.
 func _show_whirl(state: FightState, index: int, rival_x: float) -> void:
 	var blown := state.fighters[index].wind

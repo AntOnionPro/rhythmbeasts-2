@@ -15,6 +15,10 @@ const SPECIAL_TRAIL_ENDS: Array[int] = [2, 6, 9]
 @onready var _fists: Sprite2D = %Fists
 
 
+func _get_bodies() -> Array[Sprite2D]:
+	return [_sprite, _fists]
+
+
 func _get_own_frame(fighter: FighterState, _beat: float) -> int:
 	if fighter.status == FighterState.Status.SPECIAL:
 		return WolfFrames.get_special_frame(fighter)

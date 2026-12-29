@@ -146,6 +146,7 @@ Cada combo consiste en haber golpeado al ritmo de la música debida. No pide tec
 | Oinc infernal | Cerdo | Cerezos y Bambú, granja | ta-ta, (pausa) ta-ta, ta | beats 1, 1 y medio, 3, 3 y medio, 1 siguiente | Salen llamas de 3 pisos, uno a la vez y 2 segundos cada uno. Cada llama quita 25 |
 | Danza de pétalos | Panda | Cerezos y Bambú, cerezos | ta, ta, ta-ta-ta | beats 1, 2, 3, 3 y medio, 4 | El Panda baila y el tambor suena solo 3 veces, cada 2 beats. Cada vez, una ráfaga de pétalos cruza la pantalla y quita 25 |
 | Caza del alba | Águila | Rapid Response, cielo y montañas | ta, ta-ta, ta, ta | beats 1, 2, 2 y medio, 3, 4 | Suena la campana y el Águila sale volando de la pantalla. Su sombra sigue al rival y cae 3 veces con las garras, cada 2 beats. Cada vez quita 25 |
+| Tormenta ácida | Tortuga | Steel Resolve, playa | ta, ta, ta-ta-ta | beats 1, 2, 3, 3 y medio, 4 | Una nube sigue al rival y suelta 4 lluvias de ácido, una cada 2 beats. Cada una quita 20 |
 
 - Cada combo es de un solo personaje y de su escenario.
 - El rival puede cubrirse entre los golpes. Si bloquea uno, el combo no se completa.
@@ -153,7 +154,8 @@ Cada combo consiste en haber golpeado al ritmo de la música debida. No pide tec
 - **Llamas:** empiezan por el piso donde está el rival y siguen con otros dos. Medio segundo antes, cada piso suelta chispas. No se pueden bloquear, pero se esquivan saltando a otro piso. Cada piso quema una sola vez y no daña al Cerdo.
 - **Pétalos:** cada ráfaga sale del lado del Panda, a la altura del piso donde está el rival. No se bloquean, pero se esquivan saltando. Al empezar el baile, los abanicos vuelven a sus manos, y mientras baila los pétalos lo protegen de los golpes.
 - **Caza:** la sombra se detiene y se marca en rojo un beat antes de cada caída. No se bloquea ni se salta, pero se esquiva saliendo de la sombra. Mientras vuela, el Águila no recibe daño, y al final baja junto al rival.
-- La CPU todavía no los hace, pero intenta escapar de las llamas, saltar los pétalos y salir de la sombra.
+- **Tormenta:** la nube se detiene y marca dónde va a llover un beat antes de cada lluvia. No se bloquea, pero se esquiva saliendo de ahí o poniéndose debajo de un puente o una palmera. La Tortuga queda libre mientras llueve.
+- La CPU todavía no los hace, pero intenta escapar de las llamas, saltar los pétalos y salir de la sombra y de la nube.
 
 ### 4.5 Barra de ritmo y golpe especial
 
@@ -315,6 +317,23 @@ Dentro de la ventana el golpe cuenta a tiempo, fuera de ella no. Entre un beat y
 - **Ventaja de escenario:** solo en el de cielo, nubes y montañas, su segundo brinco sube 50% más y planea todavía más lento.
 - **Silueta, colores y rasgos:** gris con detalles en varios colores, estilo acuarela. Cuerpo atlético con pecho grande, patas muy cortas, alas grandes de una sola pieza y cola gris. Al estar quieta medita, y a veces se acomoda las plumas.
 
+#### Tortuga
+
+- **Personalidad:** Tranquila, terca.
+- **Estilo de juego:** Pelea de cerca y a distancia.
+- **Fortalezas:** es muy rápida en el agua.
+- **Debilidades:** en tierra es la más lenta, 15% menos.
+- **Identidad musical:** Dubstep, por ahora.
+- **Movimientos propios:** pega con agua y se mete en su caparazón.
+  - **Golpe 1, palma de agua:** 11 de daño, con más alcance que el del Lobo.
+  - **Golpe 2, giro en caparazón:** 15 de daño. Gira a ras del suelo y empuja al rival.
+  - **Nadar:** en el agua va más rápido que nadie corriendo, y sale de un solo salto desde el fondo.
+- **Golpe especial, agua:** o lanza una burbuja y k una ola. Cada una gasta media barra y se puede bloquear.
+  - **Burbuja:** lenta y a media altura. Quita 22 y lanza al rival hacia arriba.
+  - **Ola:** corre por el piso y también cruza el mar. Quita 15 y se lleva lejos al rival, pero se puede saltar.
+- **Ventaja de escenario:** la playa es el único con agua.
+- **Silueta, colores y rasgos:** verde con panza amarilla y caparazón café, estilo gomita: brillante y translúcida.
+
 ## 7. Escenarios
 
 ### 7.1 Ficha
@@ -345,6 +364,14 @@ Dentro de la ventana el golpe cuenta a tiempo, fuera de ella no. Entre un beat y
   - **Bambús doblados:** hay 2, y saltar desde ellos lleva más alto.
   - **Tambor:** golpearlo a ritmo empuja al rival, sin daño. Descansa 8 beats.
 - **Género:** Future Funk y Jpop.
+
+#### Playa
+
+- **Visual:** gomita
+- **Distribución:** arena a los lados, que baja poco a poco hacia el mar de en medio, y un puente roto arriba. Se sube por las palmeras bajas.
+- **Peligros o interacciones:** quien entra al agua va más lento. Sale caminando por la orilla o saltando varias veces. La Tortuga, de un salto. El agua no quita vida.
+- **Género:** Dubstep
+- **Canción:** Steel Resolve, hasta tener la suya.
 
 #### Granja
 
@@ -493,7 +520,13 @@ En la parte superior: cara, nombre, vida, barra de ritmo y rounds ganados de cad
 La configuración se abre desde el menú principal y desde la pausa, y se guarda al momento:
 
 - Volumen general, de la música y de los efectos
-- Pantalla completa o ventana
+- Gráficos:
+  - Pantalla completa o ventana
+  - Resolución automática, 720p, 1080p o 1440p. En ventana cambia su tamaño
+  - Límite de 60, 120, 144, 240 o 360 FPS, o sin límite, y sincronización vertical
+  - Estilo visual: mezclados o solo pixel art
+  - Fuerza de los efectos: apagada, sutil, normal o fuerte. Cambia el tamaño y la duración de los rastros y cuánto salpican. Apagada, cada quien conserva su estilo, pero no pinta el escenario
+  - Contorno de los personajes con el color de cada jugador: no, delgado o grueso
 - Calibración: el juego toca un pulso, el jugador lo sigue de oído y se propone el ajuste. También se cambia a mano
 - Controles: la tecla y el botón de cada acción. Si ya estaba en uso, las dos se intercambian. También la vibración y restaurar los iniciales
 - Accesibilidad:
@@ -505,7 +538,7 @@ La configuración se abre desde el menú principal y desde la pausa, y se guarda
 
 **Mandos:** todo el juego se usa con mando. En los menús, las flechas, Enter, Esc y los botones A y B funcionan siempre, aunque se cambien los controles. Los textos muestran la tecla o el botón de lo último que se usó. Si el mando se desconecta, la pelea se pausa.
 
-Pendiente: calidad gráfica e idioma.
+Pendiente: idioma.
 
 ## 11. Arte
 
@@ -518,9 +551,11 @@ Pendiente: calidad gráfica e idioma.
 | Lobo | "¿AUUUÚN crees que podrás ganar?", "Te voy a dejar ¡AUUULLANDO!" | "¡A morder el polvo!" | "¡AUUUÚN te falta ritmo!" |
 | Panda | "¿BAILAMOS? Intenta seguir mis pasos.", "Hoy bailas ¡A MI RITMO!" | "¡Fin de la danza!" | "¡BRAVO! Ahora, a comer." |
 | Águila | "El viento sabe ¡QUIÉN GANA!", "Respira hondo... ¡Y VUELA!" | "¡Que te lleve el viento!" | "LA CALMA también golpea." |
+| Tortuga | "Sin prisa... ¡PERO SIN PAUSA!", "Trae toalla. ¡VA A LLOVER!" | "¡Al agua con todo!" | "Lenta en tierra. ¿Y QUÉ?" |
 | Cerdo | "¡OINC, OINC! ¿Eso es todo lo que traes?", "Hoy sales de aquí ¡BIEN FRITO!" | "¡Directo al lodo!" | "¡OINC! ¡Te quemaste solo!" |
 
-- **Estilo y referencias:** Varía por personaje.
+- **Estilo y referencias:** Varía por personaje. El Lobo y el Cerdo son pixel art, el Águila es de acuarela, el Panda, de figuras planas y la Tortuga, de gomita. Cada escenario tiene el estilo de su personaje.
+- **Rastros:** cada personaje pinta el escenario con su estilo al pasar, y también con lo que lanza: cuadros que aparecen uno a uno, agua que corre, confeti que cae en su sitio o gomita que avanza como una gota. Se borran a los pocos segundos y en un escenario de su mismo estilo no se notan. Se ven desde la elección de personaje y escenario. No cambian nada de la pelea, y la lava que cae siempre se ve igual, porque hace daño. En el menú principal quedan pendientes.
 - **Paleta:** Varía por personaje, pero en menú y demás pantallas del juego es muy saturado y colores vivos, aunque se mezclan estilos.
 - **Resolución y escala de sprites:** 64x64 solo para el cerdo (pixel art). Los demás personajes, por definir según su estilo.
 - **Animaciones por personaje:** Sí

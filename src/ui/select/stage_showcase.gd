@@ -10,6 +10,12 @@ const OLD_Z := -40
 const DRIFT_DISTANCE := 96.0
 const DRIFT_TIME := 16.0
 
+## Each style goes around the stage like this, in parts of its size and seconds per turn.
+const PATH_SIZE := Vector2(0.4, 0.3)
+const PATH_TIMES := Vector2(9.0, 5.5)
+const BRUSH_SIZE := 0.9
+
+var _brushes: Array[StyleBrush] = []
 var _views: Dictionary[StageData, StageView] = {}
 var _states: Dictionary[StageData, FightState] = {}
 var _current: StageData
@@ -23,6 +29,7 @@ func _process(delta: float) -> void:
 	_drift_time += delta
 	var drift := (0.5 - 0.5 * cos(_drift_time * TAU / DRIFT_TIME)) * _drift_strength
 	StageCamera.place(self, _zoom, Vector2(-roundf(drift * DRIFT_DISTANCE), 0))
+	_paint(delta)
 
 
 ## Creates every stage at once, to not stop when each one is seen for the first time.
@@ -34,6 +41,16 @@ func prepare(stages: Array[StageData]) -> void:
 			add_child(view)
 			_views[data] = view
 			_states[data] = FightSimulation.create_state(data)
+
+
+## Shows how the fighters will paint the stages.
+func set_styles(characters: Array[CharacterData]) -> void:
+	_brushes.clear()
+	for character in characters:
+		if character:
+			var brush := StyleBrush.new()
+			brush.kind = character.art_style as ArtStyle.Kind
+			_brushes.append(brush)
 
 
 ## The new one pushes the other one. [param direction] is 1 if it comes from the right, -1
@@ -69,6 +86,16 @@ func show_beat(beat: float) -> void:
 	for data in _views:
 		if _views[data].visible:
 			_views[data].show_state(_states[data], beat)
+
+
+func _paint(delta: float) -> void:
+	var view := _views.get(_current) as StageView
+	if not view:
+		return
+	for i in _brushes.size():
+		var turn := Vector2(_drift_time, _drift_time) / PATH_TIMES * TAU + Vector2.ONE * PI * i
+		var place := Vector2(0.5, 0.5) + Vector2(cos(turn.x), sin(turn.y)) * PATH_SIZE
+		_brushes[i].advance(delta, view.canvas, place * view.get_art_size(), BRUSH_SIZE)
 
 
 ## The camera stops moving to the sides and gets closer.

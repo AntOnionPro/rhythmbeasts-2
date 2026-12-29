@@ -12,6 +12,8 @@ enum Effect {
 	PETALS,
 	## The fighter flies away and falls over them again and again. The damage is of each time.
 	HUNT,
+	## A cloud follows them and rains acid from time to time. The damage is of each rain.
+	STORM,
 }
 
 @export var title := ""

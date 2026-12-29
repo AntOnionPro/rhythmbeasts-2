@@ -62,6 +62,10 @@
 [ext_resource type="Resource" path="res://data/sounds/wind.tres" id="sound_wind"]
 [ext_resource type="Resource" path="res://data/sounds/wind_hit.tres" id="sound_wind_hit"]
 [ext_resource type="Resource" path="res://data/sounds/dive.tres" id="sound_dive"]
+[ext_resource type="Resource" path="res://data/sounds/water_throw.tres" id="sound_water_throw"]
+[ext_resource type="Resource" path="res://data/sounds/water_hit.tres" id="sound_water_hit"]
+[ext_resource type="Resource" path="res://data/sounds/splash.tres" id="sound_splash"]
+[ext_resource type="Resource" path="res://data/sounds/acid_rain.tres" id="sound_acid_rain"]
 
 [sub_resource type="ShaderMaterial" id="golden"]
 shader = ExtResource("golden_shader")
@@ -152,8 +156,8 @@ volume_db = -6.0
 [node name="Sounds" type="Node" parent="."]
 unique_name_in_owner = true
 script = ExtResource("sounds")
-swings = Array[ExtResource("sound_data")]([ExtResource("sound_swing_1"), ExtResource("sound_swing_2"), ExtResource("sound_special_swing"), ExtResource("sound_fire_throw"), ExtResource("sound_fan_throw"), ExtResource("sound_wind")])
-hits = Array[ExtResource("sound_data")]([ExtResource("sound_hit_1"), ExtResource("sound_hit_2"), ExtResource("sound_special_hit"), ExtResource("sound_fire_hit"), ExtResource("sound_fan_hit"), ExtResource("sound_wind_hit")])
+swings = Array[ExtResource("sound_data")]([ExtResource("sound_swing_1"), ExtResource("sound_swing_2"), ExtResource("sound_special_swing"), ExtResource("sound_fire_throw"), ExtResource("sound_fan_throw"), ExtResource("sound_wind"), ExtResource("sound_water_throw")])
+hits = Array[ExtResource("sound_data")]([ExtResource("sound_hit_1"), ExtResource("sound_hit_2"), ExtResource("sound_special_hit"), ExtResource("sound_fire_hit"), ExtResource("sound_fan_hit"), ExtResource("sound_wind_hit"), ExtResource("sound_water_hit")])
 on_time = ExtResource("sound_on_time")
 weak_hit = ExtResource("sound_weak_hit")
 block = ExtResource("sound_block")
@@ -172,6 +176,8 @@ fan_pick = ExtResource("sound_fan_pick")
 petals = ExtResource("sound_petals")
 flap = ExtResource("sound_flap")
 dive = ExtResource("sound_dive")
+splash = ExtResource("sound_splash")
+acid_rain = ExtResource("sound_acid_rain")
 
 [node name="Player" type="Node" parent="." node_paths=PackedStringArray("conductor")]
 unique_name_in_owner = true

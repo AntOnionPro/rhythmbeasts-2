@@ -22,6 +22,11 @@ extends Resource
 ## Floors over the main one. Only their top can be stepped on, and it is crossed when
 ## jumping from below.
 @export var platforms: Array[Rect2i] = []
+## Points of the main floor, from side to side, if it goes up and down like a shore. The first one
+## has its usual height and [member floor_y] is its lowest one. Without them it is flat.
+@export var bed: Array[Vector2i] = []
+## Water, from its surface to the main floor, that is only under it. See [Swim].
+@export var water := Rect2i()
 ## Combos of the song that is heard here.
 @export var patterns: Array[SongPattern] = []
 ## Areas in which lava falls from time to time.
@@ -56,7 +61,7 @@ func clamp_x(x: int) -> int:
 
 ## Returns the height of the first floor at or under some feet, in units of the simulation.
 func get_floor_y(x: int, y: int) -> int:
-	var closest := floor_y * FightSimulation.UNITS_PER_PIXEL
+	var closest := get_bed_y(x)
 	for platform in platforms:
 		var top := platform.position.y * FightSimulation.UNITS_PER_PIXEL
 		if top >= y and top < closest and is_over(platform, x):
@@ -64,11 +69,44 @@ func get_floor_y(x: int, y: int) -> int:
 	return closest
 
 
+## Returns the height of the main floor, in units of the simulation.
+func get_bed_y(x: int) -> int:
+	for i in range(1, bed.size()):
+		var from := bed[i - 1] * FightSimulation.UNITS_PER_PIXEL
+		var to := bed[i] * FightSimulation.UNITS_PER_PIXEL
+		if x <= to.x:
+			@warning_ignore("integer_division")
+			return from.y + (to.y - from.y) * (maxi(x, from.x) - from.x) / (to.x - from.x)
+	return floor_y * FightSimulation.UNITS_PER_PIXEL
+
+
 ## Returns the main floor and then the platforms.
 func get_floors() -> Array[Rect2i]:
-	var floors: Array[Rect2i] = [Rect2i(0, floor_y, width, 1)]
+	var floors: Array[Rect2i] = [Rect2i(0, bed[0].y if bed else floor_y, width, 1)]
 	floors.append_array(platforms)
 	return floors
+
+
+## Returns whether something that flies can be in a place, in units of the simulation.
+func is_open(x: int, y: int) -> bool:
+	return x == clamp_x(x) and y <= get_bed_y(x)
+
+
+## Returns whether there is a floor over a head, in units of the simulation.
+func has_roof(x: int, y: int) -> bool:
+	return platforms.any(
+		func(platform: Rect2i) -> bool:
+			var top := platform.position.y * FightSimulation.UNITS_PER_PIXEL
+			return top <= y and is_over(platform, x)
+	)
+
+
+## Returns the height of something that runs over the main floor. If it comes from out of the
+## water, it goes over it.
+func get_wave_y(x: int, y: int) -> int:
+	var surface := water.position.y * FightSimulation.UNITS_PER_PIXEL
+	var is_over_water := water.has_area() and y <= surface
+	return mini(get_bed_y(x), surface) if is_over_water else get_bed_y(x)
 
 
 ## Returns the spring under some feet, in units of the simulation, or -1.

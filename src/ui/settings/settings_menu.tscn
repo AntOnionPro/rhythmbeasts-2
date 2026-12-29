@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://src/ui/settings/control_option.gd" id="control"]
 [ext_resource type="Script" path="res://src/ui/settings/controls_screen.gd" id="controls"]
 [ext_resource type="Script" path="res://src/ui/settings/accessibility_screen.gd" id="accessibility"]
+[ext_resource type="Script" path="res://src/ui/settings/graphics_screen.gd" id="graphics"]
 [ext_resource type="FontFile" path="res://assets/fonts/menu/menu_font.fnt" id="font"]
 [ext_resource type="Theme" path="res://src/ui/menu_options.tres" id="theme"]
 [ext_resource type="Script" path="res://src/ui/option_list.gd" id="options"]
@@ -102,12 +103,12 @@ layout_mode = 0
 text = "EFECTOS"
 script = ExtResource("setting")
 
-[node name="ScreenOption" type="Button" parent="SettingsMain/SettingsList"]
+[node name="GraphicsOption" type="Button" parent="SettingsMain/SettingsList"]
 unique_name_in_owner = true
 material = SubResource("option")
 layout_mode = 0
-text = "PANTALLA"
-script = ExtResource("setting")
+text = "GRÁFICOS"
+script = ExtResource("option_script")
 
 [node name="CalibrationOption" type="Button" parent="SettingsMain/SettingsList"]
 unique_name_in_owner = true
@@ -552,6 +553,131 @@ text = "VOLVER"
 script = ExtResource("option_script")
 
 [node name="AccessibilityHint" type="Label" parent="Accessibility"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -920.0
+offset_top = -80.0
+offset_right = 0.0
+offset_bottom = -60.0
+scale = Vector2(2, 2)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+
+[node name="Graphics" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("graphics")
+
+[node name="GraphicsTitle" type="Label" parent="Graphics"]
+unique_name_in_owner = true
+material = SubResource("golden")
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -840.0
+offset_top = -420.0
+offset_right = -600.0
+offset_bottom = -400.0
+scale = Vector2(7, 7)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+text = "GRÁFICOS"
+horizontal_alignment = 1
+
+[node name="GraphicsList" type="Control" parent="Graphics"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = -190.0
+offset_right = 400.0
+offset_bottom = 410.0
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("options")
+spacing = 76.0
+
+[node name="ScreenOption" type="Button" parent="Graphics/GraphicsList"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "PANTALLA"
+script = ExtResource("setting")
+value_x = 264.0
+
+[node name="ResolutionOption" type="Button" parent="Graphics/GraphicsList"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "RESOLUCIÓN"
+script = ExtResource("setting")
+value_x = 264.0
+
+[node name="FpsOption" type="Button" parent="Graphics/GraphicsList"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "LÍMITE DE FPS"
+script = ExtResource("setting")
+value_x = 264.0
+
+[node name="VsyncOption" type="Button" parent="Graphics/GraphicsList"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "SINC. VERTICAL"
+script = ExtResource("setting")
+value_x = 264.0
+
+[node name="StyleOption" type="Button" parent="Graphics/GraphicsList"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "ESTILO VISUAL"
+script = ExtResource("setting")
+value_x = 264.0
+
+[node name="StrengthOption" type="Button" parent="Graphics/GraphicsList"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "FUERZA DE EFECTOS"
+script = ExtResource("setting")
+value_x = 264.0
+
+[node name="OutlineOption" type="Button" parent="Graphics/GraphicsList"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "CONTORNO"
+script = ExtResource("setting")
+value_x = 264.0
+
+[node name="GraphicsBackOption" type="Button" parent="Graphics/GraphicsList"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "VOLVER"
+script = ExtResource("option_script")
+
+[node name="GraphicsHint" type="Label" parent="Graphics"]
 unique_name_in_owner = true
 layout_mode = 1
 anchor_left = 0.5

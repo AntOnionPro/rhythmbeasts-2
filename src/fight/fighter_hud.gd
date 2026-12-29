@@ -42,6 +42,8 @@ const COMBO_POP_TIME := 0.15
 ## In a free fight the combo does not make the hits stronger.
 var shows_multiplier := true
 
+var _character: CharacterData
+var _is_alternate := false
 var _health := 1.0
 var _shown_health := 1.0
 var _wait := 0.0
@@ -72,6 +74,7 @@ func _ready() -> void:
 		_combo_label.pivot_offset.x = _combo_label.size.x
 		_combo_label.position.x += _combo_label.size.x * (PIXEL - 1.0)
 	show_damage(0)
+	Settings.graphics_changed.connect(_show_face)
 
 
 func _process(delta: float) -> void:
@@ -93,8 +96,20 @@ func _process(delta: float) -> void:
 
 func set_character(character: CharacterData, is_alternate: bool) -> void:
 	_name_label.text = character.title
-	_face.texture = character.portrait
-	(_face.material as ShaderMaterial).set_shader_parameter("alternate", is_alternate)
+	_character = character
+	_is_alternate = is_alternate
+	_show_face()
+
+
+func _show_face() -> void:
+	if not _character:
+		return
+	var painted := ArtStyle.find(
+		_character.portrait, ArtStyle.get_shown(_character.art_style as ArtStyle.Kind)
+	)
+	_face.texture = painted if painted else _character.portrait
+	_face.texture_filter = ArtStyle.get_filter(painted != null)
+	FighterLook.color(_face, _character, _is_alternate)
 
 
 func show_state(fighter: FighterState) -> void:

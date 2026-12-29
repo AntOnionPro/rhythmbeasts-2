@@ -48,6 +48,7 @@ const GUIDE_BOTTOM := 14.0
 const GUIDE_BOTTOM_PRACTICE := 96.0
 const BURST_SHAKE := 0.8
 const BURN_FLASH := Color("ff8a2a")
+const ACID_FLASH := Color("c8f03a")
 const PETALS_FLASH := Color("ff9ac8")
 
 @export var song: SongData
@@ -64,6 +65,8 @@ var _previous: FightState
 var _stage_view: StageView
 ## What the moves of each fighter leave on the stage, or null.
 var _effects: Array[FighterEffects] = []
+## What they paint on it with their styles.
+var _trails: FighterTrails
 var _shake := 0.0
 var _shake_offset := Vector2.ZERO
 ## Only when coming from the selection, until the first round starts.
@@ -133,6 +136,7 @@ func _ready() -> void:
 	_cpu.data = difficulty.cpu
 	_cpu.attacks = _characters[1].attacks
 	_cpu.special = _characters[1].special
+	_cpu.can_swim = _characters[1].can_swim
 	_cpu.can_burrow = _characters[1].can_burrow
 	_cpu.can_fly = _characters[1].can_fly
 	_cpu.stage = stage
@@ -183,8 +187,8 @@ func _prepare_match() -> void:
 	for i in _views.size():
 		_views[i].special = _characters[i].special
 	_comic.set_characters(_characters)
-	_views[0].set_character(player, false)
-	_views[1].set_character(rival, player == rival)
+	_views[0].set_character(player, false, _huds[0].color)
+	_views[1].set_character(rival, player == rival, _huds[1].color)
 	_huds[0].set_character(player, false)
 	_huds[1].set_character(rival, player == rival)
 	_stage_view = MatchSetup.take_stage_view()
@@ -199,8 +203,11 @@ func _prepare_match() -> void:
 			effects = _characters[i].effects.instantiate()
 			effects.stage = stage
 			_world.add_child(effects)
-			effects.set_alternate(i == 1 and player == rival)
+			effects.set_look(_characters[i], i == 1 and player == rival)
 		_effects.append(effects)
+	_trails = FighterTrails.new(_stage_view, _characters)
+	_world.add_child(_trails)
+	_world.move_child(_trails, _stage_view.get_index() + 1)
 
 
 func _physics_process(_delta: float) -> void:
@@ -237,6 +244,7 @@ func _process(delta: float) -> void:
 	_meter.beat = _entrance.get_beat(song.bpm) if _entrance else _music.get_beat_position()
 	_show_big_rhythm()
 	_show_state()
+	_trails.advance(delta, _state, _get_feet())
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -263,6 +271,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"training_boxes"):
 		for view in _views:
 			view.shows_boxes = not view.shows_boxes
+
+
+func _get_feet() -> Array[Vector2]:
+	return [_views[0].position, _views[1].position]
 
 
 func _show_big_rhythm() -> void:
@@ -658,6 +670,9 @@ func _show_event(event: FightEvent) -> void:
 		FightEvent.Type.PETALS:
 			_huds[event.fighter].show_damage(event.damage)
 			victim.flash(PETALS_FLASH)
+		FightEvent.Type.ACID:
+			_huds[event.fighter].show_damage(event.damage)
+			victim.flash(ACID_FLASH)
 		FightEvent.Type.HUNT:
 			_huds[event.fighter].show_damage(event.damage)
 			victim.flash(HIT_FLASH)
@@ -706,6 +721,7 @@ func _open_comic_finish(event: FightEvent) -> void:
 	var fighter := _state.fighters[winner]
 	var is_hit := fighter.attack or SpecialMove.is_active(fighter) or fighter.ball_burst_steps == 1
 	is_hit = is_hit or fighter.fans.any(func(fan: FanState) -> bool: return fan.burst_steps == 1)
+	is_hit = is_hit or fighter.water.burst_steps == 1 or fighter.water.wave_has_hit
 	if _finish.is_final and is_hit:
 		_comic.open_finish(winner)
 

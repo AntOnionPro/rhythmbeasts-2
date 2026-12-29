@@ -3,7 +3,8 @@ extends SoundPlayer
 ## Chooses the sounds of each step of the fight. It only reads the fight.
 
 ## One for each attack. The third one is of each swipe of the wolf, the fourth one of the fire
-## of the pig, the fifth one of the fans of the panda and the sixth one of the wind of the eagle.
+## of the pig, the fifth one of the fans of the panda the sixth one of the wind of the
+## eagle and the seventh one of the water of the turtle.
 @export var swings: Array[SoundData] = []
 @export var hits: Array[SoundData] = []
 ## Over the swing of an attack on the beat. It is heard when the attack starts, because when it
@@ -27,6 +28,8 @@ extends SoundPlayer
 @export var petals: SoundData
 @export var flap: SoundData
 @export var dive: SoundData
+@export var splash: SoundData
+@export var acid_rain: SoundData
 
 ## Fighter whose rhythm is heard: the one of the player, or nobody in a free fight.
 var listener := 0
@@ -61,6 +64,8 @@ func get_sounds(
 		_add(found, petals)
 	if current.hunt_steps == 1:
 		_add(found, dive)
+	if current.rain_steps == 1:
+		_add(found, acid_rain)
 	if FightSimulation.SPRING_STEPS in current.spring_steps:
 		_add(found, stage.spring_sound)
 	for event in events:
@@ -87,6 +92,11 @@ func _add_fighter(
 		_add(found, flap)
 	if (after.wind.whirl_steps == 1) or (after.wind.gust_speed and not before.wind.gust_speed):
 		_add(found, _get_of_attack(swings, WindMove.ATTACK))
+	var has_wave := after.water.wave_speed and not before.water.wave_speed
+	if has_wave or (after.water.bubble_speed and not before.water.bubble_speed):
+		_add(found, _get_of_attack(swings, WaterMove.ATTACK))
+	if after.is_in_water and not before.is_in_water:
+		_add(found, splash)
 	if after.status != before.status:
 		if after.status in [FighterState.Status.DIVING, FighterState.Status.EMERGING]:
 			_add(found, mud)
@@ -114,6 +124,8 @@ func _get_event_sound(event: FightEvent, state: FightState, stage: StageView) ->
 			sound = _get_of_attack(hits, FanMove.ATTACK)
 		FightEvent.Type.HUNT:
 			sound = _get_of_attack(hits, WindMove.ATTACK)
+		FightEvent.Type.ACID:
+			sound = _get_of_attack(hits, WaterMove.ATTACK)
 		FightEvent.Type.BLOCK:
 			sound = block
 		FightEvent.Type.HAY:

@@ -16,10 +16,10 @@ c bits 58x58+10+10 slot_small; c bits 74x43+130+10 slot_wide; c bits 108x98+260+
 c bits 68x68+5+125 cursor_small; c bits 84x53+125+125 cursor_wide; c bits 118x108+255+125 cursor_big
 magick "$T/bits.png" -crop 60x14+441+9 +repage -trim +repage -strip "PNG32:$D/new.png"
 c bits 35x35+503+43 stamp; c bits 40x13+560+10 counter; c bits 8x7+610+10 dot_on; c bits 7x7+620+10 dot_off; c bits 7x7+630+10 news; c bits 20x24+640+10 question
-i=0; for n in wolf pig panda eagle lava cherry farm sky eruption oink petals hunt steel_resolve cerezos_y_bambu rapid_response; do
-  s=62x62; case $n in lava|cherry|farm|sky) s=78x47;; esac
+i=0; for n in wolf pig panda eagle turtle lava cherry farm sky beach eruption oink petals hunt acid_storm steel_resolve cerezos_y_bambu rapid_response; do
+  s=62x62; case $n in lava|cherry|farm|sky|beach) s=78x47;; esac
   c cards $s+$((i % 8 * 80))+$((i / 8 * 70)) cards/$n; i=$((i + 1)); done
-i=0; for n in wolf pig panda eagle; do c shapes 36x36+$((i * 40))+0 cards/${n}_shape; i=$((i + 1)); done
+i=0; for n in wolf pig panda eagle turtle; do c shapes 36x36+$((i * 40))+0 cards/${n}_shape; i=$((i + 1)); done
 F=$G/fonts/album; mkdir -p "$F"; magick "$T/font.png" -crop 144x78+0+0 +repage -strip "PNG32:$F/album_font.png"
 { echo 'info face="RhythmBeastsAlbum" size=8 bold=0 italic=0 charset="" unicode=1 stretchH=100 smooth=0 aa=1 padding=0,0,0,0 spacing=0,0 outline=0'
   echo 'common lineHeight=11 base=8 scaleW=144 scaleH=78 pages=1 packed=0'; echo 'page id=0 file="album_font.png"'

@@ -140,6 +140,9 @@ var altitude := 0
 ## Steps since a whirl lifted it.
 var lift_steps := 0
 var wind := WindState.new()
+## Whether its feet are deep in the water of the stage. See [Swim].
+var is_in_water := false
+var water := WaterState.new()
 
 
 func copy() -> FighterState:
@@ -205,6 +208,8 @@ func copy() -> FighterState:
 	other.altitude = altitude
 	other.lift_steps = lift_steps
 	other.wind = wind.copy()
+	other.is_in_water = is_in_water
+	other.water = water.copy()
 	return other
 
 
@@ -271,4 +276,6 @@ func to_array() -> Array:
 		altitude,
 		lift_steps,
 		wind.to_array(),
+		is_in_water,
+		water.to_array(),
 	]
