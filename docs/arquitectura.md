@@ -295,7 +295,7 @@ Son recursos de Godot (`.tres`) con clases propias que extienden `Resource`:
 | Recurso | Contenido |
 |---|---|
 | `SongData` | Audio, BPM, inicio del primer beat, beat en que empieza la pelea de cada round, partes intensas en beats, género y audio del choque |
-| `SongPattern` | Nombre, personaje, momento de cada golpe en medios beats, efecto y daño de un combo de la canción |
+| `SongPattern` | Nombre, estampa, personaje, momento de cada golpe en medios beats, efecto y daño de un combo de la canción |
 | `AttackData` | Daño base, pasos de cada fase del golpe, alcance y tiempo de espera |
 | `SpecialData` | Golpes para llenar la barra, lo que da la lava, y duración, daño, alcance, velocidad y pausas del golpe especial |
 | `CpuData` | Agresividad, defensa y error de ritmo de la CPU, y cuánto y qué tan rápido usa el golpe especial |
@@ -303,6 +303,7 @@ Son recursos de Godot (`.tres`) con clases propias que extienden `Resource`:
 | `CharacterData` | Nombre, velocidad, salto, sus `AttackData`, su `SpecialData`, cuánto tarda en cubrirse, si va bajo tierra, su escena visual, la de sus efectos, sus frases y sus dibujos de cómic |
 | `MenuBackgroundData` | Capas de un fondo del menú y cuánto le afecta el destello |
 | `SoundData` | Archivo, volumen, variación de tono y voces de un efecto |
+| `StampData` y `AlbumSection` | Una estampa del álbum, con sus textos e imágenes, y la sección que las reúne |
 | `StageData` | Nombre, género, consejo, escena visual, canción, combos y rectángulos de pisos, cascadas de lava, impulsos para saltar, tambor o campana, lodo y paja |
 
 - El menú elige al azar una de las canciones de su lista, y sus luces siguen las partes intensas de cada una. Para agregar otra basta con crear su `SongData` y añadirla a la lista en `main_menu.tscn`.
@@ -326,6 +327,7 @@ src/
   input/         FighterCommand, PlayerController, CpuController, TrainingController
   rhythm/        Conductor, SongClock, BeatClock
   audio/         efectos de sonido
+  progress/      lo que el jugador ha desbloqueado
   comic/         letras, globos y viñetas del inicio y del final
   fight/         escena de combate, vistas, HUD, pausa, golpe final y resultados
   characters/    FighterSkin y FighterFrames, comunes, y la vista y los efectos de cada personaje
@@ -336,7 +338,7 @@ test/unit/       pruebas
 
 `simulation/` no puede depender de las carpetas de presentación.
 
-**Autoloads:** `Transition`, para cambiar de pantalla (8.1), `UiSounds`, para los sonidos de los menús (8.6), y `Settings`, para la configuración guardada en `user://` (8.7). Se agrega otro únicamente si varias escenas lo necesitan de verdad.
+**Autoloads:** `Transition`, para cambiar de pantalla (8.1), `UiSounds`, para los sonidos de los menús (8.6), `Settings`, para la configuración guardada en `user://` (8.7), y `Progress`, para lo que se desbloquea (8.9). Se agrega otro únicamente si varias escenas lo necesitan de verdad.
 
 **Nombres:** código y comentarios en inglés, documentación en español.
 
@@ -400,6 +402,24 @@ La dificultad también vive en `Settings`: se cambia al elegir rival, y la pelea
 
 `Tutorial` lleva los pasos y su avance. Solo lee `FightState` y `FightEvent` de cada paso de la simulación, así que no cambia sus reglas. `TutorialPanel` muestra la instrucción y las opciones del final. La escena de combate cambia lo que hace el rival y llena la barra en el último paso. `MatchSetup.is_tutorial` lo abre, sin tocar los peleadores ni el escenario elegidos antes.
 
+### 8.9 Progreso
+
+`Progress` guarda las estampas desbloqueadas en `user://progress.json`, aparte de la configuración, y si cada una ya se vio en el álbum. Una parte dañada se ignora. Las pruebas usan otro archivo.
+
+- Cada estampa tiene un identificador fijo, como `combo/eruption`. No es su nombre visible, que puede cambiar o traducirse. **Cambiarlo hace que los jugadores pierdan esa estampa.**
+- Se escribe un archivo nuevo y luego reemplaza al anterior, para no perder todo si el juego se cierra a la mitad.
+- Si todavía no hay archivo, trae los combos que las versiones anteriores guardaban en `settings.json`.
+
+### 8.10 Álbum
+
+`AlbumScreen` muestra las secciones de `data/album/`. `AlbumTabs`, `AlbumGrid` y `AlbumSheet` dibujan las pestañas, las estampas y la ficha, en píxeles del arte a escala 3.
+
+- Cada estampa es un `StampData`. Para agregar otra basta con crear su recurso, sus imágenes y añadirla a su sección (`AlbumSection`). Lo que la desbloquea llama a `Progress.unlock` con el mismo identificador.
+- `slots` son los recuadros que se ven, aunque todavía no haya estampas. Los contadores solo cuentan las que existen.
+- Al terminar una pelea, `fight_test.gd` desbloquea el escenario y la canción; si gana el jugador, también a los dos peleadores. Los combos, al completarlos.
+- Los títulos usan la letra del menú con los tonos de `ramps.png`, una fila por sección. Los demás textos usan `album_font`.
+- `art/album/scripts/go.sh` crea el arte, la letra y las fotos.
+
 ## 9. Pruebas
 
 Los controles, la accesibilidad y el choque tienen las suyas en `test_controls.gd`, `test_accessibility.gd` y `test_clash.gd`.
@@ -417,6 +437,8 @@ Los controles, la accesibilidad y el choque tienen las suyas en `test_controls.g
 | Cerdo | GUT: carga, defensa, pisos que arden, charcos, CPU y copiar el estado a la mitad |
 | Panda | GUT: velocidad, abanicos, baile, sentarse, CPU y copiar el estado a la mitad |
 | Águila | GUT: doble brinco, planeo, viento, caza, meditar, CPU y copiar el estado a la mitad |
+| Progreso | GUT: guardar, archivos dañados y los combos de versiones anteriores |
+| Álbum | GUT: datos completos, textos que caben, moverse, qué se desbloquea y qué no |
 | Tutorial | GUT: cada paso, lo que no cuenta, saltarlo, reiniciar y salir |
 | Pausa, golpe final y resultados | GUT: no cambian la pelea y vuelven a su estado normal |
 | Diversión y balance | Jugando |

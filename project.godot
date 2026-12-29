@@ -23,6 +23,7 @@ config/icon="res://icon.svg"
 
 Controls="*res://src/input/controls.gd"
 Settings="*res://src/ui/settings/settings.gd"
+Progress="*res://src/progress/progress.gd"
 UiSounds="*res://src/audio/ui_sounds.tscn"
 Transition="*res://src/ui/transitions/transition.tscn"
 

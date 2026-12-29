@@ -163,6 +163,13 @@ layout_mode = 0
 text = "HISTORIA"
 script = ExtResource("2_option")
 
+[node name="AlbumOption" type="Button" parent="Options"]
+unique_name_in_owner = true
+material = SubResource("Material_available")
+layout_mode = 0
+text = "ÁLBUM"
+script = ExtResource("2_option")
+
 [node name="CustomizeOption" type="Button" parent="Options"]
 material = SubResource("Material_unavailable")
 layout_mode = 0

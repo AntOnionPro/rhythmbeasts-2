@@ -9,6 +9,7 @@
 [resource]
 script = ExtResource("1_stage")
 title = "GRANJA"
+stamp = &"stage/farm"
 genre = "8-BIT"
 is_available = true
 tip = "LA PAJA TE PROTEGE DE UN GOLPE"

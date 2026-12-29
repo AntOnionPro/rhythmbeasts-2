@@ -3,6 +3,8 @@ extends Resource
 ## Where a fight takes place. It never changes during a fight. Distances are in pixels.
 
 @export var title := ""
+## Its stamp in the album. It must not change.
+@export var stamp: StringName
 @export var genre := ""
 ## Whether it can be chosen. The others are shown locked.
 @export var is_available := false

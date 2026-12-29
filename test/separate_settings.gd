@@ -7,3 +7,6 @@ func run() -> void:
 	Settings.path = "user://test_settings_%d.json" % OS.get_process_id()
 	DirAccess.remove_absolute(Settings.path)
 	Settings.restore()
+	Progress.path = "user://test_progress_%d.json" % OS.get_process_id()
+	DirAccess.remove_absolute(Progress.path)
+	Progress.restore()

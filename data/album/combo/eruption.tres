@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="StampData" format=3]
+
+[ext_resource type="Script" path="res://src/ui/album/stamp_data.gd" id="1_stamp"]
+[ext_resource type="Texture2D" path="res://assets/album/cards/eruption.png" id="2_picture"]
+[ext_resource type="Texture2D" path="res://assets/album/photos/eruption.png" id="3_photo"]
+
+[resource]
+script = ExtResource("1_stamp")
+id = &"combo/eruption"
+title = "ERUPCIÓN"
+short_title = "Erupción"
+description = "El volcán también escucha la canción. Si sigues su ritmo, contesta."
+hint = "Es el ritmo de un personaje en su propio escenario."
+facts = Dictionary[String, String]({
+"De": "Lobo",
+"Lugar": "Volcanes y lava",
+"Efecto": "Lanza al rival por el aire"
+})
+picture = ExtResource("2_picture")
+photo = ExtResource("3_photo")

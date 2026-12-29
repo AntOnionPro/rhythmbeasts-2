@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_pattern")
 title = "OINC INFERNAL"
+stamp = &"combo/oink"
 character = ExtResource("2_pig")
 notes = Array[int]([0, 1, 4, 5, 8])
 bonus_damage = 25

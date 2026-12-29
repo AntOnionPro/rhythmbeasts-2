@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="AlbumSection" format=3]
+
+[ext_resource type="Script" path="res://src/ui/album/album_section.gd" id="1_section"]
+
+[resource]
+script = ExtResource("1_section")
+title = "LOGROS"
+layout = 0
+slots = 12

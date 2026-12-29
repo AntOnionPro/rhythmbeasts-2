@@ -14,8 +14,9 @@ enum Effect {
 	HUNT,
 }
 
-## It is also how the ones already discovered are remembered.
 @export var title := ""
+## Its stamp in the album, that is also how it is remembered. It must not change.
+@export var stamp: StringName
 ## The only one who can do it.
 @export var character: CharacterData
 ## Moment of each hit, in half beats from the first one. An odd one is between two beats.

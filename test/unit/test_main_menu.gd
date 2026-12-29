@@ -6,11 +6,12 @@ const TEXTS: Array[String] = [
 	"CÓMO JUGAR",
 	"ONLINE",
 	"HISTORIA",
+	"ÁLBUM",
 	"PERSONALIZAR",
 	"CONFIGURACIÓN",
 	"SALIR",
 ]
-const AVAILABLE: Array[String] = ["COMBATE 1VS1", "CÓMO JUGAR", "CONFIGURACIÓN", "SALIR"]
+const AVAILABLE: Array[String] = ["COMBATE 1VS1", "CÓMO JUGAR", "ÁLBUM", "CONFIGURACIÓN", "SALIR"]
 const MODES: Array[String] = ["MUSICAL", "LIBRE", "PRÁCTICA"]
 const ANIMATION_WAIT := MenuOption.ANIMATION_TIME + 0.1
 

@@ -13,6 +13,7 @@
 [resource]
 script = ExtResource("1_character")
 title = "PANDA"
+stamp = &"character/panda"
 is_available = true
 attacks = Array[ExtResource("2_data")]([ExtResource("3_attack"), ExtResource("4_attack")])
 speed_percent = 85

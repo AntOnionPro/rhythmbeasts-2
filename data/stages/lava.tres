@@ -8,6 +8,7 @@
 [resource]
 script = ExtResource("1_stage")
 title = "VOLCANES Y LAVA"
+stamp = &"stage/lava"
 genre = "DUBSTEP"
 is_available = true
 tip = "NO TOQUES LA LAVA QUE CAE. QUEMA!"

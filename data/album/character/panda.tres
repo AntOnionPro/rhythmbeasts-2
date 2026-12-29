@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="StampData" format=3]
+
+[ext_resource type="Script" path="res://src/ui/album/stamp_data.gd" id="1_stamp"]
+[ext_resource type="Texture2D" path="res://assets/album/cards/panda.png" id="2_picture"]
+[ext_resource type="Texture2D" path="res://assets/album/photos/panda.png" id="3_photo"]
+[ext_resource type="Texture2D" path="res://assets/album/cards/panda_shape.png" id="4_shape"]
+
+[resource]
+script = ExtResource("1_stamp")
+id = &"character/panda"
+title = "PANDA"
+short_title = "Panda"
+description = "Baila con un bastón y dos abanicos. Entre pelea y pelea, se sienta a comer bambú."
+hint = "Gana una pelea con este personaje, o véncelo."
+facts = Dictionary[String, String]({
+"Estilo": "Baile a distancia",
+"Fuerte": "Dispara abanicos",
+"Débil": "Es lento",
+"Música": "J-pop y future funk"
+})
+picture = ExtResource("2_picture")
+shape = ExtResource("4_shape")
+photo = ExtResource("3_photo")

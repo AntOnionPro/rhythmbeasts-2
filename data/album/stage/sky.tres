@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="StampData" format=3]
+
+[ext_resource type="Script" path="res://src/ui/album/stamp_data.gd" id="1_stamp"]
+[ext_resource type="Texture2D" path="res://assets/album/cards/sky.png" id="2_picture"]
+[ext_resource type="Texture2D" path="res://assets/album/photos/sky.png" id="3_photo"]
+
+[resource]
+script = ExtResource("1_stamp")
+id = &"stage/sky"
+title = "CIELO Y MONTAÑAS"
+short_title = "Cielo"
+description = "Tan alto que las nubes quedan abajo. El fuego del templo nunca se apaga."
+hint = "Termina una pelea en este escenario."
+facts = Dictionary[String, String]({
+"Dueño": "Águila",
+"Género": "Ambiental y coros",
+"Truco": "Salta frente al fuego"
+})
+picture = ExtResource("2_picture")
+photo = ExtResource("3_photo")

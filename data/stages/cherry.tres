@@ -9,6 +9,7 @@
 [resource]
 script = ExtResource("1_stage")
 title = "CEREZOS Y BAMBÚ"
+stamp = &"stage/cherry"
 genre = "FUTURE FUNK Y JPOP"
 is_available = true
 tip = "GOLPEA EL TAMBOR A RITMO PARA EMPUJAR A TU RIVAL"

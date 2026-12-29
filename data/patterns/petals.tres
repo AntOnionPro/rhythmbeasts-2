@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_pattern")
 title = "DANZA DE PÉTALOS"
+stamp = &"combo/petals"
 character = ExtResource("2_panda")
 notes = Array[int]([0, 2, 4, 5, 6])
 bonus_damage = 25

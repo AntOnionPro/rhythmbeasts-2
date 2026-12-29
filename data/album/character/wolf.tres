@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="StampData" format=3]
+
+[ext_resource type="Script" path="res://src/ui/album/stamp_data.gd" id="1_stamp"]
+[ext_resource type="Texture2D" path="res://assets/album/cards/wolf.png" id="2_picture"]
+[ext_resource type="Texture2D" path="res://assets/album/photos/wolf.png" id="3_photo"]
+[ext_resource type="Texture2D" path="res://assets/album/cards/wolf_shape.png" id="4_shape"]
+
+[resource]
+script = ExtResource("1_stamp")
+id = &"character/wolf"
+title = "LOBO"
+short_title = "Lobo"
+description = "Pelea a garra limpia y aúlla cuando gana. Si suena dubstep, mejor no te acerques."
+hint = "Gana una pelea con este personaje, o véncelo."
+facts = Dictionary[String, String]({
+"Estilo": "A garra limpia",
+"Fuerte": "Rápido y ágil",
+"Débil": "No salta muy alto",
+"Música": "Dubstep"
+})
+picture = ExtResource("2_picture")
+shape = ExtResource("4_shape")
+photo = ExtResource("3_photo")

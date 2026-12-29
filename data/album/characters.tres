@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AlbumSection" format=3]
+
+[ext_resource type="Script" path="res://src/ui/album/album_section.gd" id="1_section"]
+[ext_resource type="Script" path="res://src/ui/album/stamp_data.gd" id="2_stamp"]
+[ext_resource type="Resource" path="res://data/album/character/wolf.tres" id="wolf"]
+[ext_resource type="Resource" path="res://data/album/character/pig.tres" id="pig"]
+[ext_resource type="Resource" path="res://data/album/character/panda.tres" id="panda"]
+[ext_resource type="Resource" path="res://data/album/character/eagle.tres" id="eagle"]
+
+[resource]
+script = ExtResource("1_section")
+title = "PERSONAJES"
+layout = 0
+slots = 12
+stamps = Array[ExtResource("2_stamp")]([ExtResource("wolf"), ExtResource("pig"), ExtResource("panda"), ExtResource("eagle")])

@@ -122,8 +122,8 @@ func test_the_judge_knows_the_halves() -> void:
 
 
 func test_the_guide_appears_when_it_is_discovered() -> void:
-	var known := Settings.known_patterns.duplicate()
-	Settings.known_patterns.clear()
+	DirAccess.remove_absolute(Progress.path)
+	Progress.restore()
 	MatchSetup.clear()
 	MatchSetup.stage = LAVA
 	var scene: Node2D = add_child_autofree(
@@ -138,12 +138,13 @@ func test_the_guide_appears_when_it_is_discovered() -> void:
 	scene._show_event(event)
 	scene._show_state()
 	assert_true(guide.visible)
-	Settings.restore()
-	assert_eq(Settings.known_patterns, [ERUPTION.title] as Array[String])
+	Progress.restore()
+	assert_true(Progress.is_unlocked(ERUPTION.stamp))
 	scene._state.fighters[0].pattern_hits = [10, 12, 14] as Array[int]
 	scene._show_state()
 	assert_eq(scene.get_node("%TimingMeter").half_beats, [8.5] as Array[float])
-	Settings.known_patterns = known
+	DirAccess.remove_absolute(Progress.path)
+	Progress.restore()
 	MatchSetup.clear()
 
 
