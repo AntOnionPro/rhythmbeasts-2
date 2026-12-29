@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AlbumSection" format=3]
+
+[ext_resource type="Script" path="res://src/ui/album/album_section.gd" id="1_section"]
+[ext_resource type="Script" path="res://src/ui/album/stamp_data.gd" id="2_stamp"]
+[ext_resource type="Resource" path="res://data/album/song/steel_resolve.tres" id="steel_resolve"]
+[ext_resource type="Resource" path="res://data/album/song/cerezos_y_bambu.tres" id="cerezos_y_bambu"]
+[ext_resource type="Resource" path="res://data/album/song/rapid_response.tres" id="rapid_response"]
+
+[resource]
+script = ExtResource("1_section")
+title = "CANCIONES"
+layout = 0
+slots = 12
+stamps = Array[ExtResource("2_stamp")]([ExtResource("steel_resolve"), ExtResource("cerezos_y_bambu"), ExtResource("rapid_response")])

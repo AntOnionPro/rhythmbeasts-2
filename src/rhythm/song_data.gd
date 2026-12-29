@@ -3,6 +3,8 @@ extends Resource
 ## A song and the moments of it that the fight needs.
 
 @export var stream: AudioStream
+## Its stamp in the album. It must not change.
+@export var stamp: StringName
 ## Build up of the clash, with the same BPM and [constant Clash.BEATS] beats. Without it, the song
 ## goes on.
 @export var clash_stream: AudioStream

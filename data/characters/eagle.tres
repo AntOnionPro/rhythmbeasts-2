@@ -13,6 +13,7 @@
 [resource]
 script = ExtResource("1_character")
 title = "ÁGUILA"
+stamp = &"character/eagle"
 is_available = true
 attacks = Array[ExtResource("2_data")]([ExtResource("3_attack"), ExtResource("4_attack")])
 can_fly = true

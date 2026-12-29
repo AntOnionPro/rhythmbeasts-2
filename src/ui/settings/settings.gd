@@ -24,8 +24,6 @@ var is_fullscreen := false
 var calibration_ms := 0
 ## Index of the last one that was chosen.
 var difficulty := NORMAL
-## Titles of the combos of the songs that the player has done.
-var known_patterns: Array[String] = []
 var has_vibration := true
 ## Index of [constant FLASH_STRENGTHS].
 var flashes := 0
@@ -60,12 +58,6 @@ func set_calibration(milliseconds: int) -> void:
 func set_difficulty(index: int) -> void:
 	difficulty = clampi(index, 0, DIFFICULTIES.size() - 1)
 	_save()
-
-
-func add_known_pattern(title: String) -> void:
-	if title not in known_patterns:
-		known_patterns.append(title)
-		_save()
 
 
 ## For the ones that nothing else has to know when they change.
@@ -104,10 +96,6 @@ func restore() -> void:
 	var calibration := _get_number(saved, "calibration_ms", 0)
 	calibration_ms = clampi(calibration, -MAX_CALIBRATION_MS, MAX_CALIBRATION_MS)
 	difficulty = clampi(_get_number(saved, "difficulty", NORMAL), 0, DIFFICULTIES.size() - 1)
-	known_patterns.clear()
-	if saved.get("known_patterns") is Array:
-		for title: Variant in saved["known_patterns"]:
-			known_patterns.append(str(title))
 	has_vibration = _get_switch(saved, "vibration", true)
 	has_shake = _get_switch(saved, "shake", true)
 	has_safe_colors = _get_switch(saved, "safe_colors", false)
@@ -118,6 +106,16 @@ func restore() -> void:
 	is_fullscreen = _get_switch(saved, "fullscreen", false)
 	if is_fullscreen:
 		get_window().mode = Window.MODE_FULLSCREEN
+
+
+## Titles of the combos that were saved here before [Progress]. The next change removes them.
+func read_old_patterns() -> Array[String]:
+	var titles: Array[String] = []
+	var saved: Variant = _read().get("known_patterns")
+	if saved is Array:
+		for title: Variant in saved:
+			titles.append(str(title))
+	return titles
 
 
 ## Half of the volume has to sound like a half, so it does not go down evenly.
@@ -132,7 +130,6 @@ func _save() -> void:
 		"calibration_ms": calibration_ms,
 		"fullscreen": is_fullscreen,
 		"difficulty": difficulty,
-		"known_patterns": known_patterns,
 		"vibration": has_vibration,
 		"flashes": flashes,
 		"shake": has_shake,

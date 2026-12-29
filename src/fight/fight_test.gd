@@ -315,7 +315,7 @@ func _show_state() -> void:
 ## In the fight, only the combo that has been discovered.
 func _show_guide() -> void:
 	var pattern := _guide.pattern
-	var is_known := pattern and pattern.title in Settings.known_patterns
+	var is_known := pattern and Progress.is_unlocked(pattern.stamp)
 	var is_wanted := (is_known or _is_training()) and not _tutorial
 	_guide.visible = pattern != null and _is_musical() and is_wanted
 	_meter.half_beats.clear()
@@ -388,9 +388,19 @@ func _update_music_volume() -> void:
 
 func _show_results() -> void:
 	if not _results.is_open():
-		_results.open(_state, _stats, _is_musical())
+		_results.open(_state, _stats, _is_musical(), _unlock_stamps())
 		_comic.open_winner(_state.round_winner)
 	_show_gray(_results.amount)
+
+
+## The player gets the stage and the song by finishing the match, and both fighters by winning
+## it. Returns how many stamps are new.
+func _unlock_stamps() -> int:
+	var stamps: Array[StringName] = [stage.stamp, song.stamp]
+	if _state.round_winner == 0:
+		for one in _characters:
+			stamps.append(one.stamp)
+	return stamps.filter(Progress.unlock).size()
 
 
 ## Only the fighters keep their color. A clash also darkens it.
@@ -659,7 +669,7 @@ func _show_event(event: FightEvent) -> void:
 			_shake = BURST_SHAKE
 			if event.fighter == 0:
 				_guide.complete()
-				Settings.add_known_pattern(event.pattern.title)
+				Progress.unlock(event.pattern.stamp)
 		FightEvent.Type.BLOCK:
 			_huds[event.fighter].show_damage(event.damage)
 			victim.flash(BLOCK_FLASH, time)

@@ -1,0 +1,207 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/album/album_screen.gd" id="screen"]
+[ext_resource type="Script" path="res://src/ui/album/album_tabs.gd" id="tabs"]
+[ext_resource type="Script" path="res://src/ui/album/album_grid.gd" id="grid"]
+[ext_resource type="Script" path="res://src/ui/album/album_sheet.gd" id="sheet"]
+[ext_resource type="Script" path="res://src/ui/album/album_hints.gd" id="hints"]
+[ext_resource type="Script" path="res://src/ui/album/album_section.gd" id="section"]
+[ext_resource type="Script" path="res://src/rhythm/conductor.gd" id="conductor"]
+[ext_resource type="Shader" path="res://src/ui/album/album_title.gdshader" id="shader"]
+[ext_resource type="FontFile" path="res://assets/fonts/menu/menu_font.fnt" id="font"]
+[ext_resource type="Resource" path="res://data/songs/cerezos_y_bambu.tres" id="song"]
+[ext_resource type="Texture2D" path="res://assets/select/unknown.png" id="t_unknown"]
+[ext_resource type="Resource" path="res://data/album/characters.tres" id="s_characters"]
+[ext_resource type="Resource" path="res://data/album/stages.tres" id="s_stages"]
+[ext_resource type="Resource" path="res://data/album/items.tres" id="s_items"]
+[ext_resource type="Resource" path="res://data/album/combos.tres" id="s_combos"]
+[ext_resource type="Resource" path="res://data/album/songs.tres" id="s_songs"]
+[ext_resource type="Resource" path="res://data/album/achievements.tres" id="s_achievements"]
+[ext_resource type="Resource" path="res://data/album/secrets.tres" id="s_secrets"]
+[ext_resource type="Texture2D" path="res://assets/album/table.png" id="t_table"]
+[ext_resource type="Texture2D" path="res://assets/album/book.png" id="t_book"]
+[ext_resource type="Texture2D" path="res://assets/album/tabs.png" id="t_tabs"]
+[ext_resource type="Texture2D" path="res://assets/album/icons.png" id="t_icons"]
+[ext_resource type="Texture2D" path="res://assets/album/news.png" id="t_news"]
+[ext_resource type="Texture2D" path="res://assets/album/photo.png" id="t_photo"]
+[ext_resource type="Texture2D" path="res://assets/album/tape.png" id="t_tape"]
+[ext_resource type="Texture2D" path="res://assets/album/stamp.png" id="t_stamp"]
+[ext_resource type="Texture2D" path="res://assets/album/question.png" id="t_question"]
+[ext_resource type="Texture2D" path="res://assets/album/slot_small.png" id="t_slot_small"]
+[ext_resource type="Texture2D" path="res://assets/album/slot_wide.png" id="t_slot_wide"]
+[ext_resource type="Texture2D" path="res://assets/album/slot_big.png" id="t_slot_big"]
+[ext_resource type="Texture2D" path="res://assets/album/cursor_small.png" id="t_cursor_small"]
+[ext_resource type="Texture2D" path="res://assets/album/cursor_wide.png" id="t_cursor_wide"]
+[ext_resource type="Texture2D" path="res://assets/album/cursor_big.png" id="t_cursor_big"]
+[ext_resource type="Texture2D" path="res://assets/album/new.png" id="t_new"]
+[ext_resource type="Texture2D" path="res://assets/album/counter.png" id="t_counter"]
+[ext_resource type="Texture2D" path="res://assets/album/dot_on.png" id="t_dot_on"]
+[ext_resource type="Texture2D" path="res://assets/album/dot_off.png" id="t_dot_off"]
+[ext_resource type="Texture2D" path="res://assets/album/ramps.png" id="t_ramps"]
+
+[sub_resource type="ShaderMaterial" id="title"]
+shader = ExtResource("shader")
+shader_parameter/ramps = ExtResource("t_ramps")
+
+[node name="AlbumScreen" type="Control"]
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("screen")
+sections = Array[ExtResource("section")]([ExtResource("s_characters"), ExtResource("s_stages"), ExtResource("s_items"), ExtResource("s_combos"), ExtResource("s_songs"), ExtResource("s_achievements"), ExtResource("s_secrets")])
+song = ExtResource("song")
+
+[node name="Table" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -1290.0
+offset_top = -600.0
+offset_right = 1290.0
+offset_bottom = 600.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("t_table")
+expand_mode = 1
+
+[node name="Book" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -960.0
+offset_top = -540.0
+offset_right = -320.0
+offset_bottom = -180.0
+scale = Vector2(3, 3)
+mouse_filter = 2
+texture = ExtResource("t_book")
+
+[node name="Sheet" type="Control" parent="Book"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+script = ExtResource("sheet")
+frame = ExtResource("t_photo")
+tape = ExtResource("t_tape")
+paw_stamp = ExtResource("t_stamp")
+question = ExtResource("t_question")
+
+[node name="Grid" type="Control" parent="Book"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 320.0
+offset_bottom = 360.0
+script = ExtResource("grid")
+slots = {
+0: ExtResource("t_slot_small"),
+1: ExtResource("t_slot_wide"),
+2: ExtResource("t_slot_big")
+}
+cursors = {
+0: ExtResource("t_cursor_small"),
+1: ExtResource("t_cursor_wide"),
+2: ExtResource("t_cursor_big")
+}
+question = ExtResource("t_question")
+big_question = ExtResource("t_unknown")
+new_badge = ExtResource("t_new")
+counter = ExtResource("t_counter")
+dot = ExtResource("t_dot_off")
+open_dot = ExtResource("t_dot_on")
+
+[node name="Tabs" type="Control" parent="Book"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 50.0
+offset_top = 16.0
+offset_right = 592.0
+offset_bottom = 44.0
+script = ExtResource("tabs")
+tabs = ExtResource("t_tabs")
+icons = ExtResource("t_icons")
+news = ExtResource("t_news")
+
+[node name="Hints" type="Control" parent="Book"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+script = ExtResource("hints")
+
+[node name="Title" type="Label" parent="Book"]
+unique_name_in_owner = true
+material = SubResource("title")
+instance_shader_parameters/row = 0
+layout_mode = 0
+offset_left = 58.0
+offset_top = 49.0
+offset_right = 258.0
+offset_bottom = 69.0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+
+[node name="StampName" type="Label" parent="Book"]
+unique_name_in_owner = true
+material = SubResource("title")
+instance_shader_parameters/row = 0
+layout_mode = 0
+offset_left = 337.0
+offset_top = 179.0
+offset_right = 577.0
+offset_bottom = 199.0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+
+[node name="AlbumName" type="Label" parent="Book"]
+unique_name_in_owner = true
+material = SubResource("title")
+instance_shader_parameters/row = 8
+layout_mode = 0
+offset_left = 14.0
+offset_top = 337.0
+offset_right = 114.0
+offset_bottom = 357.0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+text = "ÁLBUM"
+
+[node name="Total" type="Label" parent="Book"]
+unique_name_in_owner = true
+material = SubResource("title")
+instance_shader_parameters/row = 8
+layout_mode = 0
+offset_left = 526.0
+offset_top = 337.0
+offset_right = 626.0
+offset_bottom = 357.0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 2
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+bus = &"Music"
+volume_db = -6.0
+script = ExtResource("conductor")

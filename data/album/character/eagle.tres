@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="StampData" format=3]
+
+[ext_resource type="Script" path="res://src/ui/album/stamp_data.gd" id="1_stamp"]
+[ext_resource type="Texture2D" path="res://assets/album/cards/eagle.png" id="2_picture"]
+[ext_resource type="Texture2D" path="res://assets/album/photos/eagle.png" id="3_photo"]
+[ext_resource type="Texture2D" path="res://assets/album/cards/eagle_shape.png" id="4_shape"]
+
+[resource]
+script = ExtResource("1_stamp")
+id = &"character/eagle"
+title = "ÁGUILA"
+short_title = "Águila"
+description = "Medita hasta que alguien le quita la calma. Después, el viento hace el resto."
+hint = "Gana una pelea con este personaje, o véncelo."
+facts = Dictionary[String, String]({
+"Estilo": "A distancia",
+"Fuerte": "Doble brinco y planeo",
+"Débil": "No ataca al caer",
+"Música": "Ambiental y coros"
+})
+picture = ExtResource("2_picture")
+shape = ExtResource("4_shape")
+photo = ExtResource("3_photo")

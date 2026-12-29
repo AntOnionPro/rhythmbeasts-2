@@ -375,6 +375,20 @@ Debe atacar, moverse y cubrirse, hace ataques especiales y usa el escenario a su
 
 Pequeños accesorios y cambios en colores y posible vestimenta, escenarios y personajes nuevos conforme se complete la historia.
 
+**Álbum:** guarda lo que el jugador va descubriendo, con foto y una breve descripción. No bloquea a ningún personaje ni escenario que ya se pueda elegir.
+
+| Sección | Recuadros | Se desbloquea |
+|---|---|---|
+| Personajes | 12 | Al ganar con él o vencerlo |
+| Escenarios | 12 | Al terminar una pelea ahí |
+| Objetos | 60 | Pendiente |
+| Combos | 12 | Al completarlo |
+| Canciones | 12 | Al terminar una pelea con ella. Se puede escuchar en el álbum |
+| Logros | 12 | Pendiente |
+| Secretos | 4 | Pendiente. No dan pistas |
+
+Lo bloqueado muestra "?" y una pista. Las estampas nuevas llevan una marca hasta que se ven, y los resultados dicen cuántas hubo. La práctica y "Cómo jugar" solo desbloquean combos.
+
 **Tutorial (qué enseña y en qué orden):**
 
 "Cómo jugar", en el menú: una práctica guiada, Lobo contra Lobo en el escenario de lava. Muestra una instrucción corta a la vez y avanza al cumplirla.
@@ -417,6 +431,8 @@ Logo de BlackFlow → Menú. Solo al abrir el juego, dura 3 segundos y se salta 
 Menú → Combate 1vs1 → Musical o Libre → Elegir peleador → Elegir rival → Elegir escenario → Combate → Resultados
 
 Menú → Combate 1vs1 → Práctica → la misma elección → Práctica
+
+Menú → Álbum → Menú
 
 Menú → Cómo jugar → Combate 1vs1, Práctica o Menú
 

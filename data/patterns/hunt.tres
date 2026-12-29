@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_pattern")
 title = "CAZA DEL ALBA"
+stamp = &"combo/hunt"
 character = ExtResource("2_eagle")
 notes = Array[int]([0, 2, 3, 4, 6])
 bonus_damage = 25

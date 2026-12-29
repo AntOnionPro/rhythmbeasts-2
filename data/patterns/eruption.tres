@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_pattern")
 title = "ERUPCIÓN"
+stamp = &"combo/eruption"
 character = ExtResource("2_wolf")
 notes = Array[int]([0, 2, 4, 6, 7, 8])
 bonus_damage = 20

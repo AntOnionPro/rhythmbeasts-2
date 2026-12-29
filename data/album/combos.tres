@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AlbumSection" format=3]
+
+[ext_resource type="Script" path="res://src/ui/album/album_section.gd" id="1_section"]
+[ext_resource type="Script" path="res://src/ui/album/stamp_data.gd" id="2_stamp"]
+[ext_resource type="Resource" path="res://data/album/combo/eruption.tres" id="eruption"]
+[ext_resource type="Resource" path="res://data/album/combo/oink.tres" id="oink"]
+[ext_resource type="Resource" path="res://data/album/combo/petals.tres" id="petals"]
+[ext_resource type="Resource" path="res://data/album/combo/hunt.tres" id="hunt"]
+
+[resource]
+script = ExtResource("1_section")
+title = "COMBOS"
+layout = 0
+slots = 12
+stamps = Array[ExtResource("2_stamp")]([ExtResource("eruption"), ExtResource("oink"), ExtResource("petals"), ExtResource("hunt")])

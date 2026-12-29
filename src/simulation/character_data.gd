@@ -3,6 +3,8 @@ extends Resource
 ## Who fights. It never changes during a fight.
 
 @export var title := ""
+## Its stamp in the album. It must not change.
+@export var stamp: StringName
 ## Whether it can be chosen. The others are shown locked.
 @export var is_available := false
 @export var attacks: Array[AttackData] = []

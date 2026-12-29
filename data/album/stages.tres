@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AlbumSection" format=3]
+
+[ext_resource type="Script" path="res://src/ui/album/album_section.gd" id="1_section"]
+[ext_resource type="Script" path="res://src/ui/album/stamp_data.gd" id="2_stamp"]
+[ext_resource type="Resource" path="res://data/album/stage/lava.tres" id="lava"]
+[ext_resource type="Resource" path="res://data/album/stage/cherry.tres" id="cherry"]
+[ext_resource type="Resource" path="res://data/album/stage/farm.tres" id="farm"]
+[ext_resource type="Resource" path="res://data/album/stage/sky.tres" id="sky"]
+
+[resource]
+script = ExtResource("1_section")
+title = "ESCENARIOS"
+layout = 1
+slots = 12
+stamps = Array[ExtResource("2_stamp")]([ExtResource("lava"), ExtResource("cherry"), ExtResource("farm"), ExtResource("sky")])

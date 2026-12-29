@@ -12,6 +12,7 @@ const OPEN_DROP := 29.0
 const CURVE_DEPTH := 150.0
 const FIGHT_SCENE := "res://src/fight/fight_test.tscn"
 const SELECT_SCENE := "res://src/ui/select/select_screen.tscn"
+const ALBUM_SCENE := "res://src/ui/album/album_screen.tscn"
 const TITLE_PULSE := 0.04
 const BEAT_BOOST := 0.05
 const FLASH_BOOST := 0.45
@@ -40,6 +41,7 @@ var _has_changed_background := false
 ## The ones inside of the first option.
 @onready var _mode_options: Array[MenuOption] = [_musical_option, _free_option, _practice_option]
 @onready var _tutorial_option: MenuOption = %TutorialOption
+@onready var _album_option: MenuOption = %AlbumOption
 @onready var _settings_option: MenuOption = %SettingsOption
 @onready var _quit_option: MenuOption = %QuitOption
 @onready var _settings: SettingsMenu = %SettingsMenu
@@ -57,6 +59,7 @@ func _ready() -> void:
 	_free_option.pressed.connect(_open_selection.bind(FightSimulation.Mode.FREE, false))
 	_tutorial_option.pressed.connect(_open_tutorial)
 	_practice_option.pressed.connect(_open_selection.bind(FightSimulation.Mode.MUSICAL, true))
+	_album_option.pressed.connect(Transition.change_scene.bind(ALBUM_SCENE, _music))
 	_settings_option.pressed.connect(_open_settings)
 	_settings.closed.connect(_close_settings)
 	_quit_option.pressed.connect(get_tree().quit)

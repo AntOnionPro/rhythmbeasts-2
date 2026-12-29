@@ -9,6 +9,7 @@
 [resource]
 script = ExtResource("1_stage")
 title = "CIELO Y MONTAÑAS"
+stamp = &"stage/sky"
 genre = "AMBIENTAL Y COROS"
 is_available = true
 tip = "SALTA FRENTE AL FUEGO PARA LLEGAR MUY ALTO"

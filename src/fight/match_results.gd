@@ -52,8 +52,9 @@ func is_open() -> bool:
 	return winner != FightState.NOBODY
 
 
-## [param has_rhythm] tells whether hitting on the beat mattered.
-func open(state: FightState, stats: MatchStats, has_rhythm := true) -> void:
+## [param has_rhythm] tells whether hitting on the beat mattered, and [param new_stamps] how many
+## were unlocked in the album.
+func open(state: FightState, stats: MatchStats, has_rhythm := true, new_stamps := 0) -> void:
 	winner = state.round_winner
 	_title.text = "GANA %s" % NAMES[winner]
 	_rows = [["TIEMPO", stats.get_time_text()], ["ROUNDS"], ["MEJOR COMBO"]]
@@ -65,6 +66,8 @@ func open(state: FightState, stats: MatchStats, has_rhythm := true) -> void:
 		_rows[2].append(str(stats.best_combos[i]))
 		on_time.append("%d%%" % stats.get_on_time_percent(i))
 		damage.append(str(stats.damage_received[i]))
+	if new_stamps:
+		_rows.append(["ÁLBUM", "+%d" % new_stamps])
 	_show_rows(0.0)
 	position.x = PANEL_DISTANCE
 	_tween = create_tween().set_parallel()

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="StampData" format=3]
+
+[ext_resource type="Script" path="res://src/ui/album/stamp_data.gd" id="1_stamp"]
+[ext_resource type="Texture2D" path="res://assets/album/cards/oink.png" id="2_picture"]
+[ext_resource type="Texture2D" path="res://assets/album/photos/oink.png" id="3_photo"]
+
+[resource]
+script = ExtResource("1_stamp")
+id = &"combo/oink"
+title = "OINC INFERNAL"
+short_title = "Infernal"
+description = "Levanta los puños y los pisos arden uno por uno. Saltar ya no es opcional."
+hint = "Es el ritmo de un personaje en su propio escenario."
+facts = Dictionary[String, String]({
+"De": "Cerdo",
+"Lugar": "Granja",
+"Efecto": "Quema un piso a la vez"
+})
+picture = ExtResource("2_picture")
+photo = ExtResource("3_photo")

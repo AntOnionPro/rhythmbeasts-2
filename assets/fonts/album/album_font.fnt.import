@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://bnt6eker18bij"
+path="res://.godot/imported/album_font.fnt-ede5fcdba577a34b072dff80a713e359.fontdata"
+
+[deps]
+
+source_file="res://assets/fonts/album/album_font.fnt"
+dest_files=["res://.godot/imported/album_font.fnt-ede5fcdba577a34b072dff80a713e359.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

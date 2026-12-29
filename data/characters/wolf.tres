@@ -12,6 +12,7 @@
 [resource]
 script = ExtResource("1_character")
 title = "LOBO"
+stamp = &"character/wolf"
 is_available = true
 attacks = Array[ExtResource("2_data")]([ExtResource("3_attack"), ExtResource("4_attack")])
 special = ExtResource("8_special")
