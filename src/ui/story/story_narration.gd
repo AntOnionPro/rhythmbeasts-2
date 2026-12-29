@@ -38,13 +38,13 @@ const SENTENCES: Array[Array] = [
 	[29.5, 34.7, "aquellos que compartían razonamiento no tuvieron problema en mezclarse,"],
 	[34.7, 40.5, "mientras otros no podían siquiera saludar a sus pueblos vecinos."],
 	[
-		52.0,
-		56.5,
+		59.4,
+		63.9,
 		"Hace algunos años, las poblaciones del reino animal lograron firmar un acuerdo de paz,",
 	],
-	[56.5, 60.5, "esto les permitía comerciar entre sí y satisfacer sus necesidades:"],
-	[60.5, 64.0, "intercambiaban cosechas, recorrían otros pueblos,"],
-	[64.0, 68.5, "incluso los más jóvenes de cada pueblo iban a jugar al gran parque Central."],
+	[63.9, 67.9, "esto les permitía comerciar entre sí y satisfacer sus necesidades:"],
+	[67.9, 71.4, "intercambiaban cosechas, recorrían otros pueblos,"],
+	[71.4, 75.9, "incluso los más jóvenes de cada pueblo iban a jugar al gran parque Central."],
 ]
 
 var _sentence := ""

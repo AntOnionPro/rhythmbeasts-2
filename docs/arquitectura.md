@@ -424,7 +424,9 @@ La dificultad también vive en `Settings`: se cambia al elegir rival, y la pelea
 
 `StoryScreen` lleva un solo reloj. Primero muestra `StoryIntro`, luego `StoryMap`, y encima los subtítulos de `StoryNarration`. Las tres dibujan según el tiempo que reciben, en píxeles del arte a escala 3, así que cualquier momento se puede probar sin esperar.
 
-- La introducción empieza en silencio y su canción entra en `INTRO_SONG_TIME`, con la Tierra. Mientras suena, el reloj la sigue, para que el primer rayo caiga en su golpe aunque el juego se trabe. En `MAP_SONG_TIME` empieza la del mapa.
+- La introducción empieza con un latido (`heartbeat.ogg`) y su canción entra en `INTRO_SONG_TIME`, con la Tierra. El reloj sigue a lo que suena, para que las luces caigan en su golpe aunque el juego se trabe. En `MAP_SONG_TIME`, cuando la canción da su última nota, empieza la del mapa.
+- `StoryNight` es el cielo pintado: 11 500 pinceladas en un `MultiMesh`, dentro de un `SubViewport` de 640x360 que solo se dibuja mientras se ve. `night_strokes.gdshader` saca todo de cada pincelada de su número y la lleva por la corriente de `night_flow.png` (dirección en rojo y verde, luz en azul). Las estrellas de las bestias están en `data/story/night_stars.tres`.
+- `StoryHill` es la colina de la tormenta. Cada parte tiene un dibujo a oscuras y otro alumbrado, que se mezclan con la luz de los rayos y de la espada. Las bestias usan los cuadros de la pelea con `story_beast.gdshader`.
 - Al final la cámara baja de la tormenta al mapa: `StoryIntro.get_fall()` dice cuánto ha bajado, y las dos pantallas se mueven con eso. `StoryStorm` va por encima de ambas con la lluvia, la bruma que tapa la unión y la luz de los relámpagos, que respeta el ajuste de destellos.
 - `StoryTitle` es el nombre del juego: llega en la tormenta, se apaga un segundo con dos de los relámpagos (`BLACKOUTS`, con el mismo shader y neón del menú) y sube con la cámara hasta quedar arriba del mapa, también al elegir.
 - Al saltar la introducción se tapa la pantalla y el reloj pasa al inicio del mapa, sin narrador.
@@ -432,7 +434,7 @@ La dificultad también vive en `Settings`: se cambia al elegir rival, y la pelea
 - `map_zone.gdshader` pone gris a las bloqueadas y oscurece las demás al elegir. `weather.gdshader` recorta la lluvia y la nieve con la forma de su tierra.
 - Elegir un pueblo todavía no abre nada: `StoryScreen._choose()` es donde empezará la historia.
 - `StoryPause` es aparte de la pausa de la pelea, porque aquí no hay ritmo que retomar.
-- `art/story/scripts/go.sh` crea el arte.
+- `art/story/scripts/go.sh` crea el arte. El cielo pintado, la colina y el latido salen de `night.py`, `hill.py` y `heartbeat.py`.
 
 ## 9. Pruebas
 

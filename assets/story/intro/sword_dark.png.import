@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dew7mkwyglpd2"
-path="res://.godot/imported/near_stars_1.png-42f28e27af670a4ae3757a7c676ac5c7.ctex"
+uid="uid://bcatrcy1pugum"
+path="res://.godot/imported/sword_dark.png-e23e060b6299629342221e662ba57e60.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/story/intro/near_stars_1.png"
-dest_files=["res://.godot/imported/near_stars_1.png-42f28e27af670a4ae3757a7c676ac5c7.ctex"]
+source_file="res://assets/story/intro/sword_dark.png"
+dest_files=["res://.godot/imported/sword_dark.png-e23e060b6299629342221e662ba57e60.ctex"]
 
 [params]
 

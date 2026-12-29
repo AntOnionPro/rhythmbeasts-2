@@ -416,7 +416,9 @@ Una especie depredadora se conoce por querer invadir y gobernar poblaciones pres
 
 Cada especie busca únicamente su permanencia, dependiendo el personaje elegido para arrancar el modo historia, siempre creerá ser el personaje “bueno” y verá a las demás especies como los villanos.
 
-**Introducción:** de la oscuridad al universo, la Tierra, un vuelo sobre océano, hielo, desierto, sabana y volcanes, y el nombre del juego en medio de una tormenta. Desde ahí la cámara baja hasta el mapa, y el nombre se queda arriba. El espacio va en silencio; con la Tierra empieza "When All Started", y el mapa tiene su propia música. Un narrador cuenta por qué se separaron las especies. Dura unos 49 segundos y se puede saltar.
+**Introducción:** un latido en la oscuridad pinta el cielo a pinceladas, como en *La noche estrellada*, y las estrellas forman a las cuatro bestias. De una zona oscura sale la Tierra, y sigue un vuelo sobre océano, hielo, desierto, sabana y volcanes. Después las cuatro llegan en plena tormenta a la colina del parque central; un rayo enciende la espada y cada una toma su pose. La cámara sube al cielo, aparece el nombre del juego y de ahí baja hasta el mapa, con el nombre arriba. Un narrador cuenta por qué se separaron las especies. Dura unos 56 segundos y se puede saltar.
+
+**Música de la introducción:** primero solo el latido; con la Tierra empieza "When All Started", que termina en la colina, y con el nombre del juego entra la canción del mapa.
 
 **Mapa:** 12 tierras separadas por ríos y un lago. Al pasar por un pueblo se lee su frase. Por ahora elegirlo no hace nada.
 

@@ -1,9 +1,8 @@
 class_name StoryStorm
 extends Control
-## The rain, the light of each lightning and the mist of the sea. It goes over the introduction
-## and the map, to join them while the camera goes down.
+## The clouds, the rain, the light of each lightning and the mist of the sea. It goes over the
+## introduction and the map, to join them while the camera goes down.
 
-const START := Vector2(0.35, 1.1)
 ## The rain stops over the map.
 const STOP_TIME := 1.4
 ## Pixels per second of the drops at the back and at the front.
@@ -11,6 +10,10 @@ const FALLS: Array[Vector2] = [Vector2(-105, 420), Vector2(-180, 720)]
 const DROPS: Array[Texture2D] = [
 	preload("res://assets/story/intro/raindrops_0.png"),
 	preload("res://assets/story/intro/raindrops_1.png"),
+]
+const CLOUDS: Array[Texture2D] = [
+	preload("res://assets/story/intro/storm_clouds_0.png"),
+	preload("res://assets/story/intro/storm_clouds_1.png"),
 ]
 const MIST := preload("res://assets/story/intro/sea_mist.png")
 const MIST_SPEED := 22.0
@@ -22,16 +25,24 @@ var _time := 0.0
 
 func show_time(time: float) -> void:
 	_time = time
-	visible = time >= StoryIntro.TITLE_TIME and time < StoryIntro.END_TIME + STOP_TIME
+	visible = time >= StoryIntro.HILL_TIME and time < StoryIntro.END_TIME + STOP_TIME
 	if visible:
 		queue_redraw()
 
 
+## [param time] counts from the arrival of the name, and before it is negative.
+static func draw_clouds(canvas: CanvasItem, time: float, place: Vector2) -> void:
+	for i in CLOUDS.size():
+		var width := CLOUDS[i].get_width()
+		var x := -fposmod(time * (7.0 + i * 9.0) + i * 300.0, width)
+		for start: float in [x, x + width]:
+			canvas.draw_texture(CLOUDS[i], (Vector2(start, 0) + place).round())
+
+
 func _draw() -> void:
 	var start := StoryIntro.TITLE_TIME
-	var begun := smoothstep(start + START.x, start + START.y, _time)
 	var left := 1.0 - smoothstep(0.0, STOP_TIME, _time - StoryIntro.END_TIME)
-	var shown := Color(1, 1, 1, begun * left)
+	var shown := Color(1, 1, 1, left)
 	var fall := StoryIntro.get_fall(_time)
 	if fall > 0.0:
 		var x := -fposmod(_time * MIST_SPEED, MIST.get_width())

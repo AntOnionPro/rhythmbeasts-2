@@ -130,10 +130,10 @@ func test_skipping_goes_to_the_map_without_the_narrator() -> void:
 
 
 func test_skips_only_the_narrator_over_the_map() -> void:
-	_screen.show_time(55.0)
+	_screen.show_time(StoryIntro.END_TIME + 6.0)
 	_press(&"ui_accept")
 	assert_false(Transition.is_covering)
-	_screen.show_time(55.1)
+	_screen.show_time(StoryIntro.END_TIME + 6.1)
 	assert_true(_map.is_open)
 
 
@@ -185,7 +185,7 @@ func test_the_song_starts_with_the_earth_and_the_map_has_its_own() -> void:
 	var intro: AudioStreamPlayer = _screen.get_node("%IntroMusic")
 	var music: Conductor = _screen.get_node("%Music")
 	_screen.set_process(true)
-	assert_false(intro.playing, "the space is silent")
+	assert_false(intro.playing, "only the heart is heard")
 	_screen.show_time(StoryScreen.INTRO_SONG_TIME - 0.05)
 	await wait_seconds(0.4)
 	assert_true(intro.playing)
@@ -206,3 +206,66 @@ func test_the_song_of_the_map_starts_by_itself() -> void:
 	assert_false(music.playing)
 	await wait_seconds(0.3)
 	assert_true(music.playing)
+
+
+func test_the_heart_beats_until_the_song_and_stops_when_skipping() -> void:
+	var heart: AudioStreamPlayer = _screen.get_node("%Heartbeat")
+	_screen.time = 0.0
+	_screen.set_process(true)
+	await wait_seconds(0.4)
+	assert_true(heart.playing)
+	assert_almost_eq(_screen.time, heart.get_playback_position(), 0.12)
+	_screen.skip()
+	await wait_seconds(Transition.COVER_TIME + 0.2)
+	assert_false(heart.playing)
+	await wait_seconds(Transition.OPEN_TIME)
+
+
+func test_each_beat_paints_more_sky_before_the_earth() -> void:
+	assert_eq(StoryNight.get_front(StoryNight.get_beat_time(StoryNight.WAVES[0])), 0.0)
+	var last := 0.0
+	for beat in StoryNight.WAVES:
+		var time := StoryNight.get_beat_time(beat)
+		assert_almost_eq(StoryNight.get_pulse(time + 0.001), 1.0, 0.01)
+		var front := StoryNight.get_front(time + StoryNight.WAVE_TIME)
+		assert_gt(front, last)
+		last = front
+	assert_gt(last, StoryNight.MIDDLE.length(), "all the sky")
+	assert_lt(StoryNight.get_beat_time(StoryNight.PANDA_BEAT), StoryIntro.EARTH_TIME)
+
+
+func test_the_beasts_are_only_in_the_sky_and_in_the_hill() -> void:
+	var night: StoryNight = _screen.get_node("%Night")
+	var hill: StoryHill = _screen.get_node("%Hill")
+	var viewport: SubViewport = _screen.get_node("%NightViewport")
+	for case: Array in [
+		[5.0, true, false],
+		[StoryIntro.FLIGHT_TIME, false, false],
+		[StoryIntro.HILL_TIME, false, true],
+		[StoryIntro.TITLE_TIME, false, false],
+	]:
+		_screen.show_time(case[0])
+		await wait_process_frames(1)
+		assert_eq(night.visible, case[1], str(case[0]))
+		assert_eq(hill.visible, case[2], str(case[0]))
+		var mode := SubViewport.UPDATE_ALWAYS if case[1] else SubViewport.UPDATE_DISABLED
+		assert_eq(viewport.render_target_update_mode, mode, "it is not drawn when it is not seen")
+
+
+func test_the_sword_stays_on_since_the_strike() -> void:
+	assert_eq(StoryHill.get_glow(StoryHill.STRIKE_TIME), 0.0)
+	assert_almost_eq(StoryHill.FLASHES[-1].x, StoryHill.STRIKE_TIME, 0.001)
+	for time: float in [StoryHill.STRIKE_TIME + 0.3, StoryHill.RISE_END]:
+		assert_gt(StoryHill.get_glow(time), 0.5)
+	for flash in StoryHill.FLASHES:
+		assert_gt(StoryHill.get_flash(flash.x), 0.5)
+		assert_eq(StoryHill.get_flash(flash.x - 0.01), 0.0)
+	assert_lt(StoryHill.RISE_END, StoryIntro.TITLE_TIME, "the name arrives in the sky")
+
+
+func test_the_song_of_the_lands_ends_before_the_name() -> void:
+	var intro: AudioStreamPlayer = _screen.get_node("%IntroMusic")
+	# Its last second is only the echo.
+	var last_note := StoryScreen.INTRO_SONG_TIME + intro.stream.get_length() - 1.2
+	assert_lt(last_note, StoryIntro.TITLE_TIME)
+	assert_almost_eq(StoryScreen.MAP_SONG_TIME, last_note, 0.2)
