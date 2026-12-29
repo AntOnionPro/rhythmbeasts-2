@@ -2,10 +2,11 @@
 # Dibuja con LibreSprite el mapa y la introducción de la historia, y guarda sus capas en
 # assets/story. Uso: go.sh [map|space|planet|biomes|clouds], o una sola
 # escena de biomes: go.sh desert
+# El cielo del inicio, la colina y el latido se hacen con night.py, hill.py y heartbeat.py
 set -e; cd "$(dirname "$0")"; G=$(realpath ../../..)/assets/story; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 mkdir -p "$G/map" "$G/intro"
 MAP="mar:sea agua0:water_0 agua1:water_1 agua2:water_2 agua3:water_3 selva:jungle atenas:atenas nohara:nohara cristal:crystals pantano:swamp otono:autumn playa:beach parque:park desierto:desert robots:robots catania:catania corn:corn_valley puentes:bridges niebla:fog niebla-pantano:swamp_fog nieve:snow lluvia:rain humo0:smoke_0 humo1:smoke_1 humo2:smoke_2 candados:lock"
-SPACE="nebulosa:nebula estrellas-lejos0:far_stars_0 estrellas-lejos1:far_stars_1 estrellas-cerca0:near_stars_0 estrellas-cerca1:near_stars_1 galaxia-grande:big_galaxy galaxias:galaxies luna:moon"
+SPACE="luna:moon"
 PLANET="tierra:earth nubes:earth_clouds"
 # Las escenas de biomes.js: cada una va en su propio .ase y se dibujan a la vez
 SCENES="ocean ice desert savanna volcano storm"

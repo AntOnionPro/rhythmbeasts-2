@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://6hliqreoj61"
-path="res://.godot/imported/far_stars_1.png-255f5d475ea2ee78203ca250092dbd6c.ctex"
+uid="uid://bsymp4m037w72"
+path="res://.godot/imported/stars.png-17eff8d6648c45b67986b43aa194b4ee.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/story/intro/far_stars_1.png"
-dest_files=["res://.godot/imported/far_stars_1.png-255f5d475ea2ee78203ca250092dbd6c.ctex"]
+source_file="res://assets/story/intro/stars.png"
+dest_files=["res://.godot/imported/stars.png-17eff8d6648c45b67986b43aa194b4ee.ctex"]
 
 [params]
 

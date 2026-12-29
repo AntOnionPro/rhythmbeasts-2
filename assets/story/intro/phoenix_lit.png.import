@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cm4qmudn31df"
-path="res://.godot/imported/near_stars_0.png-92899b671302ecfe24b32fca5aae6b6d.ctex"
+uid="uid://b5yxgpeul7eb4"
+path="res://.godot/imported/phoenix_lit.png-d280940a1e1dc20f733926cd7bc2a752.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/story/intro/near_stars_0.png"
-dest_files=["res://.godot/imported/near_stars_0.png-92899b671302ecfe24b32fca5aae6b6d.ctex"]
+source_file="res://assets/story/intro/phoenix_lit.png"
+dest_files=["res://.godot/imported/phoenix_lit.png-d280940a1e1dc20f733926cd7bc2a752.ctex"]
 
 [params]
 

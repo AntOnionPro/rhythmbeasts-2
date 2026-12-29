@@ -1,6 +1,18 @@
 [gd_scene format=3]
 
 [ext_resource type="AudioStream" path="res://assets/music/when_all_started.ogg" id="intro_song"]
+[ext_resource type="AudioStream" path="res://assets/music/heartbeat.ogg" id="heartbeat"]
+[ext_resource type="Script" path="res://src/ui/story/story_night.gd" id="night"]
+[ext_resource type="Script" path="res://src/ui/story/story_hill.gd" id="hill"]
+[ext_resource type="Shader" path="res://src/ui/story/night_ground.gdshader" id="night_ground"]
+[ext_resource type="Shader" path="res://src/ui/story/night_strokes.gdshader" id="night_strokes"]
+[ext_resource type="Shader" path="res://src/ui/story/story_beast.gdshader" id="beast"]
+[ext_resource type="Texture2D" path="res://assets/story/intro/night_flow.png" id="t_night_flow"]
+[ext_resource type="Texture2D" path="res://assets/story/intro/night_tint.png" id="t_night_tint"]
+[ext_resource type="Texture2D" path="res://assets/story/intro/night_ground.png" id="t_night_ground"]
+[ext_resource type="Texture2D" path="res://assets/story/intro/night_reach.png" id="t_night_reach"]
+[ext_resource type="Texture2D" path="res://assets/story/intro/sword_glow.png" id="t_sword_glow"]
+[ext_resource type="Texture2D" path="res://assets/story/intro/strike.png" id="t_strike"]
 [ext_resource type="Script" path="res://src/ui/story/story_title.gd" id="story_title"]
 [ext_resource type="Shader" path="res://src/ui/light_reveal.gdshader" id="reveal"]
 [ext_resource type="Texture2D" path="res://assets/menu/title.png" id="t_title"]
@@ -56,6 +68,24 @@ shader = ExtResource("dither")
 shader = ExtResource("earth")
 shader_parameter/ground = ExtResource("t_earth")
 shader_parameter/clouds = ExtResource("t_earth_clouds")
+
+[sub_resource type="ShaderMaterial" id="night_ground"]
+shader = ExtResource("night_ground")
+shader_parameter/ground = ExtResource("t_night_ground")
+shader_parameter/reach = ExtResource("t_night_reach")
+
+[sub_resource type="ShaderMaterial" id="night_strokes"]
+shader = ExtResource("night_strokes")
+shader_parameter/flow = ExtResource("t_night_flow")
+shader_parameter/tint = ExtResource("t_night_tint")
+shader_parameter/reach = ExtResource("t_night_reach")
+
+[sub_resource type="ShaderMaterial" id="beast"]
+shader = ExtResource("beast")
+shader_parameter/light = 0.0
+
+[sub_resource type="CanvasItemMaterial" id="glow"]
+blend_mode = 1
 
 [sub_resource type="ShaderMaterial" id="snow"]
 shader = ExtResource("weather")
@@ -121,6 +151,44 @@ offset_bottom = 360.0
 mouse_filter = 2
 script = ExtResource("intro")
 
+[node name="Night" type="Control" parent="Canvas/Intro"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+script = ExtResource("night")
+
+[node name="NightViewport" type="SubViewport" parent="Canvas/Intro/Night"]
+unique_name_in_owner = true
+disable_3d = true
+size = Vector2i(640, 360)
+render_target_update_mode = 0
+
+[node name="NightGround" type="ColorRect" parent="Canvas/Intro/Night/NightViewport"]
+unique_name_in_owner = true
+material = SubResource("night_ground")
+offset_right = 640.0
+offset_bottom = 360.0
+
+[node name="NightStrokes" type="MultiMeshInstance2D" parent="Canvas/Intro/Night/NightViewport"]
+unique_name_in_owner = true
+material = SubResource("night_strokes")
+
+[node name="NightPainting" type="TextureRect" parent="Canvas/Intro/Night"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+
+[node name="NightStars" type="Control" parent="Canvas/Intro/Night"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+
 [node name="Back" type="Control" parent="Canvas/Intro"]
 unique_name_in_owner = true
 material = SubResource("dither")
@@ -140,6 +208,47 @@ mouse_filter = 2
 [node name="Front" type="Control" parent="Canvas/Intro"]
 unique_name_in_owner = true
 material = SubResource("dither")
+layout_mode = 0
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+
+[node name="Hill" type="Control" parent="Canvas/Intro"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+script = ExtResource("hill")
+
+[node name="HillScenery" type="Control" parent="Canvas/Intro/Hill"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+
+[node name="SwordGlow" type="TextureRect" parent="Canvas/Intro/Hill"]
+unique_name_in_owner = true
+material = SubResource("glow")
+layout_mode = 0
+offset_right = 640.0
+offset_bottom = 420.0
+mouse_filter = 2
+texture = ExtResource("t_sword_glow")
+
+[node name="SwordStrike" type="TextureRect" parent="Canvas/Intro/Hill"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 640.0
+offset_bottom = 180.0
+mouse_filter = 2
+texture = ExtResource("t_strike")
+
+[node name="HillBeasts" type="Control" parent="Canvas/Intro/Hill"]
+unique_name_in_owner = true
+material = SubResource("beast")
 layout_mode = 0
 offset_right = 640.0
 offset_bottom = 360.0
@@ -298,6 +407,11 @@ unique_name_in_owner = true
 bus = &"Music"
 volume_db = -6.0
 script = ExtResource("conductor")
+
+[node name="Heartbeat" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("heartbeat")
+bus = &"Music"
 
 [node name="IntroMusic" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true

@@ -1,17 +1,22 @@
 class_name StoryIntro
 extends Control
-## From the dark to the stars, the Earth, a flight over its lands and the name of the game.
+## From the dark to the stars, the Earth, a flight over its lands, the beasts in the storm and the
+## name of the game. [StoryNight] and [StoryHill] draw their own part.
 ## Everything depends only on the time, in pixels of the art.
 
-const START_TIME := 2.0
-const EARTH_TIME := 10.0
+const EARTH_TIME := 10.2
 const FLIGHT_TIME := 18.0
 const BIOME_TIME := 4.8
-const TITLE_TIME := 42.0
-const END_TIME := 48.5
+const HILL_TIME := 42.0
+## The song of the lands has ended.
+const TITLE_TIME := 49.4
+const END_TIME := 55.9
 ## At the end the camera goes down from the storm to the map, for this time.
 const FALL_TIME := 2.0
 const MIDDLE := Vector2(320, 180)
+## The Earth comes out of a dark part of the sky.
+const EARTH_START := Vector2(350, 214)
+const EARTH_END := Vector2(320, 210)
 ## Half the width of the clouds that hide each change.
 const CLOUDS_MIDDLE := 700.0
 const CLOUDS_SPEED := 1500.0
@@ -48,6 +53,8 @@ const FOLDER := "res://assets/story/intro/%s.png"
 var _time := 0.0
 var _textures: Dictionary[String, Texture2D] = {}
 
+@onready var _night: StoryNight = %Night
+@onready var _hill: StoryHill = %Hill
 @onready var _back: Control = %Back
 @onready var _earth: ColorRect = %Earth
 @onready var _front: Control = %Front
@@ -63,6 +70,8 @@ func _ready() -> void:
 
 func show_time(time: float) -> void:
 	_time = time
+	_night.show_time(time)
+	_hill.show_time(time)
 	var is_near := time >= EARTH_TIME and time < FLIGHT_TIME
 	_earth.visible = is_near
 	if is_near:
@@ -76,11 +85,7 @@ func show_time(time: float) -> void:
 
 
 func _draw_back() -> void:
-	if _time < START_TIME:
-		return
-	if _time < FLIGHT_TIME:
-		_draw_space()
-	elif _time < TITLE_TIME:
+	if _time >= FLIGHT_TIME and _time < HILL_TIME:
 		var flight := _time - FLIGHT_TIME
 		var index := _get_biome(flight)
 		_draw_biome(index, flight - index * BIOME_TIME)
@@ -94,7 +99,7 @@ func _draw_front() -> void:
 func _draw_clouds() -> void:
 	if _time >= TITLE_TIME:
 		_draw_title(_time - TITLE_TIME)
-	if _time >= FLIGHT_TIME and _time < TITLE_TIME:
+	if _time >= FLIGHT_TIME and _time < HILL_TIME:
 		_draw_sun_glow(_time - FLIGHT_TIME)
 	for i in BIOMES.size() + 1:
 		var change := FLIGHT_TIME + i * BIOME_TIME
@@ -114,44 +119,27 @@ func _draw_sun_glow(flight: float) -> void:
 	_put(_clouds, "sun_glow", SUN_GLOW - Vector2(sky.y + way * sky.x, 0), light)
 
 
-func _draw_space() -> void:
-	var way := smoothstep(START_TIME, FLIGHT_TIME, _time)
-	var light := roundf(smoothstep(4.0, 7.5, _time) * 14.0) / 14.0
-	_put(_back, "nebula", Vector2(-40.0 - way * 230.0, 0), Color(light, light, light))
-	var far := Vector2(-30.0 - way * 250.0, 0)
-	_put(_back, "far_stars_0", far, _fade(2.0, 4.0))
-	# The other half of them twinkles until the Earth is near.
-	if int(_time * 3.0) % 2 or _time > 12.0:
-		_put(_back, "far_stars_1", far, _fade(3.0, 5.0))
-	var galaxies := Color(1, 1, 1, smoothstep(4.5, 7.0, _time))
-	_put(_back, "galaxies", Vector2(-10.0 - way * 290.0, 0), galaxies)
-	_put(_back, "big_galaxy", Vector2(-70.0 - way * 360.0, 14), galaxies)
-	var near := "near_stars_%d" % (int(_time * 2.0) % 2)
-	_put(_back, near, Vector2(-way * 320.0, 0), _fade(2.5, 4.0))
-
-
 func _get_earth_way() -> float:
 	return clampf((_time - EARTH_TIME) / (FLIGHT_TIME - EARTH_TIME), 0.0, 1.0)
 
 
 func _get_earth_radius() -> float:
-	return 10.0 * exp(pow(_get_earth_way(), 1.25) * 3.75)
+	var way := _get_earth_way()
+	var radius := 10.2 * exp(pow(way, 1.25) * 3.75)
+	# It starts being only a point.
+	return radius - 5.2 + 5.0 * smoothstep(0.0, 1.0, way * 8.0)
 
 
 func _get_earth_place() -> Vector2:
-	var way := _get_earth_way()
-	return Vector2(
-		430.0 - 110.0 * smoothstep(0.0, 1.0, way * 1.3),
-		150.0 + 30.0 * smoothstep(0.0, 1.0, way) + maxf(way - 0.7, 0.0) * 120.0
-	)
+	return EARTH_START.lerp(EARTH_END, smoothstep(0.0, 1.0, _get_earth_way()))
 
 
 func _draw_moon() -> void:
 	var radius := _get_earth_radius()
-	var side := clampf(radius * 0.54, 5.0, 300.0)
-	var place := _get_earth_place() + Vector2(radius * 1.75 + 14.0, -radius * 0.8)
+	var side := clampf(radius * 0.36, 4.0, 300.0)
+	var place := _get_earth_place() + Vector2(radius * 1.42 + 10.0, -radius * 0.14)
 	var rect := Rect2((place - Vector2.ONE * side / 2.0).round(), Vector2.ONE * roundf(side))
-	_front.draw_texture_rect(_get_texture("moon"), rect, false, _fade(10.0, 11.0))
+	_front.draw_texture_rect(_get_texture("moon"), rect, false, _fade(10.8, 11.7))
 
 
 func _get_biome(flight: float) -> int:
@@ -232,11 +220,7 @@ func _draw_title(time: float) -> void:
 		if light > 0.0:
 			var bolt := "bolt_%d" % int(lightning.z)
 			_put(_clouds, bolt, Vector2(lightning.y, 0) + up, Color(1, 1, 1, light))
-	for i in 2:
-		var clouds := _get_texture("storm_clouds_%d" % i)
-		var x := -fposmod(time * (7.0 + i * 9.0) + i * 300.0, clouds.get_width())
-		for start: float in [x, x + clouds.get_width()]:
-			_clouds.draw_texture(clouds, (Vector2(start, 0) + up).round())
+	StoryStorm.draw_clouds(_clouds, time, up)
 	for lightning in LIGHTNINGS:
 		var strength := get_lightning(_time, lightning) * Settings.get_flash_strength()
 		var color := Color(LIGHTNING_COLOR, LIGHTNING_COLOR.a * strength)

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://jln6y2ncyp1s"
-path="res://.godot/imported/nebula.png-d4c214e3425de00c8c29cf5f31b4eaf4.ctex"
+uid="uid://dnx7mfi6e4m70"
+path="res://.godot/imported/phoenix_dark.png-1328df10871457d60bef9a2509b2dff7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/story/intro/nebula.png"
-dest_files=["res://.godot/imported/nebula.png-d4c214e3425de00c8c29cf5f31b4eaf4.ctex"]
+source_file="res://assets/story/intro/phoenix_dark.png"
+dest_files=["res://.godot/imported/phoenix_dark.png-1328df10871457d60bef9a2509b2dff7.ctex"]
 
 [params]
 

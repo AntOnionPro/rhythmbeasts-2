@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c5xtgfndleen5"
-path="res://.godot/imported/far_stars_0.png-1fe08679dbc07fdbe266d007d4f1335d.ctex"
+uid="uid://vhmyfff6ru2h"
+path="res://.godot/imported/sword_glow.png-0faa2000a9cff186a6c0058c34729978.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/story/intro/far_stars_0.png"
-dest_files=["res://.godot/imported/far_stars_0.png-1fe08679dbc07fdbe266d007d4f1335d.ctex"]
+source_file="res://assets/story/intro/sword_glow.png"
+dest_files=["res://.godot/imported/sword_glow.png-0faa2000a9cff186a6c0058c34729978.ctex"]
 
 [params]
 

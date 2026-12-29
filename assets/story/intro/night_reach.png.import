@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://86j6rybk0wnv"
-path="res://.godot/imported/big_galaxy.png-9d8eae586cc364105772cdbafdc44855.ctex"
+uid="uid://cmv5ho2fha3sh"
+path="res://.godot/imported/night_reach.png-0fa5a6af8fd748ad655a836efdd6bba2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/story/intro/big_galaxy.png"
-dest_files=["res://.godot/imported/big_galaxy.png-9d8eae586cc364105772cdbafdc44855.ctex"]
+source_file="res://assets/story/intro/night_reach.png"
+dest_files=["res://.godot/imported/night_reach.png-0fa5a6af8fd748ad655a836efdd6bba2.ctex"]
 
 [params]
 
