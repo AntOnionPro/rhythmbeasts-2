@@ -1,0 +1,171 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/story/harvest/harvest_screen.gd" id="screen"]
+[ext_resource type="Script" path="res://src/story/harvest/harvest_world.gd" id="world"]
+[ext_resource type="Script" path="res://src/story/harvest/harvest_overlay.gd" id="overlay"]
+[ext_resource type="Script" path="res://src/story/harvest/harvest_results.gd" id="results"]
+[ext_resource type="Script" path="res://src/rhythm/conductor.gd" id="conductor"]
+[ext_resource type="Script" path="res://src/audio/sound_player.gd" id="sounds"]
+[ext_resource type="Script" path="res://src/stages/drift.gd" id="drift"]
+[ext_resource type="PackedScene" path="res://src/ui/story/story_pause.tscn" id="pause"]
+[ext_resource type="Shader" path="res://src/story/harvest/cane.gdshader" id="cane"]
+[ext_resource type="Shader" path="res://src/story/harvest/ground.gdshader" id="ground"]
+[ext_resource type="Shader" path="res://src/story/harvest/grove.gdshader" id="grove"]
+[ext_resource type="Texture2D" path="res://assets/story/harvest/kim.png" id="t_kim"]
+[ext_resource type="Texture2D" path="res://assets/story/harvest/canes.png" id="t_canes"]
+[ext_resource type="Texture2D" path="res://assets/story/harvest/ground.png" id="t_ground"]
+[ext_resource type="Texture2D" path="res://assets/story/harvest/grove.png" id="t_grove"]
+[ext_resource type="Resource" path="res://data/songs/cerezos_y_bambu.tres" id="song"]
+[ext_resource type="Resource" path="res://data/sounds/cane_cut.tres" id="s_cut"]
+[ext_resource type="Resource" path="res://data/sounds/on_time.tres" id="s_perfect"]
+[ext_resource type="Resource" path="res://data/sounds/cane_bonk.tres" id="s_miss"]
+[ext_resource type="Resource" path="res://data/sounds/cane_fall.tres" id="s_fall"]
+[ext_resource type="Resource" path="res://data/sounds/swing_1.tres" id="s_swing"]
+
+[sub_resource type="ShaderMaterial" id="canes"]
+shader = ExtResource("cane")
+shader_parameter/canes = ExtResource("t_canes")
+shader_parameter/mist = Color(0.62, 0.8, 0.62, 1)
+shader_parameter/shade = Color(0.3, 0.46, 0.55, 1)
+
+[sub_resource type="ShaderMaterial" id="ground"]
+shader = ExtResource("ground")
+shader_parameter/ground = ExtResource("t_ground")
+shader_parameter/mist = Color(0.72, 0.85, 0.66, 1)
+
+[sub_resource type="ShaderMaterial" id="grove"]
+shader = ExtResource("grove")
+shader_parameter/grove = ExtResource("t_grove")
+
+[sub_resource type="PlaneMesh" id="ground_mesh"]
+size = Vector2(3000, 3000)
+
+[sub_resource type="CylinderMesh" id="wall_mesh"]
+top_radius = 650.0
+bottom_radius = 650.0
+height = 440.0
+radial_segments = 64
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="StandardMaterial3D" id="shadow"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.06, 0.08, 0.14, 0.4)
+
+[sub_resource type="CylinderMesh" id="shadow_mesh"]
+top_radius = 21.0
+bottom_radius = 21.0
+height = 0.1
+radial_segments = 20
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 1
+background_color = Color(0.11, 0.31, 0.35, 1)
+
+[node name="HarvestScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("screen")
+song = ExtResource("song")
+cut_sound = ExtResource("s_cut")
+perfect_sound = ExtResource("s_perfect")
+miss_sound = ExtResource("s_miss")
+fall_sound = ExtResource("s_fall")
+swing_sound = ExtResource("s_swing")
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+bus = &"Music"
+script = ExtResource("conductor")
+
+[node name="Sounds" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("sounds")
+
+[node name="View" type="SubViewportContainer" parent="."]
+texture_filter = 1
+custom_minimum_size = Vector2(1920, 1080)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -960.0
+offset_top = -540.0
+offset_right = 960.0
+offset_bottom = 540.0
+mouse_filter = 2
+stretch = true
+stretch_shrink = 4
+
+[node name="Pixels" type="SubViewport" parent="View"]
+handle_input_locally = false
+own_world_3d = true
+canvas_item_default_texture_filter = 0
+size = Vector2i(480, 270)
+render_target_update_mode = 4
+
+[node name="World" type="Node3D" parent="View/Pixels"]
+unique_name_in_owner = true
+script = ExtResource("world")
+
+[node name="Environment" type="WorldEnvironment" parent="View/Pixels/World"]
+environment = SubResource("environment")
+
+[node name="Camera" type="Camera3D" parent="View/Pixels/World"]
+unique_name_in_owner = true
+fov = 30.0
+far = 2500.0
+
+[node name="Wall" type="MeshInstance3D" parent="View/Pixels/World"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 205, 0)
+material_override = SubResource("grove")
+mesh = SubResource("wall_mesh")
+
+[node name="Ground" type="MeshInstance3D" parent="View/Pixels/World"]
+unique_name_in_owner = true
+material_override = SubResource("ground")
+mesh = SubResource("ground_mesh")
+
+[node name="Grove" type="MultiMeshInstance3D" parent="View/Pixels/World"]
+unique_name_in_owner = true
+material_override = SubResource("canes")
+
+[node name="KimShadow" type="MeshInstance3D" parent="View/Pixels/World"]
+unique_name_in_owner = true
+material_override = SubResource("shadow")
+mesh = SubResource("shadow_mesh")
+
+[node name="Kim" type="Sprite3D" parent="View/Pixels/World"]
+unique_name_in_owner = true
+pixel_size = 1.0
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("t_kim")
+hframes = 8
+vframes = 5
+
+[node name="Petals" type="Node2D" parent="View/Pixels"]
+script = ExtResource("drift")
+count = 26
+area = Vector2(500, 280)
+velocity = Vector2(-22, 16)
+colors = Array[Color]([Color(1, 0.83, 0.89, 1), Color(0.97, 0.6, 0.75, 1), Color(0.71, 0.9, 0.44, 1)])
+
+[node name="Overlay" type="Node2D" parent="View/Pixels"]
+unique_name_in_owner = true
+script = ExtResource("overlay")
+
+[node name="Results" type="Node2D" parent="View/Pixels"]
+unique_name_in_owner = true
+visible = false
+script = ExtResource("results")
+
+[node name="StoryPause" parent="." instance=ExtResource("pause")]
+unique_name_in_owner = true

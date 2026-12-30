@@ -55,10 +55,13 @@ const FIXED_BUTTONS: Dictionary[StringName, int] = {
 	&"pause": JOY_BUTTON_START,
 	&"tutorial_skip": JOY_BUTTON_BACK,
 	&"training_rival": JOY_BUTTON_BACK,
+	&"map": JOY_BUTTON_BACK,
 }
 const MENU_ACTIONS: Array[StringName] = [
 	&"ui_left", &"ui_right", &"ui_up", &"ui_down", &"ui_accept", &"ui_cancel"
 ]
+## They open the map of the story, unless they are given to another action.
+const MAP_KEYS: Array[int] = [KEY_M, KEY_TAB]
 const FORBIDDEN_KEYS: Array[int] = [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER]
 const FORBIDDEN_BUTTONS: Array[int] = [JOY_BUTTON_START, JOY_BUTTON_BACK, JOY_BUTTON_GUIDE]
 const KEY_NAMES: Dictionary[int, String] = {
@@ -124,6 +127,9 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	InputMap.add_action(&"pause")
 	InputMap.action_add_event(&"pause", _create_key(KEY_ESCAPE))
+	InputMap.add_action(&"map")
+	for key in MAP_KEYS:
+		InputMap.action_add_event(&"map", _create_key(key))
 	for action in FIXED_BUTTONS:
 		InputMap.action_add_event(action, _create_button(FIXED_BUTTONS[action]))
 	# The stick presses the buttons of the pad, so it must not count twice.

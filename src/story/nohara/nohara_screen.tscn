@@ -1,0 +1,214 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/story/nohara/nohara_screen.gd" id="screen"]
+[ext_resource type="Script" path="res://src/story/nohara/nohara_town.gd" id="town"]
+[ext_resource type="Script" path="res://src/story/nohara/kim_home.gd" id="home"]
+[ext_resource type="Script" path="res://src/story/nohara/chapter_title.gd" id="title"]
+[ext_resource type="Script" path="res://src/story/nohara/town_marks.gd" id="marks"]
+[ext_resource type="Script" path="res://src/story/dialogue_box.gd" id="dialogue"]
+[ext_resource type="Script" path="res://src/audio/sound_player.gd" id="sounds"]
+[ext_resource type="Script" path="res://src/stages/drift.gd" id="drift"]
+[ext_resource type="Script" path="res://src/ui/album/album_hints.gd" id="hints"]
+[ext_resource type="PackedScene" path="res://src/ui/story/story_pause.tscn" id="pause"]
+[ext_resource type="Texture2D" path="res://assets/story/nohara/ground.png" id="t_town"]
+[ext_resource type="AudioStream" path="res://assets/music/nohara_calma.ogg" id="song"]
+[ext_resource type="Resource" path="res://data/sounds/knock.tres" id="s_knock"]
+[ext_resource type="Resource" path="res://data/sounds/door_slide.tres" id="s_door"]
+[ext_resource type="Resource" path="res://data/sounds/chew.tres" id="s_chew"]
+[ext_resource type="Resource" path="res://data/sounds/bite.tres" id="s_bite"]
+[ext_resource type="Resource" path="res://data/sounds/gulp.tres" id="s_gulp"]
+[ext_resource type="Resource" path="res://data/sounds/far_light.tres" id="s_light"]
+[ext_resource type="Resource" path="res://data/sounds/talk.tres" id="s_talk"]
+[ext_resource type="Resource" path="res://data/sounds/cane_bonk.tres" id="s_locked"]
+[ext_resource type="Script" path="res://src/story/story_hud.gd" id="hud"]
+[ext_resource type="Script" path="res://src/story/quick_map.gd" id="map"]
+[ext_resource type="Shader" path="res://src/story/explored.gdshader" id="explored"]
+[ext_resource type="Script" path="res://src/ui/story/story_zone.gd" id="zone"]
+[ext_resource type="Texture2D" path="res://assets/story/nohara/overview.png" id="t_overview"]
+[ext_resource type="Texture2D" path="res://assets/story/nohara/minimap.png" id="t_minimap"]
+[ext_resource type="Resource" path="res://data/sounds/chest_open.tres" id="s_chest_open"]
+[ext_resource type="Resource" path="res://data/sounds/treasure.tres" id="s_treasure"]
+[ext_resource type="Resource" path="res://data/sounds/coin.tres" id="s_coin"]
+[ext_resource type="Resource" path="res://data/sounds/map_open.tres" id="s_map_open"]
+[ext_resource type="Resource" path="res://data/story/jungle.tres" id="z_jungle"]
+[ext_resource type="Resource" path="res://data/story/atenas.tres" id="z_atenas"]
+[ext_resource type="Resource" path="res://data/story/nohara.tres" id="z_nohara"]
+[ext_resource type="Resource" path="res://data/story/crystals.tres" id="z_crystals"]
+[ext_resource type="Resource" path="res://data/story/swamp.tres" id="z_swamp"]
+[ext_resource type="Resource" path="res://data/story/autumn.tres" id="z_autumn"]
+[ext_resource type="Resource" path="res://data/story/beach.tres" id="z_beach"]
+[ext_resource type="Resource" path="res://data/story/park.tres" id="z_park"]
+[ext_resource type="Resource" path="res://data/story/desert.tres" id="z_desert"]
+[ext_resource type="Resource" path="res://data/story/robots.tres" id="z_robots"]
+[ext_resource type="Resource" path="res://data/story/catania.tres" id="z_catania"]
+[ext_resource type="Resource" path="res://data/story/corn_valley.tres" id="z_corn_valley"]
+
+[node name="NoharaScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("screen")
+song = ExtResource("song")
+knock_sound = ExtResource("s_knock")
+door_sound = ExtResource("s_door")
+chew_sound = ExtResource("s_chew")
+bite_sound = ExtResource("s_bite")
+gulp_sound = ExtResource("s_gulp")
+light_sound = ExtResource("s_light")
+chest_sound = ExtResource("s_chest_open")
+treasure_sound = ExtResource("s_treasure")
+map_sound = ExtResource("s_map_open")
+locked_sound = ExtResource("s_locked")
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+volume_db = -6.0
+bus = &"Music"
+
+[node name="Sounds" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("sounds")
+
+[node name="TownView" type="SubViewportContainer" parent="."]
+texture_filter = 1
+custom_minimum_size = Vector2(1920, 1080)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -960.0
+offset_top = -540.0
+offset_right = 960.0
+offset_bottom = 540.0
+mouse_filter = 2
+stretch = true
+stretch_shrink = 3
+
+[node name="Pixels" type="SubViewport" parent="TownView"]
+handle_input_locally = false
+disable_3d = true
+snap_2d_transforms_to_pixel = true
+canvas_item_default_texture_filter = 0
+size = Vector2i(640, 360)
+render_target_update_mode = 4
+
+[node name="Town" type="Node2D" parent="TownView/Pixels"]
+unique_name_in_owner = true
+script = ExtResource("town")
+
+[node name="Ground" type="Sprite2D" parent="TownView/Pixels/Town"]
+texture = ExtResource("t_town")
+centered = false
+
+[node name="Standing" type="Node2D" parent="TownView/Pixels/Town"]
+unique_name_in_owner = true
+y_sort_enabled = true
+
+[node name="Petals" type="Node2D" parent="TownView/Pixels/Town"]
+script = ExtResource("drift")
+count = 170
+area = Vector2(2380, 1740)
+velocity = Vector2(-20, 14)
+colors = Array[Color]([Color(1, 0.83, 0.89, 1), Color(0.97, 0.6, 0.75, 1)])
+
+[node name="Marks" type="Node2D" parent="TownView/Pixels"]
+unique_name_in_owner = true
+script = ExtResource("marks")
+
+[node name="View" type="SubViewportContainer" parent="."]
+unique_name_in_owner = true
+texture_filter = 1
+custom_minimum_size = Vector2(1920, 1080)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -960.0
+offset_top = -540.0
+offset_right = 960.0
+offset_bottom = 540.0
+mouse_filter = 2
+stretch = true
+stretch_shrink = 4
+
+[node name="Pixels" type="SubViewport" parent="View"]
+handle_input_locally = false
+transparent_bg = true
+disable_3d = true
+snap_2d_transforms_to_pixel = true
+canvas_item_default_texture_filter = 0
+size = Vector2i(480, 270)
+render_target_update_mode = 4
+
+[node name="Home" type="Node2D" parent="View/Pixels"]
+unique_name_in_owner = true
+script = ExtResource("home")
+
+[node name="Title" type="Node2D" parent="View/Pixels"]
+unique_name_in_owner = true
+script = ExtResource("title")
+
+[node name="Hud" type="Node2D" parent="View/Pixels" node_paths=PackedStringArray("sounds")]
+unique_name_in_owner = true
+script = ExtResource("hud")
+map_texture = ExtResource("t_minimap")
+map_shader = ExtResource("explored")
+coin_sound = ExtResource("s_coin")
+sounds = NodePath("../../../Sounds")
+
+[node name="Hints" type="Control" parent="View/Pixels"]
+unique_name_in_owner = true
+offset_top = -86.0
+offset_right = 480.0
+offset_bottom = 184.0
+mouse_filter = 2
+script = ExtResource("hints")
+has_edge = true
+
+[node name="Dialogue" type="Node2D" parent="View/Pixels" node_paths=PackedStringArray("sounds")]
+unique_name_in_owner = true
+script = ExtResource("dialogue")
+voice = ExtResource("s_talk")
+sounds = NodePath("../../../Sounds")
+
+[node name="MapView" type="SubViewportContainer" parent="."]
+texture_filter = 1
+custom_minimum_size = Vector2(1920, 1080)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -960.0
+offset_top = -540.0
+offset_right = 960.0
+offset_bottom = 540.0
+mouse_filter = 2
+stretch = true
+stretch_shrink = 3
+
+[node name="Pixels" type="SubViewport" parent="MapView"]
+handle_input_locally = false
+transparent_bg = true
+disable_3d = true
+snap_2d_transforms_to_pixel = true
+canvas_item_default_texture_filter = 0
+size = Vector2i(640, 360)
+render_target_update_mode = 4
+
+[node name="QuickMap" type="Node2D" parent="MapView/Pixels"]
+unique_name_in_owner = true
+script = ExtResource("map")
+town_texture = ExtResource("t_overview")
+map_shader = ExtResource("explored")
+zones = Array[ExtResource("zone")]([ExtResource("z_jungle"), ExtResource("z_atenas"), ExtResource("z_nohara"), ExtResource("z_crystals"), ExtResource("z_swamp"), ExtResource("z_autumn"), ExtResource("z_beach"), ExtResource("z_park"), ExtResource("z_desert"), ExtResource("z_robots"), ExtResource("z_catania"), ExtResource("z_corn_valley")])
+zone = ExtResource("z_nohara")
+
+[node name="StoryPause" parent="." instance=ExtResource("pause")]
+unique_name_in_owner = true

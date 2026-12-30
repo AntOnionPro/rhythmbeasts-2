@@ -1,7 +1,7 @@
 class_name StoryScreen
 extends Control
-## Story mode: its introduction and the map to choose where it starts. There is nothing after
-## the map yet.
+## Story mode: its introduction and the map to choose where it starts. Only some towns have
+## something to play yet.
 
 const MENU_SCENE := "res://src/ui/main_menu.tscn"
 ## The narrator ends, and the map can be used.
@@ -22,6 +22,9 @@ const SILENCE_DB := -40.0
 const SYNC_SPEED := 6.0
 const SKIP_HINT_PLACE := Vector2(530, -333)
 const PAUSE_HINT_PLACE := Vector2(530, 0)
+
+## To come back from what was played, without the introduction.
+static var starts_in_map := false
 
 @export var song: SongData
 
@@ -45,6 +48,10 @@ func _ready() -> void:
 	_pause.menu_requested.connect(_leave)
 	Controls.changed.connect(_show_hints)
 	_music.set_song(song)
+	if starts_in_map:
+		starts_in_map = false
+		_start_map()
+		return
 	show_time(0.0)
 	_show_hints()
 
@@ -155,9 +162,11 @@ func _start_map() -> void:
 	_show_hints()
 
 
-## Choosing does nothing until there is a story to play.
 func _choose() -> void:
-	if _map.selected:
+	if _map.selected and _map.selected.scene:
+		UiSounds.play(UiSounds.stage)
+		Transition.change_scene(_map.selected.scene, _music)
+	elif _map.selected:
 		UiSounds.play(UiSounds.locked)
 
 

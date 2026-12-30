@@ -14,6 +14,8 @@ function staff(b,q){var a=q[2]*Math.PI/180,c=Math.cos(a),s=Math.sin(a),L=q[3]||6
  var T=[q[0]+c*(L/2-5),q[1]+s*(L/2-5)],N=[-s,c];[[1,-7,8],[-1,-3,8]].forEach(function(f){var R=[T[0]+N[0]*2*f[0],T[1]+N[1]*2*f[0]],E=[R[0]+N[0]*f[2]*f[0]*.75+c*f[1],R[1]+N[1]*f[2]*f[0]*.75+s*f[1]+2],M=[(R[0]+E[0])/2,(R[1]+E[1])/2],d=[(E[1]-R[1])*.28,-(E[0]-R[0])*.28];area(b,[R,[M[0]+d[0],M[1]+d[1]],E,[M[0]-d[0],M[1]-d[1]]],function(x,y){return ((x-M[0])*d[0]+(y-M[1])*d[1])>0?CANE[2]:CANE[1]})})}
 // Abanico abierto: radio r, hacia el ángulo a, con varillas y borde claro.
 function fan(b,x0,y0,r,a,open){a=a*Math.PI/180;open=open||1.15;var m=mask();for(var y=0;y<H;y++)for(var x=0;x<W;x++){var X=ux(x)-x0,Y=uy(y)-y0,d=Math.hypot(X,Y),g=Math.atan2(Y,X)-a;g=Math.atan2(Math.sin(g),Math.cos(g));if(d>r||Math.abs(g)>open)continue;m[y*W+x]=1;var k=Math.floor((g+open)/(2*open)*7*2)%2;b.set(x,y,d<r*.38?(k?STRAW[1]:STRAW[3]):d>r-1.6?IVORY:d>r-3?PINK[1]:k?PINK[2]:PINK[3])}nubs(b,m);rim(b,m)}
+// Pierna que patea: va recta hasta el pie, que queda de frente al golpe. k: x, y del pie.
+function kick(b,a,k){var g=Math.atan2(k[1]-a[1],k[0]-a[0]),c=Math.cos(g),s=Math.sin(g);solid(b,[cap(a,[k[0]-c*3,k[1]-s*3],7,5.6),cap([k[0]+s*4,k[1]-c*4],[k[0]-s*2.5,k[1]+c*2.5],4,4)],FURF)}
 var o_,EYE_={open:['ww.','wkk','wkk','.w.'],focus:['w..','wwk','wkk','.w.'],joy:['...','.w.','w.w','...'],shut:['...','...','www','...'],pain:['w..','.ww','w..','...'],wide:['www','wkk','wkk','www'],hurt:['w..','.ww','w..','...']};
 var BROW_={calm:[['.kkk','k...'],['kkk.','...k']],rage:[['kk..','.kkk'],['..kk','kkk.']],worry:[['..kk','kk..'],['kk..','..kk']]};
 function head(p,o,B,hc,ha){var Q=function(x,y){return rotp([hc[0]+x,hc[1]+y],ha,hc)},b=B('orejas'),e;
@@ -21,7 +23,7 @@ function head(p,o,B,hc,ha){var Q=function(x,y){return rotp([hc[0]+x,hc[1]+y],ha,
  b=B('cabeza');solid(b,[sell([hc[0],hc[1],15,12.2,2.5,ha]),sell([hc[0]-1,hc[1]+3.5,15.6,9.4,2.5,ha])],SNOW,{lift:.34});
  b=B('cara');var L=Q(-1.5,-.2),R=Q(10.2,-.2);
  [[L,.45,4],[R,-.45,3.4]].forEach(function(q){var f=sell([q[0][0],q[0][1]+1,q[2],4.7,2.1,q[1]+ha]);for(var y=0;y<H;y++)for(var x=0;x<W;x++)if(f(ux(x),uy(y)))b.set(x,y,FUR[1])});
- var E=EYE_[p.face[1]],W2=BROW_[p.face[0]];px(b,L[0]-1,L[1]-1,E,C1);px(b,R[0]-1,R[1]-1,p.face[1]=='hurt'?E.map(function(r){return r.split('').reverse().join('')}):E,C1);
+ var E=EYE_[p.face[1]],W2=BROW_[p.face[0]];px(b,L[0]-1,L[1]-1,E,C1);if(p.face[2])px(b,R[0]-1,R[1]-1,EYE_[p.face[2]],C1);else px(b,R[0]-1,R[1]-1,p.face[1]=='hurt'?E.map(function(r){return r.split('').reverse().join('')}):E,C1);
  px(b,L[0]-2,L[1]-7,W2[0],C1);px(b,R[0]-1,R[1]-7,W2[1],C1);
  var n=Q(5.6,4);px(b,n[0]-2,n[1]-1,['kkkk','kkkk','.kk.'],C1);
  var M={smile:['k..k..k','.kk.kk.'],open:['.kkkkk.','.kttk..','..kk...'],firm:['.......','.kkkkk.'],chew:['..kkk..','.k...k.']}[p.mouth||'smile'];px(b,n[0]-3,n[1]+2,M,C1);
@@ -36,7 +38,7 @@ function render(p){var o=o_={},B=function(n){return o[n]=new Buf()},r=[p.x||0,p.
  b=B('atras');(p.back||[]).forEach(function(f){fan(b,f[0],f[1],f[2],f[3],f[4])});
  if(p.st&&p.sb){staff(b,p.st)}
  b=B('brazo-lejano');limb(b,f1,fh,p.fs||-1,true);
- b=B('pierna-lejana');if(!p.sit)solid(b,[cap([40+r[0],54+r[1]],[p.ff[0],p.ff[1]-4],6.8,5.8),cap([p.ff[0]-2,p.ff[1]-3.2],[p.ff[0]+3,p.ff[1]-3.2],3.8,3.8)],FURF);
+ b=B('pierna-lejana');if(p.fk)kick(b,[40+r[0],52+r[1]],p.fk);else if(!p.sit)solid(b,[cap([40+r[0],54+r[1]],[p.ff[0],p.ff[1]-4],6.8,5.8),cap([p.ff[0]-2,p.ff[1]-3.2],[p.ff[0]+3,p.ff[1]-3.2],3.8,3.8)],FURF);
  b=B('pierna-cercana');if(!p.sit)solid(b,[cap([22+r[0],54+r[1]],[p.nf[0],p.nf[1]-4],7,6),cap([p.nf[0]-2,p.nf[1]-3.4],[p.nf[0]+3.5,p.nf[1]-3],3.6,3.6)],FUR);
  b=B('torso');var bd=sell([bc[0],bc[1],17.4,p.sit?14.6:15.4,2.35,t]);solid(b,[bd],SNOW,{lift:.3});
  recolor(b,SNOW,FUR,function(X,Y){var q=rotp([X,Y],-t,bc);return q[1]-bc[1]<-2.6-.018*Math.pow(q[0]-bc[0]-4,2)+1.5});

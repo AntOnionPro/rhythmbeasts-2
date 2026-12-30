@@ -13,3 +13,5 @@ extends Resource
 @export var lock_place := Vector2.ZERO
 ## Seconds that it waits to come out of the sea.
 @export var rise_time := 0.0
+## What is played there. Without it, nothing happens yet.
+@export_file("*.tscn") var scene := ""

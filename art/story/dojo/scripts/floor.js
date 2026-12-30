@@ -1,0 +1,2 @@
+// Tatami visto desde arriba: esteras de 128x64 con orilla oscura, puestas como ladrillos. Se repite.
+draw('piso',function(b){var T=pal('8a7c48 a89a58 c4b46c d8cc88');for(var y=0;y<H;y++)for(var x=0;x<W;x++){var r=y>>6,X=(x+(r%2?64:0))%128,Y=y%64;b.set(x,y,X<3||X>124||Y<4||Y>59?ton(pal('28403c 3c5c50 507464'),.5+(hash(x>>2,y>>2,5)-.5)*.3,x,y,.3):ton(T,.6+((y>>1)%2?.06:-.06)+(noise(x/22,y/3,6+r)-.5)*.3+((r+((x+(r%2?64:0))>>7))%2?.07:-.05),x,y,.25))}});
