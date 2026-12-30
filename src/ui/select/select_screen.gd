@@ -5,6 +5,7 @@ enum Phase { PLAYER, RIVAL, VERSUS, STAGE, READY }
 
 const MENU_SCENE := "res://src/ui/main_menu.tscn"
 const FIGHT_SCENE := "res://src/fight/fight_test.tscn"
+const LAUNCH_SCENE := "res://src/launch/launch_fight.tscn"
 const PLAYER_CURSOR := "P1"
 const RIVAL_CURSOR := "P2"
 const STAGE_CURSOR := ""
@@ -432,7 +433,10 @@ func _show_versus() -> void:
 	_tween.tween_callback(_crash)
 	_tween.tween_property(_versus, "scale", Vector2.ONE, 0.2).from(Vector2.ONE * 2.5)
 	_tween.tween_interval(VERSUS_TIME)
-	_tween.tween_callback(Transition.cover.bind(_open_stages))
+	if MatchSetup.is_launch:
+		_tween.tween_callback(Transition.change_scene.bind(LAUNCH_SCENE, _music))
+	else:
+		_tween.tween_callback(Transition.cover.bind(_open_stages))
 
 
 func _charge(time: float) -> void:

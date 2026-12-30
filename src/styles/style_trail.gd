@@ -49,6 +49,16 @@ func is_empty() -> bool:
 	return _stamps.is_empty()
 
 
+func clear() -> void:
+	_stamps.clear()
+
+
+## Moves all that was painted. [param move] receives each place and returns the new one.
+func drift(move: Callable) -> void:
+	for one in _stamps:
+		one.place = move.call(one.place)
+
+
 func stamp(place: Vector2, radius: float, kind: ArtStyle.Kind) -> void:
 	var new := Stamp.new()
 	new.place = place

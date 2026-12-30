@@ -14,7 +14,7 @@ const TEXTS: Array[String] = [
 const AVAILABLE: Array[String] = [
 	"COMBATE 1VS1", "CÓMO JUGAR", "HISTORIA", "ÁLBUM", "CONFIGURACIÓN", "SALIR"
 ]
-const MODES: Array[String] = ["MUSICAL", "LIBRE", "PRÁCTICA"]
+const MODES: Array[String] = ["MUSICAL", "LIBRE", "LANZAMIENTO", "PRÁCTICA"]
 const ANIMATION_WAIT := MenuOption.ANIMATION_TIME + 0.1
 
 var _viewport: SubViewport
@@ -117,10 +117,10 @@ func test_the_kinds_of_fight_slide_out_and_back() -> void:
 
 func test_the_kinds_of_fight_are_chosen_with_the_keyboard() -> void:
 	_open_modes()
-	for text: String in ["LIBRE", "PRÁCTICA", "CÓMO JUGAR"]:
+	for text: String in ["LIBRE", "LANZAMIENTO", "PRÁCTICA", "CÓMO JUGAR"]:
 		_press_key(&"ui_down")
 		assert_eq((_viewport.gui_get_focus_owner() as MenuOption).text, text)
-	for text: String in ["PRÁCTICA", "LIBRE", "MUSICAL", "COMBATE 1VS1"]:
+	for text: String in ["PRÁCTICA", "LANZAMIENTO", "LIBRE", "MUSICAL", "COMBATE 1VS1"]:
 		_press_key(&"ui_up")
 		assert_eq((_viewport.gui_get_focus_owner() as MenuOption).text, text)
 
@@ -256,3 +256,11 @@ func test_the_options_go_from_blue_to_green() -> void:
 		assert_gt(tint, last)
 		last = tint
 	assert_eq(last, 1.0)
+
+
+func test_only_the_launch_fights_are_launch_fights() -> void:
+	MatchSetup.prepare(FightSimulation.Mode.MUSICAL, false, true)
+	assert_true(MatchSetup.is_launch)
+	assert_false(MatchSetup.is_practice)
+	MatchSetup.prepare(FightSimulation.Mode.FREE)
+	assert_false(MatchSetup.is_launch)

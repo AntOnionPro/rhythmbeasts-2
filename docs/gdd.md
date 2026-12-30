@@ -393,6 +393,7 @@ Dentro de la ventana el golpe cuenta a tiempo, fuera de ella no. Entre un beat y
 
 - **Musical:** el ritmo decide la fuerza de los golpes (5.1). La práctica usa estas reglas.
 - **Libre:** pelea normal, con la música al fondo y más baja. El ritmo no cambia nada: todos los golpes valen igual, el daño no crece y ninguno se encadena antes de recuperarse. La barra sube con cada golpe que conecta y se llena con 12 golpes. No hay medidor del ritmo, combos de la canción ni datos de ritmo en los resultados.
+- **Lanzamiento:** gana quien saca al rival del escenario. Cada golpe suma porcentaje, y con más porcentaje se sale volando más lejos. A tiempo, el golpe 1 sujeta y el 2 lanza; fuera de tiempo apenas empujan. Hay doble salto, 3 vidas y un solo escenario, un agujero negro que a ratos jala todo hacia un lado y toma el estilo de uno de los dos personajes al azar. Todavía no tiene golpe especial ni diferencias de movimiento entre personajes.
 
 **CPU (niveles y comportamiento):**
 

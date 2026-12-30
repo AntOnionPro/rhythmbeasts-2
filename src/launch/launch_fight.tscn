@@ -1,0 +1,117 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/launch/launch_trails.gd" id="trails"]
+[ext_resource type="Script" path="res://src/launch/launch_fight.gd" id="fight"]
+[ext_resource type="Script" path="res://src/launch/launch_figure.gd" id="figure"]
+[ext_resource type="Script" path="res://src/launch/launch_effects.gd" id="effects"]
+[ext_resource type="Script" path="res://src/launch/launch_hud.gd" id="hud"]
+[ext_resource type="Script" path="res://src/launch/launch_sounds.gd" id="sounds"]
+[ext_resource type="Script" path="res://src/rhythm/conductor.gd" id="conductor"]
+[ext_resource type="Script" path="res://src/input/player_controller.gd" id="player"]
+[ext_resource type="Script" path="res://src/fight/timing_meter.gd" id="meter"]
+[ext_resource type="Script" path="res://src/audio/sound_data.gd" id="sound_data"]
+[ext_resource type="Script" path="res://src/simulation/character_data.gd" id="character_data"]
+[ext_resource type="PackedScene" path="res://src/launch/black_hole/black_hole_view.tscn" id="stage"]
+[ext_resource type="PackedScene" path="res://src/ui/story/story_pause.tscn" id="pause"]
+[ext_resource type="Resource" path="res://data/songs/rapid_response.tres" id="song"]
+[ext_resource type="Resource" path="res://data/characters/wolf.tres" id="wolf"]
+[ext_resource type="Resource" path="res://data/characters/panda.tres" id="panda"]
+[ext_resource type="Resource" path="res://data/sounds/swing_1.tres" id="s_swing_1"]
+[ext_resource type="Resource" path="res://data/sounds/swing_2.tres" id="s_swing_2"]
+[ext_resource type="Resource" path="res://data/sounds/hit_1.tres" id="s_hit_1"]
+[ext_resource type="Resource" path="res://data/sounds/hit_2.tres" id="s_hit_2"]
+[ext_resource type="Resource" path="res://data/sounds/on_time.tres" id="s_on_time"]
+[ext_resource type="Resource" path="res://data/sounds/weak_hit.tres" id="s_weak_hit"]
+[ext_resource type="Resource" path="res://data/sounds/block.tres" id="s_block"]
+[ext_resource type="Resource" path="res://data/sounds/guard_break.tres" id="s_guard_break"]
+[ext_resource type="Resource" path="res://data/sounds/special_hit.tres" id="s_special_hit"]
+[ext_resource type="Resource" path="res://data/sounds/knockout.tres" id="s_knockout"]
+[ext_resource type="Resource" path="res://data/sounds/final_knockout.tres" id="s_final_knockout"]
+[ext_resource type="Resource" path="res://data/sounds/flap.tres" id="s_flap"]
+[ext_resource type="Resource" path="res://data/sounds/lava_warning.tres" id="s_lava_warning"]
+[ext_resource type="Resource" path="res://data/sounds/wind.tres" id="s_wind"]
+[ext_resource type="Resource" path="res://data/sounds/far_light.tres" id="s_storm"]
+[ext_resource type="Resource" path="res://data/sounds/lava_fall.tres" id="s_eruption"]
+
+[node name="LaunchFight" type="Node2D"]
+script = ExtResource("fight")
+song = ExtResource("song")
+characters = Array[ExtResource("character_data")]([ExtResource("wolf"), ExtResource("panda")])
+
+[node name="Stage" parent="." instance=ExtResource("stage")]
+unique_name_in_owner = true
+
+[node name="Trails" type="Node2D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("trails")
+
+[node name="RivalFigure" type="Node2D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("figure")
+
+[node name="PlayerFigure" type="Node2D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("figure")
+
+[node name="Effects" type="Node2D" parent="."]
+unique_name_in_owner = true
+texture_filter = 1
+scale = Vector2(3, 3)
+script = ExtResource("effects")
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+bus = &"Music"
+volume_db = -6.0
+script = ExtResource("conductor")
+
+[node name="Player" type="Node" parent="." node_paths=PackedStringArray("conductor")]
+unique_name_in_owner = true
+script = ExtResource("player")
+conductor = NodePath("../Music")
+
+[node name="Sounds" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("sounds")
+swings = Array[ExtResource("sound_data")]([ExtResource("s_swing_1"), ExtResource("s_swing_2")])
+hits = Array[ExtResource("sound_data")]([ExtResource("s_hit_1"), ExtResource("s_hit_2")])
+on_time = ExtResource("s_on_time")
+weak_hit = ExtResource("s_weak_hit")
+block = ExtResource("s_block")
+guard_break = ExtResource("s_guard_break")
+launch = ExtResource("s_special_hit")
+knockout = ExtResource("s_knockout")
+final_knockout = ExtResource("s_final_knockout")
+jump = ExtResource("s_flap")
+warning = ExtResource("s_lava_warning")
+pull = ExtResource("s_wind")
+visit = ExtResource("s_storm")
+merge = ExtResource("s_eruption")
+
+[node name="Screen" type="CanvasLayer" parent="."]
+
+[node name="Hud" type="Control" parent="Screen"]
+unique_name_in_owner = true
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("hud")
+
+[node name="TimingMeter" type="Control" parent="Screen"]
+unique_name_in_owner = true
+texture_filter = 1
+layout_mode = 3
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -270.0
+offset_top = 126.0
+offset_right = 270.0
+offset_bottom = 240.0
+mouse_filter = 2
+script = ExtResource("meter")
+
+[node name="Pause" parent="." instance=ExtResource("pause")]
+unique_name_in_owner = true

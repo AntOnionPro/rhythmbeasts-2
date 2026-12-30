@@ -137,6 +137,14 @@ layout_mode = 0
 text = "LIBRE"
 script = ExtResource("2_option")
 
+[node name="LaunchOption" type="Button" parent="Options"]
+unique_name_in_owner = true
+visible = false
+material = SubResource("Material_mode")
+layout_mode = 0
+text = "LANZAMIENTO"
+script = ExtResource("2_option")
+
 [node name="PracticeOption" type="Button" parent="Options"]
 unique_name_in_owner = true
 visible = false
