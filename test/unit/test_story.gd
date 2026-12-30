@@ -108,9 +108,10 @@ func test_shows_the_sentence_of_the_selected_town() -> void:
 	assert_eq(name_label.text, StoryMap.ASK_TEXT)
 
 
-func test_choosing_does_nothing_yet() -> void:
+func test_choosing_does_nothing_where_there_is_nothing_to_play() -> void:
 	_open_map()
 	_map.select(_map.zones[1])
+	assert_eq(_map.zones[1].scene, "")
 	_press(&"ui_accept")
 	assert_false(Transition.is_covering)
 	assert_eq(_map.selected, _map.zones[1])

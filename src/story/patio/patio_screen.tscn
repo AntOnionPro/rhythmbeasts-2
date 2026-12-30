@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/story/patio/patio_screen.gd" id="screen"]
+[ext_resource type="Script" path="res://src/story/patio/patio_view.gd" id="patio"]
+[ext_resource type="Script" path="res://src/rhythm/conductor.gd" id="conductor"]
+[ext_resource type="Script" path="res://src/audio/sound_player.gd" id="sounds"]
+[ext_resource type="PackedScene" path="res://src/ui/story/story_pause.tscn" id="pause"]
+[ext_resource type="Resource" path="res://data/songs/cerezos_y_bambu.tres" id="song"]
+[ext_resource type="Resource" path="res://data/sounds/cane_cut.tres" id="s_break"]
+[ext_resource type="Resource" path="res://data/sounds/swing_1.tres" id="s_swing"]
+[ext_resource type="Resource" path="res://data/sounds/swing_2.tres" id="s_throw"]
+[ext_resource type="Resource" path="res://data/sounds/on_time.tres" id="s_perfect"]
+[ext_resource type="Resource" path="res://data/sounds/cane_bonk.tres" id="s_hurt"]
+
+[node name="PatioScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("screen")
+song = ExtResource("song")
+break_sound = ExtResource("s_break")
+swing_sound = ExtResource("s_swing")
+throw_sound = ExtResource("s_throw")
+perfect_sound = ExtResource("s_perfect")
+hurt_sound = ExtResource("s_hurt")
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+bus = &"Music"
+script = ExtResource("conductor")
+
+[node name="Sounds" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("sounds")
+
+[node name="View" type="SubViewportContainer" parent="."]
+texture_filter = 1
+custom_minimum_size = Vector2(1920, 1080)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -960.0
+offset_top = -540.0
+offset_right = 960.0
+offset_bottom = 540.0
+mouse_filter = 2
+stretch = true
+stretch_shrink = 4
+
+[node name="Pixels" type="SubViewport" parent="View"]
+handle_input_locally = false
+own_world_3d = true
+canvas_item_default_texture_filter = 0
+size = Vector2i(480, 270)
+render_target_update_mode = 4
+
+[node name="Patio" type="Node2D" parent="View/Pixels"]
+unique_name_in_owner = true
+script = ExtResource("patio")
+
+[node name="StoryPause" parent="." instance=ExtResource("pause")]
+unique_name_in_owner = true

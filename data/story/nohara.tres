@@ -11,3 +11,4 @@ is_locked = false
 ramp = 0
 texture = ExtResource("2_texture")
 rise_time = 1.0
+scene = "res://src/story/nohara/nohara_screen.tscn"

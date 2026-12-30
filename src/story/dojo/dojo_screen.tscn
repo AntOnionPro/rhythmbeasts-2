@@ -1,0 +1,146 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/story/dojo/dojo_screen.gd" id="screen"]
+[ext_resource type="Script" path="res://src/story/dojo/dojo_world.gd" id="world"]
+[ext_resource type="Script" path="res://src/story/dojo/dojo_overlay.gd" id="overlay"]
+[ext_resource type="Script" path="res://src/story/dialogue_box.gd" id="dialogue"]
+[ext_resource type="Script" path="res://src/rhythm/conductor.gd" id="conductor"]
+[ext_resource type="Script" path="res://src/audio/sound_player.gd" id="sounds"]
+[ext_resource type="PackedScene" path="res://src/ui/story/story_pause.tscn" id="pause"]
+[ext_resource type="Texture2D" path="res://assets/story/harvest/kim.png" id="t_kim"]
+[ext_resource type="Texture2D" path="res://assets/story/dojo/sugi.png" id="t_sugi"]
+[ext_resource type="AudioStream" path="res://assets/music/nohara_calma.ogg" id="calm"]
+[ext_resource type="Resource" path="res://data/songs/cerezos_y_bambu.tres" id="song"]
+[ext_resource type="Resource" path="res://data/sounds/block.tres" id="s_block"]
+[ext_resource type="Resource" path="res://data/sounds/swing_1.tres" id="s_dodge"]
+[ext_resource type="Resource" path="res://data/sounds/hit_1.tres" id="s_kick"]
+[ext_resource type="Resource" path="res://data/sounds/hit_2.tres" id="s_strong"]
+[ext_resource type="Resource" path="res://data/sounds/on_time.tres" id="s_perfect"]
+[ext_resource type="Resource" path="res://data/sounds/cane_bonk.tres" id="s_hurt"]
+[ext_resource type="Resource" path="res://data/sounds/final_knockout.tres" id="s_final"]
+[ext_resource type="Resource" path="res://data/sounds/drum.tres" id="s_drum"]
+[ext_resource type="Resource" path="res://data/sounds/talk.tres" id="s_talk"]
+
+[sub_resource type="StandardMaterial3D" id="shadow"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.1, 0.06, 0.12, 0.42)
+
+[sub_resource type="CylinderMesh" id="shadow_mesh"]
+top_radius = 21.0
+bottom_radius = 21.0
+height = 0.1
+radial_segments = 20
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 1
+background_color = Color(0.12, 0.07, 0.1, 1)
+
+[node name="DojoScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("screen")
+song = ExtResource("song")
+calm_song = ExtResource("calm")
+block_sound = ExtResource("s_block")
+dodge_sound = ExtResource("s_dodge")
+kick_sound = ExtResource("s_kick")
+strong_sound = ExtResource("s_strong")
+perfect_sound = ExtResource("s_perfect")
+hurt_sound = ExtResource("s_hurt")
+final_sound = ExtResource("s_final")
+drum_sound = ExtResource("s_drum")
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+bus = &"Music"
+script = ExtResource("conductor")
+
+[node name="Calm" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+bus = &"Music"
+
+[node name="Sounds" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("sounds")
+
+[node name="View" type="SubViewportContainer" parent="."]
+texture_filter = 1
+custom_minimum_size = Vector2(1920, 1080)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -960.0
+offset_top = -540.0
+offset_right = 960.0
+offset_bottom = 540.0
+mouse_filter = 2
+stretch = true
+stretch_shrink = 4
+
+[node name="Pixels" type="SubViewport" parent="View"]
+handle_input_locally = false
+own_world_3d = true
+canvas_item_default_texture_filter = 0
+size = Vector2i(480, 270)
+render_target_update_mode = 4
+
+[node name="World" type="Node3D" parent="View/Pixels"]
+unique_name_in_owner = true
+script = ExtResource("world")
+
+[node name="Environment" type="WorldEnvironment" parent="View/Pixels/World"]
+environment = SubResource("environment")
+
+[node name="Camera" type="Camera3D" parent="View/Pixels/World"]
+unique_name_in_owner = true
+fov = 30.0
+near = 2.0
+far = 2500.0
+
+[node name="Kim" type="Sprite3D" parent="View/Pixels/World"]
+unique_name_in_owner = true
+pixel_size = 1.0
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("t_kim")
+hframes = 8
+vframes = 5
+
+[node name="Sugi" type="Sprite3D" parent="View/Pixels/World"]
+unique_name_in_owner = true
+pixel_size = 1.0
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("t_sugi")
+hframes = 8
+vframes = 4
+flip_h = true
+
+[node name="KimShadow" type="MeshInstance3D" parent="View/Pixels/World"]
+unique_name_in_owner = true
+material_override = SubResource("shadow")
+mesh = SubResource("shadow_mesh")
+
+[node name="SugiShadow" type="MeshInstance3D" parent="View/Pixels/World"]
+unique_name_in_owner = true
+material_override = SubResource("shadow")
+mesh = SubResource("shadow_mesh")
+
+[node name="Overlay" type="Node2D" parent="View/Pixels"]
+unique_name_in_owner = true
+script = ExtResource("overlay")
+
+[node name="Dialogue" type="Node2D" parent="View/Pixels" node_paths=PackedStringArray("sounds")]
+unique_name_in_owner = true
+script = ExtResource("dialogue")
+voice = ExtResource("s_talk")
+sounds = NodePath("../../../Sounds")
+
+[node name="StoryPause" parent="." instance=ExtResource("pause")]
+unique_name_in_owner = true

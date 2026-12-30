@@ -330,6 +330,74 @@ SOUNDS = {
         *[(swell(noise(sweep(3000, 13000, 0.13)), 0.25), 1.0, at) for at in (0.0, 0.07, 0.14)]
     ),
     "ui_pause": lambda: notes([(988, 0.06), (659.3, 0.06), (329.6, 0.2)], 11),
+    "cane_cut": lambda: mix(
+        (fade(noise(sweep(11000, 2500, 0.09)), 55), 0.9, 0),
+        (fade(triangle(sweep(980, 610, 0.12, 2)), 26), 1.0, 0),
+        (fade(square(sweep(1960, 1220, 0.05), 0.25), 60), 0.4, 0),
+        (fade(triangle(sweep(210, 80, 0.1, 3)), 26), 0.8, 0),
+        (fade(noise(sweep(7000, 3000, 0.05)), 70), 0.45, 0.06),
+    ),
+    "cane_bonk": lambda: mix(
+        (fade(triangle(sweep(520, 330, 0.16, 2)), 16), 1.0, 0),
+        (fade(triangle(sweep(780, 495, 0.1, 2)), 26), 0.5, 0),
+        *[(fade(triangle(sweep(260, 200, 0.05)), 30), 0.35 / i, 0.07 * i) for i in (1, 2, 3)],
+    ),
+    "cane_fall": lambda: mix(
+        *[
+            (fade(triangle(sweep(f, f * 0.55, 0.16, 2)), 18), 0.8, at)
+            for f, at in zip(random.uniform(420, 980, 16), np.linspace(0, 0.9, 16) ** 1.3)
+        ],
+        (rustle(12, 1.0, 7000), 0.5, 0),
+        (fade(triangle(sweep(140, 42, 0.8, 3)), 5), 1.0, 0.1),
+    ),
+    "knock": lambda: mix(
+        (fade(triangle(sweep(300, 170, 0.12, 2)), 30), 1.0, 0),
+        (fade(noise(sweep(3000, 1200, 0.03)), 90), 0.4, 0),
+    ),
+    "door_slide": lambda: mix(
+        (swell(noise(sweep(1500, 2600, 0.5)), 0.6), 0.6, 0),
+        (fade(triangle(sweep(190, 90, 0.12, 2)), 26), 1.0, 0.47),
+    ),
+    "talk": lambda: fade(triangle(sweep(560, 500, 0.045)), 40),
+    "chew": lambda: mix(
+        (fade(noise(sweep(5200, 2100, 0.06)), 45), 1.0, 0),
+        (fade(noise(sweep(4300, 1700, 0.05)), 50), 0.7, 0.07),
+    ),
+    "bite": lambda: mix(
+        (fade(noise(sweep(6200, 1500, 0.09)), 32), 1.0, 0),
+        (fade(triangle(sweep(520, 150, 0.07, 2)), 38), 0.8, 0),
+        (fade(noise(sweep(4600, 1800, 0.05)), 50), 0.6, 0.05),
+    ),
+    "gulp": lambda: mix(
+        (swell(sine(sweep(330, 120, 0.13)), 0.4), 1.0, 0),
+        (swell(sine(sweep(150, 420, 0.09)), 0.4), 0.7, 0.13),
+    ),
+    "far_light": lambda: swell(sine(sweep(1174.7, 1174.7, 0.9)) * 0.7 + sine(sweep(1760, 1760, 0.9)) * 0.3, 0.15),
+    "chest_open": lambda: mix(
+        (swell(noise(sweep(900, 2400, 0.28)), 0.7), 0.35, 0),
+        (swell(triangle(sweep(150, 260, 0.3)), 0.6), 0.5, 0),
+        (fade(triangle(sweep(240, 90, 0.14, 2)), 24), 1.0, 0.28),
+        (fade(noise(sweep(5000, 1800, 0.05)), 60), 0.5, 0.28),
+    ),
+    "treasure": lambda: mix(
+        (notes([(523.3, 0.08), (659.3, 0.08), (784, 0.08), (1046.5, 0.16), (880, 0.08), (1318.5, 0.5)], 5), 0.8, 0),
+        (notes([(261.6, 0.24), (349.2, 0.24), (392, 0.5)], 4, 0.5), 0.35, 0),
+        (swell(noise(sweep(6000, 13000, 0.7)), 0.5), 0.16, 0.2),
+    ),
+    "coin": lambda: notes([(1318.5, 0.045), (1760, 0.16)], 18),
+    "map_open": lambda: mix(
+        (swell(noise(sweep(2400, 7000, 0.16)), 0.4), 0.8, 0),
+        (fade(triangle(sweep(420, 640, 0.1)), 24), 0.6, 0.08),
+    ),
+    "river": lambda: mix(
+        *[(swell(noise(sweep(700 + 260 * (i % 3), 420, 2.4)), 0.45), 0.7 + 0.2 * (i % 2), 1.1 * i) for i in range(6)],
+        *[(swell(sine(sweep(260 + 50 * i, 420 + 60 * i, 0.09)), 0.4), 0.1, 0.9 + 1.7 * i) for i in range(4)],
+    ),
+    "paddle": lambda: mix(
+        (swell(noise(sweep(1500, 600, 0.45)), 0.3), 1.0, 0),
+        (swell(sine(sweep(240, 420, 0.1)), 0.4), 0.35, 0.22),
+        (swell(sine(sweep(330, 540, 0.08)), 0.4), 0.25, 0.34),
+    ),
     "ui_count": lambda: fade(square(sweep(659.3, 659.3, 0.14), 0.25), 16),
 }
 
