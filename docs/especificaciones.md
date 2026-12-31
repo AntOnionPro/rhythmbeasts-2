@@ -112,3 +112,12 @@ Por definir jugando: daño base, tiempos de espera, duración de animaciones y c
 - Los golpes del patrón suman al combo como cualquier otro, y completarlo da el daño extra.
 - Los golpes 1 y 2 se pueden encadenar en medio beat si conectan.
 - Por ahora no hay divisiones más rápidas que medio beat.
+
+### 21. ¿Puede haber combos de teclas fijas, como en Mortal Kombat, si los combos son de ritmo?
+
+**Respuesta:** sí, además de los que ya existen. Cambia la respuesta 1: ahora hay combos con teclas en orden, propios de cada personaje.
+
+- Cada golpe debe ir a tiempo y conectar. En la pelea libre basta con el orden.
+- El último golpe es otro movimiento, con animación propia. Puede incluir acrobacias.
+- El combo de la canción tiene prioridad cuando el jugador ya pasó de la mitad.
+- Se puede saltar mientras se golpea y golpear en el aire.

@@ -39,6 +39,7 @@
 [ext_resource type="Resource" path="res://data/sounds/hit_2.tres" id="sound_hit_2"]
 [ext_resource type="Resource" path="res://data/sounds/on_time.tres" id="sound_on_time"]
 [ext_resource type="Resource" path="res://data/sounds/weak_hit.tres" id="sound_weak_hit"]
+[ext_resource type="Script" path="res://src/fight/impact_rings.gd" id="impact_rings"]
 [ext_resource type="Script" path="res://src/fight/weak_spark.gd" id="weak_spark"]
 [ext_resource type="Resource" path="res://data/sounds/block.tres" id="sound_block"]
 [ext_resource type="Resource" path="res://data/sounds/guard_break.tres" id="sound_guard_break"]
@@ -47,6 +48,7 @@
 [ext_resource type="Resource" path="res://data/sounds/lava_warning.tres" id="sound_lava_warning"]
 [ext_resource type="Resource" path="res://data/sounds/lava_fall.tres" id="sound_lava_fall"]
 [ext_resource type="Resource" path="res://data/sounds/burn.tres" id="sound_burn"]
+[ext_resource type="Resource" path="res://data/sounds/scorch.tres" id="sound_scorch"]
 [ext_resource type="Resource" path="res://data/sounds/hay_take.tres" id="sound_hay_take"]
 [ext_resource type="Resource" path="res://data/sounds/hay_break.tres" id="sound_hay_break"]
 [ext_resource type="Resource" path="res://data/sounds/fire_charge.tres" id="sound_fire_charge"]
@@ -142,6 +144,12 @@ visible = false
 z_index = -1
 script = ExtResource("weak_spark")
 
+[node name="ImpactRings" type="Node2D" parent="World"]
+unique_name_in_owner = true
+visible = false
+z_index = -1
+script = ExtResource("impact_rings")
+
 [node name="Music" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true
 bus = &"Music"
@@ -167,6 +175,7 @@ final_knockout = ExtResource("sound_final_knockout")
 lava_warning = ExtResource("sound_lava_warning")
 lava_fall = ExtResource("sound_lava_fall")
 burn = ExtResource("sound_burn")
+scorch = ExtResource("sound_scorch")
 hay_take = ExtResource("sound_hay_take")
 hay_break = ExtResource("sound_hay_break")
 charge = ExtResource("sound_fire_charge")

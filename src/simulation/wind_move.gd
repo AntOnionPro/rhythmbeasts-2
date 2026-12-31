@@ -52,6 +52,11 @@ static func stop(fighter: FighterState, data: WindData) -> void:
 	fighter.special_rest = data.recovery_steps
 
 
+## Leaves the rival as a gust does.
+static func daze(victim: FighterState, steps: int) -> void:
+	_catch(victim, FighterState.Status.STUNNED, steps)
+
+
 static func calm(wind: WindState) -> void:
 	wind.whirl_steps = 0
 	wind.gust_speed = 0

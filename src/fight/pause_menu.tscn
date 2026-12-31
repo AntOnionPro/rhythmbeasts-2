@@ -9,6 +9,7 @@
 [ext_resource type="Shader" path="res://src/ui/menu_option.gdshader" id="option_shader"]
 [ext_resource type="Shader" path="res://src/ui/golden_text.gdshader" id="golden_shader"]
 [ext_resource type="PackedScene" path="res://src/ui/settings/settings_menu.tscn" id="settings"]
+[ext_resource type="PackedScene" path="res://src/ui/moves/moves_screen.tscn" id="moves"]
 
 [sub_resource type="ShaderMaterial" id="golden"]
 shader = ExtResource("golden_shader")
@@ -99,6 +100,13 @@ layout_mode = 0
 text = "CONTINUAR"
 script = ExtResource("option_script")
 
+[node name="MovesOption" type="Button" parent="Menu/PauseOptions"]
+unique_name_in_owner = true
+material = SubResource("option")
+layout_mode = 0
+text = "MOVIMIENTOS"
+script = ExtResource("option_script")
+
 [node name="RestartOption" type="Button" parent="Menu/PauseOptions"]
 unique_name_in_owner = true
 material = SubResource("option")
@@ -152,4 +160,7 @@ theme_override_font_sizes/font_size = 14
 horizontal_alignment = 1
 
 [node name="SettingsMenu" parent="." instance=ExtResource("settings")]
+unique_name_in_owner = true
+
+[node name="MovesScreen" parent="." instance=ExtResource("moves")]
 unique_name_in_owner = true

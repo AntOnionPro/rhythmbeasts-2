@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ComboData" format=3]
+
+[ext_resource type="Script" path="res://src/simulation/combo_data.gd" id="1_combo"]
+
+[resource]
+script = ExtResource("1_combo")
+title = "COLMILLO"
+summary = "Salta al frente y cierra las dos garras como una mandíbula. Manda lejos al rival."
+keys = Array[int]([1, 1, 2])
+bonus_damage = 10
+chain_step = 20
+move_step = 7
+move_steps = 6
+move_distance = 150
+damage = 14
+startup_steps = 10
+active_steps = 4
+recovery_steps = 18
+reach = 150
+height = 110
+altitude = 110
+knockback = 300
+stun_steps = 24

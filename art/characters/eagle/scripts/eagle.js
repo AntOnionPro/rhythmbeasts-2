@@ -47,6 +47,7 @@ function head(b,p,hc,ha){var Q=function(x,y){return rotp([hc[0]+x,hc[1]+y],ha,hc
  // Cuello con picos y copete hacia atrás.
  var n=p.crest||0;
  wash(b,[ell(hc[0],hc[1],10.6,9.8,ha,2.2),S([[-9,-5],[-15,-7-n],[-10.5,-2],[-16,-1-n*.6],[-10.5,2],[-14.5,6],[-9,6],[-11.5,12],[-6.5,9.6],[-6,15.5],[-2,11.4],[.6,16.4],[3.2,11],[7,13.6],[8,6],[4,-8]])],function(x,y){var v=fbm(x/6,y/6,41,2);return y-hc[1]>4&&v<.44?TEAL:x-hc[0]<-6&&v>.56?VIOL:SNOW},{l:.3,s:17});
+ if(p.away)return;
  // Pico ganchudo.
  if(o)wash(b,[S([[7,3.4],[13.4,4.6+o*.6],[14,6.2+o],[8,6.4+o*.6]])],ORNG,{s:5,l:-.1});
  wash(b,[S([[7,-3.8],[11.4,-4.6],[15.8,-3.2],[18.6,.2],[19.4,4.4],[18.6,8.4],[16.6,5.2],[14,3],[10.6,3.4],[7,4.2]])],function(x,y){return x-hc[0]>15.4?ORNG:GOLD},{s:6,l:.16});
@@ -57,7 +58,8 @@ function head(b,p,hc,ha){var Q=function(x,y){return rotp([hc[0]+x,hc[1]+y],ha,hc
 function drops(b,L){L.forEach(function(q){var X=Math.round(vx(q[0])),Y=Math.round(vy(q[1])),r=q[2];if(r<1)b.set(X,Y,q[3][2]);else if(r<2)b.rect(X,Y,2,2,q[3][2]);else{b.rect(X,Y-1,2,4,q[3][2]);b.rect(X-1,Y,4,2,q[3][2]);b.set(X,Y,q[3][3])}})}
 // El ala con su hombro, si no trae otro.
 function at_(w,s){var o={};for(var k in w)o[k]=w[k];o.s=w.s||s;return o}
-// p: x,y; t inclinación; h giro de cabeza; nw,fw alas; nf,ff pies; na,fa giro de garras; tl cola
+// p: x,y; t inclinación; h giro de cabeza; nw,fw alas; nf,ff pies; na,fa giro de garras; tl cola;
+// spine torso de espaldas; away cabeza de espaldas
 function render(p){var o={},B=function(n){return o[n]=new Buf()},r=[p.x||0,p.y||0],t=(p.t||0)*Math.PI/180,A=function(q){var v=rotp(q,t,HIP);return [v[0]+r[0],v[1]+r[1]]},b,bc=A([31,33]),wc=A([28,47]),hc=A([36.5,13.5]);hc[0]+=p.hx||0;hc[1]+=p.hy||0;
  ['atras','cola','ala-lejana','pierna-lejana','pierna-cercana','torso','cabeza','ala-cercana','efectos'].forEach(B);
  if(p.bk)p.bk(o.atras);tail(o.cola,A([21,50]),p.tl===undefined?142:p.tl,p.to);
@@ -66,13 +68,14 @@ function render(p){var o={},B=function(n){return o[n]=new Buf()},r=[p.x||0,p.y||
  // Torso en V: pecho grande y cintura estrecha.
  b=o.torso;var V=[[-15,-6],[-12.5,3],[-9.8,10],[-10.4,18],[-8.6,23.4],[-2.6,25.4],[3.4,24.8],[7.4,20.5],[8.6,12],[12.6,6],[15.4,-3]].map(function(q){return rotp([bc[0]+q[0],bc[1]+q[1]],t,bc)});
  wash(b,[ell(bc[0],bc[1]-2,15.4,12.4,t,2.3),shape(V)],stain([GREY,BLUE,GREY,GREY,VIOL,GREY],3,10),{l:.03,s:2});
- // Pechera clara, partida en dos, y plumitas.
- var C2=function(x,y){return rotp([bc[0]+x,bc[1]+y],t,bc)},q1=C2(-.6,-1.5),q2=C2(8.6,-2);
- wash(b,[ell(q1[0],q1[1],7.4,9.6,t+.12,2.3),ell(q2[0],q2[1],5.6,9,t-.12,2.3)],stain([SNOW,SNOW,TEAL,SNOW,ROSE,SNOW],15,9),{l:.16,s:8,line:0});
- for(var i=-7;i<=8;i++){var z=C2(4.4-i*.05,i),u=C2(-6+(i+7)*.72,7.2+Math.sin((i+7)/15*Math.PI)*2);if(i>-5)b.set(Math.round(vx(z[0])),Math.round(vy(z[1])),SNOW[1]);if(i<8&&i>-7)b.set(Math.round(vx(u[0])),Math.round(vy(u[1])),GREY[2])}
- [[-3.4,-1],[.4,-.2],[8,-.6],[-2,3.2],[1.6,3.6],[7.6,3.2]].forEach(function(q){var z=C2(q[0],q[1]);px(b,z[0]-1,z[1],['s.s','.s.'],{s:SNOW[1]})});
- // Abdomen marcado.
- [[1.5,12],[1.2,15.5]].forEach(function(q){var z=C2(q[0],q[1]);px(b,z[0]-3,z[1],['d....d','.dddd.'],{d:GREY[1]})});
+ // De espaldas no se le ve la pechera.
+ if(!p.spine)chest(b,bc,t);
  head(o.cabeza,p,hc,t*.4+(p.h||0)*Math.PI/180);
  if(p.nw)wing(o['ala-cercana'],at_(p.nw,A([20,26.5])),false);
  if(p.fx)p.fx(o.efectos);return o}
+// Pechera clara, partida en dos, plumitas y abdomen marcado.
+function chest(b,bc,t){ var C2=function(x,y){return rotp([bc[0]+x,bc[1]+y],t,bc)},q1=C2(-.6,-1.5),q2=C2(8.6,-2);
+ wash(b,[ell(q1[0],q1[1],7.4,9.6,t+.12,2.3),ell(q2[0],q2[1],5.6,9,t-.12,2.3)],stain([SNOW,SNOW,TEAL,SNOW,ROSE,SNOW],15,9),{l:.16,s:8,line:0});
+ for(var i=-7;i<=8;i++){var z=C2(4.4-i*.05,i),u=C2(-6+(i+7)*.72,7.2+Math.sin((i+7)/15*Math.PI)*2);if(i>-5)b.set(Math.round(vx(z[0])),Math.round(vy(z[1])),SNOW[1]);if(i<8&&i>-7)b.set(Math.round(vx(u[0])),Math.round(vy(u[1])),GREY[2])}
+ [[-3.4,-1],[.4,-.2],[8,-.6],[-2,3.2],[1.6,3.6],[7.6,3.2]].forEach(function(q){var z=C2(q[0],q[1]);px(b,z[0]-1,z[1],['s.s','.s.'],{s:SNOW[1]})});
+ [[1.5,12],[1.2,15.5]].forEach(function(q){var z=C2(q[0],q[1]);px(b,z[0]-3,z[1],['d....d','.dddd.'],{d:GREY[1]})})}

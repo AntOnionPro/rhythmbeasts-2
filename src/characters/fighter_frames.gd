@@ -37,6 +37,9 @@ const GESTURE_TIME := 2.2
 const GESTURE_FADE := 0.25
 ## Speed, compared to the one of the jump, under which it is at the top of it.
 const TOP_SPEED := 0.3
+## Turns of a jump while running, and part of the speed of the jump between which they are seen.
+const TURN_COUNT := 5
+const TURN_SPEED := 0.75
 
 
 ## Without the moves that are only of a character. [param speed] is how far it moves forward per
@@ -56,6 +59,22 @@ static func get_frame(
 		FighterState.Status.KO:
 			return _get_spin_frame(fighter)
 	return _get_free_frame(fighter, beat, speed, distance)
+
+
+## A jump while running is a turn in the air. Returns -1 if it is not turning. [param first] is the
+## first of its frames.
+static func get_turn_frame(fighter: FighterState, first: int) -> int:
+	if fighter.on_floor or not fighter.running or fighter.status != FighterState.Status.FREE:
+		return -1
+	var rise := float(fighter.velocity_y) / FightSimulation.JUMP_SPEED / TURN_SPEED
+	if absf(rise) >= 1.0:
+		return -1
+	return first + floori((rise + 1.0) / 2.0 * TURN_COUNT)
+
+
+## Returns how many frames have already passed. [param ends] has the last step of each one.
+static func count_ended(ends: Array, step: int) -> int:
+	return ends.filter(func(end: int) -> bool: return step > end).size()
 
 
 static func get_gesture_frame(gesture: Gesture, time: float) -> int:

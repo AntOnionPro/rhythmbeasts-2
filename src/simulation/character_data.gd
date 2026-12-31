@@ -8,6 +8,11 @@ extends Resource
 ## Whether it can be chosen. The others are shown locked.
 @export var is_available := false
 @export var attacks: Array[AttackData] = []
+## The same attacks in the air. They must take as long, because an attack can start on the floor
+## and end in the air. Without them, the ones of the floor are used.
+@export var air_attacks: Array[AttackData] = []
+## The ones of always the same keys.
+@export var combos: Array[ComboData] = []
 ## Steps that it takes to be covered since the key is held.
 @export var block_delay_steps := 0
 ## Speed at which it walks and runs, compared to the usual one.
@@ -37,6 +42,10 @@ extends Resource
 ## pixel art has its own in its shader.
 @export var painted_colors: PackedColorArray = []
 @export var alternate_colors: PackedColorArray = []
+## What the last hit of its combos opens around the rival, and what it leaves behind when it runs.
+## Without them, they are of air. See [ImpactRings] and [SpeedLines].
+@export var rings: Texture2D
+@export var run_marks: Texture2D
 
 @export_group("Comic")
 ## Its hit, being hit and winning, one after the other.
@@ -48,6 +57,8 @@ extends Resource
 @export_multiline var win_phrase := ""
 
 @export_group("Description")
+## Its attacks, special and own moves, as they are explained. The combos explain themselves.
+@export var moves: Array[MoveInfo] = []
 @export var style := ""
 @export var strength := ""
 @export var weakness := ""

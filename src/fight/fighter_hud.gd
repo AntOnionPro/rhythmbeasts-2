@@ -34,6 +34,9 @@ const LOST_SPEED := 0.6
 const MIN_COMBO := 2
 const COMBO_POP := 1.5
 const COMBO_POP_TIME := 0.15
+## Seconds that the name of a combo is seen, and that it takes to leave.
+const NAME_TIME := 1.1
+const NAME_FADE := 0.25
 
 @export var tag := "P1"
 @export var color := Color("ff5a4a")
@@ -55,24 +58,27 @@ var _rounds_won := 0
 var _combo := 0
 var _damage := 0
 var _tween: Tween
+var _name_tween: Tween
 
 @onready var _face: TextureRect = %Face
 @onready var _name_label: Label = %NameLabel
 @onready var _combo_label: Label = %ComboLabel
 @onready var _damage_label: Label = %DamageLabel
+@onready var _combo_name_label: Label = %ComboNameLabel
 
 
 func _ready() -> void:
 	_face.flip_h = is_mirrored
 	_face.position = _mirror(Rect2(_face.position, _face.size)).position
-	for label: Label in [_name_label, _combo_label, _damage_label]:
+	for label: Label in [_name_label, _combo_label, _damage_label, _combo_name_label]:
 		if is_mirrored:
 			label.position.x = size.x - label.position.x - label.size.x * label.scale.x
 			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	if is_mirrored:
 		# It grows from its right side, that has to stay where it is.
-		_combo_label.pivot_offset.x = _combo_label.size.x
-		_combo_label.position.x += _combo_label.size.x * (PIXEL - 1.0)
+		for label: Label in [_combo_label, _combo_name_label]:
+			label.pivot_offset.x = label.size.x
+			label.position.x += label.size.x * (label.scale.x - 1.0)
 	show_damage(0)
 	Settings.graphics_changed.connect(_show_face)
 
@@ -136,6 +142,23 @@ func show_damage(damage: int) -> void:
 ## For the damage that comes with the last hit.
 func add_damage(damage: int) -> void:
 	show_damage(_damage + damage)
+
+
+## Name of a combo of always the same keys, when it is completed.
+func show_combo_name(title: String) -> void:
+	if _name_tween:
+		_name_tween.kill()
+	_combo_name_label.text = "¡%s!" % title
+	_combo_name_label.modulate.a = 1.0
+	_combo_name_label.show()
+	var rest := Vector2.ONE * PIXEL
+	_name_tween = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_name_tween.tween_property(_combo_name_label, "scale", rest, COMBO_POP_TIME).from(
+		rest * COMBO_POP
+	)
+	_name_tween.tween_interval(NAME_TIME)
+	_name_tween.tween_property(_combo_name_label, "modulate:a", 0.0, NAME_FADE)
+	_name_tween.tween_callback(_combo_name_label.hide)
 
 
 ## Only the practice needs the numbers.

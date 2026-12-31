@@ -64,6 +64,8 @@ var attack_on_time := false
 ## Moment of the song for which it was pressed, in half beats.
 var attack_half_beat := 0
 var attack_contact := Contact.NONE
+## Whether it is one of the attacks of the air.
+var attack_in_air := false
 ## Attack pressed while busy, that starts if the fighter is free soon.
 var buffered_attack := 0
 var buffered_on_time := false
@@ -77,6 +79,18 @@ var combo := 0
 var combo_idle_steps := 0
 ## Half beats of the last hits of the combo, to follow the ones of the song.
 var pattern_hits: Array[int] = []
+## Last attacks of the combo that connected, to follow the ones of always the same keys.
+var combo_keys: Array[int] = []
+## Number of the combo whose last hit is being done, or 0. See [FixedCombos].
+var finisher := 0
+## Number of the last one that was completed.
+var last_combo := 0
+## How far from its body is what a combo has thrown. It stays there while it comes back.
+var thrown_distance := 0
+## Hits received in the air since it left the floor. See [AirFight].
+var air_hits := 0
+## Whether its last hit in the air holds it up, to hit again although it falls. See [Flight].
+var is_carried := false
 
 ## Speed and steps left of the push received.
 var push_speed := 0
@@ -93,6 +107,8 @@ var guard_wait := 0
 
 ## Steps left without being burnt again by the lava.
 var burn_steps := 0
+## Steps left on fire. See [Burning].
+var fire_steps := 0
 ## Whether the next hit does nothing.
 var has_hay := false
 
@@ -166,6 +182,7 @@ func copy() -> FighterState:
 	other.attack_on_time = attack_on_time
 	other.attack_half_beat = attack_half_beat
 	other.attack_contact = attack_contact
+	other.attack_in_air = attack_in_air
 	other.buffered_attack = buffered_attack
 	other.buffered_on_time = buffered_on_time
 	other.buffered_half_beat = buffered_half_beat
@@ -174,12 +191,19 @@ func copy() -> FighterState:
 	other.combo = combo
 	other.combo_idle_steps = combo_idle_steps
 	other.pattern_hits = pattern_hits.duplicate()
+	other.combo_keys = combo_keys.duplicate()
+	other.finisher = finisher
+	other.last_combo = last_combo
+	other.thrown_distance = thrown_distance
+	other.air_hits = air_hits
+	other.is_carried = is_carried
 	other.push_speed = push_speed
 	other.push_steps = push_steps
 	other.guard_hits = guard_hits
 	other.guard_memory_steps = guard_memory_steps
 	other.guard_lock_steps = guard_lock_steps
 	other.burn_steps = burn_steps
+	other.fire_steps = fire_steps
 	other.has_hay = has_hay
 	other.meter = meter
 	other.hot_meter = hot_meter
@@ -235,6 +259,7 @@ func to_array() -> Array:
 		attack_on_time,
 		attack_half_beat,
 		attack_contact,
+		attack_in_air,
 		buffered_attack,
 		buffered_on_time,
 		buffered_half_beat,
@@ -243,12 +268,19 @@ func to_array() -> Array:
 		combo,
 		combo_idle_steps,
 		pattern_hits.duplicate(),
+		combo_keys.duplicate(),
+		finisher,
+		last_combo,
+		thrown_distance,
+		air_hits,
+		is_carried,
 		push_speed,
 		push_steps,
 		guard_hits,
 		guard_memory_steps,
 		guard_lock_steps,
 		burn_steps,
+		fire_steps,
 		has_hay,
 		meter,
 		hot_meter,

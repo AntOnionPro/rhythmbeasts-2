@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ComboData" format=3]
+
+[ext_resource type="Script" path="res://src/simulation/combo_data.gd" id="1_combo"]
+
+[resource]
+script = ExtResource("1_combo")
+title = "GÉISER"
+summary = "Golpea el piso y el agua corre por debajo hasta el rival, revienta y lo lanza hacia arriba."
+keys = Array[int]([2, 2, 1])
+effect = 2
+bonus_damage = 10
+sound = 7
+chain_step = 18
+lift_speed = 2500
+flight_steps = 5
+damage = 12
+startup_steps = 10
+active_steps = 6
+recovery_steps = 20
+reach = 260
+height = 120
+altitude = 60
+knockback = 20
+stun_steps = 36

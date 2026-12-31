@@ -21,9 +21,12 @@ var _player: FighterState
 var _rival: FighterState
 var _events: Array[FightEvent]
 var _timings: Array[BeatJudge.Timing]
+## Attack of the last note that is played.
+var _last_attack := 2
 
 
 func before_each() -> void:
+	_last_attack = 2
 	_start(LAVA, 80)
 
 
@@ -90,6 +93,8 @@ func test_a_blocked_hit_stops_it() -> void:
 
 
 func test_losing_the_combo_forgets_the_hits() -> void:
+	# With the other one it would be a combo of always the same keys.
+	_last_attack = 1
 	_play([0, 2, 4] as Array[int])
 	assert_eq(PatternTracker.get_progress(_player, ERUPTION), 3)
 	_advance(FightSimulation.COMBO_IDLE_STEPS + 30)
@@ -97,6 +102,7 @@ func test_losing_the_combo_forgets_the_hits() -> void:
 
 
 func test_it_can_be_repeated_and_continued_in_the_middle() -> void:
+	_last_attack = 1
 	_play([0, 2, 4, 6] as Array[int])
 	var saved := _state.copy()
 	_player = _state.fighters[0]
@@ -175,7 +181,7 @@ func _play(notes: Array[int], first_beat := 0, error_ms := 0, blocked := -1) -> 
 		while _state.step < step:
 			_step(FighterCommand.new(), rival)
 		var command := FighterCommand.new()
-		command.attack = 2 if i == notes.size() - 1 else 1
+		command.attack = _last_attack if i == notes.size() - 1 else 1
 		command.attack_song_ms = song_ms
 		_step(command, rival)
 	_advance(9)

@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://src/characters/eagle/eagle_skin.gd" id="1_skin"]
 [ext_resource type="Shader" path="res://src/characters/flash.gdshader" id="2_flash"]
 [ext_resource type="Texture2D" path="res://assets/characters/eagle/eagle.png" id="3_eagle"]
+[ext_resource type="Texture2D" path="res://assets/characters/eagle/eagle_wind_back.png" id="4_back"]
+[ext_resource type="Texture2D" path="res://assets/characters/eagle/eagle_wind_front.png" id="5_front"]
 
 [sub_resource type="ShaderMaterial" id="flash"]
 resource_local_to_scene = true
@@ -14,6 +16,15 @@ texture_filter = 1
 scale = Vector2(3.75, 3.75)
 script = ExtResource("1_skin")
 
+[node name="MoveBack" type="Sprite2D" parent="."]
+unique_name_in_owner = true
+visible = false
+texture = ExtResource("4_back")
+centered = false
+offset = Vector2(-88, -120)
+hframes = 8
+vframes = 6
+
 [node name="Sprite" type="Sprite2D" parent="."]
 unique_name_in_owner = true
 material = SubResource("flash")
@@ -21,4 +32,13 @@ texture = ExtResource("3_eagle")
 centered = false
 offset = Vector2(-56, -88)
 hframes = 8
-vframes = 10
+vframes = 15
+
+[node name="MoveFront" type="Sprite2D" parent="."]
+unique_name_in_owner = true
+visible = false
+texture = ExtResource("5_front")
+centered = false
+offset = Vector2(-88, -120)
+hframes = 8
+vframes = 6

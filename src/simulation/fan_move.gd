@@ -96,6 +96,13 @@ static func recover(fighter: FighterState) -> void:
 		fan.change(FanState.Status.HELD)
 
 
+## The ones that are not in its hands fly back to them.
+static func call_back(fighter: FighterState) -> void:
+	for fan in fighter.fans:
+		if fan.status not in [FanState.Status.HELD, FanState.Status.RETURNING]:
+			fan.change(FanState.Status.RETURNING)
+
+
 static func _throw(fighter: FighterState, data: FanData) -> void:
 	var fan := fighter.fans[fighter.special_key - 1]
 	@warning_ignore("integer_division")
@@ -159,3 +166,24 @@ static func _return(fighter: FighterState, fan: FanState, data: FanData) -> void
 	fan.x += (fighter.x - fan.x) / left
 	@warning_ignore("integer_division")
 	fan.y += (chest_y - fan.y) / left
+
+
+## Moves the fans of the fighter [param index]. They also move between rounds, but nobody is hurt
+## then because they fall.
+static func resolve(
+	fighters: Array[FighterState],
+	index: int,
+	data: FanData,
+	stage: StageData,
+	events: Array[FightEvent]
+) -> void:
+	var owner := fighters[index]
+	var victim := fighters[1 - index]
+	move(owner, data, stage)
+	for fan in owner.fans:
+		if fan.status != FanState.Status.FLYING or not FightSimulation.can_be_hit(victim):
+			continue
+		if get_area(fan, data).intersects(FightSimulation.get_body_rect(victim)):
+			var side := signi(fan.speed)
+			hit(fan)
+			events.append(HitEffects.connect_throw(index, victim, data, ATTACK, data.damage, side))

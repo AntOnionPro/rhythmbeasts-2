@@ -261,6 +261,19 @@ Los patrones están en `StageData`, porque cada escenario tiene su canción. `Fi
 
 Sin la regla 2, machacar botones contaría casi siempre como "a tiempo", porque a 140 BPM solo hay 214 ms entre un beat y su mitad.
 
+### 4.4 Combos fijos y golpes en el aire
+
+`FixedCombos` compara las teclas de los últimos golpes que conectaron (`FighterState.combo_keys`) con los `ComboData` del personaje. Un `ComboData` es un `AttackData`: el último golpe usa sus datos en lugar de los del golpe normal, y `FighterState.finisher` guarda cuál es. `FightSimulation.get_attack()` devuelve el que corresponde, también a la presentación.
+
+- `PatternTracker.is_near_the_end()` evita que un combo fijo interrumpa el de la canción cuando ya pasó de la mitad.
+- Las teclas necesitan un par igual y un cambio, y ningún combo puede estar dentro de otro del mismo personaje. Una prueba lo revisa.
+- `AirFight` tiene las reglas del aire. Los golpes en el aire (`CharacterData.air_attacks`) deben durar lo mismo que los del piso, porque un golpe puede empezar en uno y terminar en el otro.
+- `ComboData.flight_steps` es para lo que se lanza, como el puño del Cerdo: su alcance crece en cada paso y, al pegar, sigue junto al rival hasta `return_step`. `FighterState.thrown_distance` dice dónde está, para dibujarlo justo ahí.
+- `Burning` tiene las reglas de quien queda en llamas (`FighterState.fire_steps`). Cada quemadura emite `SCORCH`.
+- `ComboData.Effect.OVER` pasa al rival por encima: mientras vuela, los cuerpos no chocan. `calls_fans` regresa los abanicos lanzados, `dizzy_steps` deja al rival como la ráfaga del Águila y un `move_distance` negativo aleja al atacante. Con `carries` el empujón dura lo que se mueve el atacante, para llevarse al rival por delante, y con `pulls` el rival acaba a su lado.
+- Al completar un combo se emite `FIXED_COMBO`.
+- `AcrobatSkin` es la base de los personajes que ya tienen estos movimientos: elige sus cuadros y muestra lo que rodea al cuerpo (el aire del Lobo, el fuego del Cerdo, los pétalos del Panda, el viento del Águila, el agua de la Tortuga) en una hoja detrás y otra delante. `ImpactRings` y `SpeedLines` usan los dibujos de `CharacterData.rings` y `run_marks`, o aire si no hay. `BodyFire` dibuja las llamas sobre cualquier personaje. `TurtleEffects` dibuja el géiser, que sigue en el escenario aunque la Tortuga ya haya saltado.
+
 Para llegar al medio beat, un golpe 1 o 2 que conecta a tiempo permite que el siguiente interrumpa su recuperación. El golpe 3 no sigue el beat (3.5).
 
 ### 4.4 Calibración
@@ -303,6 +316,8 @@ Son recursos de Godot (`.tres`) con clases propias que extienden `Resource`:
 |---|---|
 | `SongData` | Audio, BPM, inicio del primer beat, beat en que empieza la pelea de cada round, partes intensas en beats, género y audio del choque |
 | `SongPattern` | Nombre, estampa, personaje, momento de cada golpe en medios beats, efecto y daño de un combo de la canción |
+| `ComboData` | Lo de `AttackData`, más nombre, teclas, efecto, daño extra, quemaduras, sonido y el salto o avance de su último golpe |
+| `MoveInfo` | Un movimiento como se le explica al jugador: grupo, nombre, texto, teclas y lo que se presiona para mostrarlo |
 | `AttackData` | Daño base, pasos de cada fase del golpe, alcance y tiempo de espera |
 | `SpecialData` | Golpes para llenar la barra, lo que da la lava, y duración, daño, alcance, velocidad y pausas del golpe especial |
 | `CpuData` | Agresividad, defensa y error de ritmo de la CPU, y cuánto y qué tan rápido usa el golpe especial |
@@ -370,6 +385,8 @@ El juego empieza en `src/ui/intro/intro.tscn`, el logo de BlackFlow. El menú se
 ### 8.3 Pausa
 
 `PauseMenu` pausa el árbol de Godot, que detiene a la vez la simulación y el audio. Es el único nodo de la pelea que sigue activo. La cuenta termina en la misma fracción de beat en que se detuvo la canción, para que la música entre a ritmo.
+
+`MovesScreen` es la lista de movimientos. `MoveBook` junta los `MoveInfo` del personaje, sus combos fijos y los de la canción. `MoveDemo` muestra el elegido con otra `FightSimulation` pequeña, separada de la pelea en pausa. Una prueba revisa que cada golpe mostrado alcance al rival.
 
 ### 8.4 Golpe final y resultados
 

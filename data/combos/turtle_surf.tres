@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ComboData" format=3]
+
+[ext_resource type="Script" path="res://src/simulation/combo_data.gd" id="1_combo"]
+
+[resource]
+script = ExtResource("1_combo")
+title = "SURF"
+summary = "Se sube a una ola que se lleva al rival por delante. Te saca de la esquina con todo y rival."
+keys = Array[int]([1, 2, 2])
+bonus_damage = 10
+carries = true
+sound = 7
+chain_step = 27
+move_step = 6
+move_steps = 22
+move_distance = 300
+damage = 12
+startup_steps = 9
+active_steps = 7
+recovery_steps = 21
+reach = 110
+height = 150
+altitude = 75
+knockback = 320
+stun_steps = 28

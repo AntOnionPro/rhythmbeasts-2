@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ComboData" format=3]
+
+[ext_resource type="Script" path="res://src/simulation/combo_data.gd" id="1_combo"]
+
+[resource]
+script = ExtResource("1_combo")
+title = "ACECHO"
+summary = "Salta por encima del rival con una voltereta y lo ataca por la espalda."
+keys = Array[int]([2, 1, 1])
+effect = 1
+bonus_damage = 10
+chain_step = 34
+move_step = 4
+move_steps = 18
+move_height = 210
+damage = 14
+startup_steps = 24
+active_steps = 4
+recovery_steps = 14
+reach = 140
+height = 150
+altitude = 110
+knockback = 80
+stun_steps = 20

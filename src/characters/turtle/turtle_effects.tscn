@@ -7,12 +7,21 @@
 [ext_resource type="Texture2D" path="res://assets/characters/turtle/cloud.png" id="cloud"]
 [ext_resource type="Texture2D" path="res://assets/characters/turtle/acid_drop.png" id="acid_drop"]
 [ext_resource type="Texture2D" path="res://assets/characters/turtle/acid_splash.png" id="acid_splash"]
+[ext_resource type="Texture2D" path="res://assets/characters/turtle/turtle_geyser.png" id="geyser"]
 
 [node name="TurtleEffects" type="Node2D"]
 z_index = 1
 texture_filter = 1
 script = ExtResource("1_effects")
 water = ExtResource("2_water")
+
+[node name="Geyser" type="Sprite2D" parent="."]
+z_index = -4
+visible = false
+texture = ExtResource("geyser")
+scale = Vector2(3.75, 3.75)
+offset = Vector2(0, -52)
+hframes = 10
 
 [node name="Wave" type="Sprite2D" parent="."]
 visible = false

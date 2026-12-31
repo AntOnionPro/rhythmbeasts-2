@@ -1,6 +1,7 @@
 class_name TurtleEffects
 extends FighterEffects
-## Water of the turtle, the bubble and the wave, and the cloud of its storm with its rain.
+## Water of the turtle, the bubble, the wave and the geyser, and the cloud of its storm with its
+## rain.
 
 const BUBBLE_FRAMES := 3
 const BUBBLE_STEPS := 7
@@ -10,6 +11,14 @@ const GROW_STEPS := 8.0
 const WAVE_STEPS := 5
 const CLOUD_STEPS := 14
 const CLOUD_FADE := 20.0
+## The water of the geyser is seen from this step, in its hands. Then it runs under the floor.
+const GEYSER_STEP := 7
+const GEYSER_START := 88 * FightSimulation.UNITS_PER_PIXEL
+const SWELL_FRAMES := 2
+const SWELL_STEPS := 3
+## Last step of each frame since it bursts. It goes on even if the turtle has already jumped.
+const GEYSER_ENDS: Array[int] = [2, 4, 7, 10, 13, 16, 19]
+const GEYSER_STEPS := 22
 ## High enough to be over the bridges and under the bars.
 const CLOUD_Y := 335.0
 const CLOUD_BOTTOM := 80.0
@@ -26,9 +35,12 @@ const EDGE := 7.5
 
 var _drops: Array[Sprite2D] = []
 var _splashes: Array[Sprite2D] = []
+## Step of the fight in which the geyser burst, or -1.
+var _burst_step := -1
 var _warning := Rect2()
 var _warning_alpha := 0.0
 
+@onready var _geyser: Sprite2D = $Geyser
 @onready var _bubble: Sprite2D = $Bubble
 @onready var _wave: Sprite2D = $Wave
 @onready var _cloud: Sprite2D = $Cloud
@@ -42,6 +54,7 @@ func _ready() -> void:
 func show_state(previous: FightState, current: FightState, index: int, weight: float) -> void:
 	var before := previous.fighters[index].water
 	var after := current.fighters[index].water
+	_show_geyser(current, index)
 	_show_bubble(before, after, weight)
 	_show_wave(before, after, weight)
 	_show_storm(previous, current, index, weight)
@@ -60,7 +73,7 @@ func _draw() -> void:
 
 
 func _get_sprites() -> Array[Sprite2D]:
-	var sprites: Array[Sprite2D] = [_bubble, _wave, _cloud]
+	var sprites: Array[Sprite2D] = [_geyser, _bubble, _wave, _cloud]
 	return sprites + _drops + _splashes
 
 
@@ -71,6 +84,43 @@ func _multiply(first: Sprite2D) -> Array[Sprite2D]:
 		add_child(other)
 		sprites.append(other)
 	return sprites
+
+
+## It bursts under the rival, or where it ends if it does not find them.
+func _show_geyser(state: FightState, index: int) -> void:
+	var fighter := state.fighters[index]
+	_geyser.visible = false
+	if fighter.finisher == TurtleFrames.GEYSER and fighter.attack_step < GEYSER_STEP:
+		_burst_step = -1
+	elif fighter.finisher == TurtleFrames.GEYSER and _burst_step < 0:
+		var combo := _character.combos[TurtleFrames.GEYSER - 1]
+		var step := fighter.attack_step - combo.startup_steps
+		var runs := fighter.attack_contact == FighterState.Contact.NONE
+		var distance := fighter.thrown_distance if step > 0 else 0
+		if not runs:
+			distance = absi(state.fighters[1 - index].x - fighter.x)
+		_place_geyser(fighter, maxi(distance, GEYSER_START))
+		if runs and step <= combo.flight_steps:
+			_geyser.visible = true
+			@warning_ignore("integer_division")
+			_geyser.frame = fighter.attack_step / SWELL_STEPS % SWELL_FRAMES
+			_grow(_geyser, clampf(1.0 + step * 0.2, 0.4, 1.0))
+			return
+		_burst_step = state.step
+	var age := state.step - _burst_step
+	if _burst_step < 0 or age < 0 or age > GEYSER_STEPS:
+		return
+	_geyser.visible = true
+	_geyser.frame = SWELL_FRAMES + FighterFrames.count_ended(GEYSER_ENDS, age)
+	_grow(_geyser, 1.0)
+
+
+func _place_geyser(fighter: FighterState, distance: int) -> void:
+	var x := fighter.x + fighter.facing * distance
+	# The sand goes up and down.
+	var top := fighter.y - Swim.DEPTH
+	_geyser.position = _to_pixels(x, stage.get_floor_y(x, top))
+	_geyser.flip_h = fighter.facing < 0
 
 
 func _show_bubble(before: WaterState, after: WaterState, weight: float) -> void:

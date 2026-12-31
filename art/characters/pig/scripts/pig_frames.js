@@ -30,7 +30,7 @@ for(i=0;i<8;i++)add({t:-10,nh:[6,36],fh:[58,30],nf:[24,61],ff:[41,61],face:['wor
 add({x:-2,t:-4,nh:[17,46],fh:[54,46],nf:[20,62],ff:[43,62],face:['rage','shut'],fx:['ball',36,46,.32,0]});add({x:-2,t:-6,sq:1,nh:[14,46],fh:[56,46],nf:[20,62],ff:[43,62],face:['rage','half'],fx:['ball',36,46,.58,.3]});add({x:-3,t:-8,sq:1,nh:[11,45],fh:[57,46],nf:[19,62],ff:[43,62],face:RAGE,fx:['ball',35,46,.86,.6]});add({x:-3,t:-8,sq:2,nh:[10,46],fh:[58,46],nf:[19,62],ff:[43,62],face:RAGE,fx:['ball',35,46,.95,.1]});
 add({x:6,t:11,h:-5,nh:[63,45],fh:[66,34],nf:[24,62],ff:[49,62],face:RAGE,fx:['flash',76,39],c:2});add({x:4,t:7,h:-3,nh:[57,46],fh:[61,35],nf:[24,62],ff:[47,62],face:RAGE,c:1});add({t:6,h:6,sq:3,nh:[18,53],fh:[53,52],face:['sad','half'],flop:1});
 // Combo de su canción: se agacha, levanta los puños y las llamas le obedecen.
-add({t:8,sq:4,nh:[15,54],fh:[55,54],face:['rage','shut'],nf:[21,62],ff:[42,62]});add({y:-2,sq:-1,t:-5,h:-8,nh:[7,11],fh:[60,9],nf:[20,62],ff:[43,62],face:RAGE,c:-1,fx:['hands']});add({y:-1,t:-5,h:-9,nh:[7,13],fh:[60,11],nf:[20,62],ff:[43,62],face:RAGE,c:1,fx:['hands',1]});add({sq:1,nh:[14,38],fh:[57,34],nf:[21,62],ff:[42,62],face:['focus','open']});
+add({t:8,sq:4,nh:[15,54],fh:[55,54],face:['rage','shut'],nf:[21,62],ff:[42,62]});add({y:-2,sq:-1,t:-5,h:-8,nh:[7,11],fh:[60,9],nf:[20,62],ff:[43,62],face:RAGE,c:-1,fx:['fists',1,1,0]});add({y:-1,t:-5,h:-9,nh:[7,13],fh:[60,11],nf:[20,62],ff:[43,62],face:RAGE,c:1,fx:['fists',1,1,1]});add({sq:1,nh:[14,38],fh:[57,34],nf:[21,62],ff:[42,62],face:['focus','open']});
 // Lodo: se lanza de cabeza y se hunde; asoma, sale de un salto y se sacude.
 add({t:4,sq:4,nh:[12,40],fh:[58,38],face:['up','open']});add({y:-6,sq:-2,t:4,nf:[25,55],ff:[39,55],nh:[14,22],fh:[58,20],face:['up','joy'],mud:1});add({down:22,nh:[12,26],fh:[60,24],face:['up','shut'],mud:3});add({down:42,nh:[13,17],fh:[59,15],face:['up','shut'],mud:4});add({down:70,mud:2});
 add({down:44,nh:[13,70],fh:[59,70],face:['up','open'],mud:2});add({down:30,nh:[12,34],fh:[60,32],face:RAGE,mud:4});add({y:-9,sq:-3,t:-4,nf:[24,56],ff:[40,55],nh:[9,14],fh:[60,10],face:RAGE,mud:4,drops:1,flop:-2});add({sq:3,t:4,nh:[12,48],fh:[58,46],face:['focus','open'],mud:1,drops:1});add({h:-6,t:-3,nh:[17,44],fh:[56,38],face:['up','joy'],drops:1,flop:2});
@@ -46,10 +46,10 @@ function effects(p,o){var b=o.efectos=new Buf(),q=p.fx,i;
  if(p.arc)for(i=0;i<60;i++){var a=.4-i/60*.8,R=43;b.rect(Math.round(DX+30+Math.cos(a)*R),Math.round(DY+50+Math.sin(a)*R*.62),i>22?2:1,i>22?2:1,i>40?NOSE[3]:NOSE[1])}
  if(!q)return;if(q[0]=='ball')fireball(b,DX+q[1],DY+q[2],q[3],q[4],16);
  if(q[0]=='flash')for(i=0;i<12;i++)for(var d=0;d<(i%2?10:6);d++)b.rect(Math.round(DX+q[1]-4+Math.cos(i*T2/12)*d),Math.round(DY+q[2]+Math.sin(i*T2/12)*d),2,2,HOT[d<4?6:d<7?5:3]);
- if(q[0]=='hands')[p.nh,p.fh].forEach(function(h,n){fistFire(b,DX+h[0],DY+h[1],(q[1]||0)*3+n,function(x,y){return o['brazo-cercano'].has(x,y)||o['brazo-lejano'].has(x,y)},function(x,y){return o.cabeza.has(x,y)||o.cara.has(x,y)})})}
+ if(q[0]=='fists')[p.nh,p.fh].forEach(function(h,n){if(q[1+n])fistFire(b,DX+h[0],DY+h[1],q[3]*3+n,function(x,y){return o['brazo-cercano'].has(x,y)||o['brazo-lejano'].has(x,y)},function(x,y){return o.cabeza.has(x,y)||o.cara.has(x,y)},q[4])})}
 // Puño en llamas: el fuego nace detrás, lo rodea por abajo y sube en punta. Por delante solo pasan
 // unas lenguas de distinto largo, para que no termine en una línea recta.
-function fistFire(b,cx,cy,k,fist,head){for(var Y=-24;Y<11;Y++)for(var X=-12;X<13;X++){var x=cx+X,y=cy+Y;if(head(x,y))continue;
+function fistFire(b,cx,cy,k,fist,head,z){z=z||1;for(var j=Math.round(-24*z);j<11*z;j++)for(var i=Math.round(-12*z);i<13*z;i++){var x=Math.round(cx+i),y=Math.round(cy+j),X=i/z,Y=j/z;if(head(x,y))continue;
  var up=clamp(-Y/22,0,1),s=Math.sin(up*4+k)*2.8*up,w=Y>0?10*Math.sqrt(Math.max(0,1-Y*Y/90)):10*(1-Math.pow(up,1.25))+.3,d=Math.abs(X-s)/(w+.01);if(d>1)continue;
  var n=(hash(X,Y,k)-.5)*.3,v=1.2-up*.75-d*.55+n-(Y>0?Y*.05:0);
  if(fist(x,y)){var lick=-3.6+1.9*Math.sin(X*.95+k*1.7)+1.1*Math.sin(X*.5+k);if(Y>lick)continue;v+=.12}

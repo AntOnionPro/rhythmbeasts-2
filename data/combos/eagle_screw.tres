@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ComboData" format=3]
+
+[ext_resource type="Script" path="res://src/simulation/combo_data.gd" id="1_combo"]
+
+[resource]
+script = ExtResource("1_combo")
+title = "TIRABUZÓN"
+summary = "Se lanza con el pico por delante, girando sobre sí misma, y manda al rival muy lejos."
+keys = Array[int]([1, 2, 2])
+bonus_damage = 10
+sound = 6
+chain_step = 27
+move_step = 7
+move_steps = 18
+move_height = 45
+move_distance = 230
+damage = 12
+startup_steps = 14
+active_steps = 5
+recovery_steps = 18
+reach = 120
+height = 130
+altitude = 85
+knockback = 330
+stun_steps = 26

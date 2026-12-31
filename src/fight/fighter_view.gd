@@ -31,13 +31,23 @@ var beat := 0.0
 var _fighter: FighterState
 var _attack: AttackData
 var _flash_color := Color.TRANSPARENT
+var _lines := SpeedLines.new()
+var _fire := BodyFire.new()
+
+
+func _ready() -> void:
+	add_child(_lines)
+	move_child(_lines, 0)
+	add_child(_fire)
 
 
 ## [param outline] is for who wants to see the color of the player around it.
 func set_character(character: CharacterData, is_alternate: bool, outline: Color) -> void:
 	skin = character.skin.instantiate()
 	add_child(skin)
+	move_child(_fire, -1)
 	skin.set_look(character, is_alternate, outline)
+	_lines.set_character(character)
 
 
 ## Places the box between two states, since the screen may be faster than the simulation.
@@ -53,7 +63,14 @@ func show_state(
 	if skin:
 		var moved := float(current.x - previous.x) / FightSimulation.UNITS_PER_PIXEL
 		skin.show_state(current, attack, moved, beat)
+		_fire.show_state(current)
+		_lines.show_speed(_get_own_speed(moved), get_process_delta_time())
 	queue_redraw()
+
+
+## Being pushed is not running.
+func _get_own_speed(moved: float) -> float:
+	return moved if _fighter.status == FighterState.Status.FREE else 0.0
 
 
 func flash(flash_color: Color, time := FLASH_TIME) -> void:

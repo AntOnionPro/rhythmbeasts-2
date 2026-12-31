@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ComboData" format=3]
+
+[ext_resource type="Script" path="res://src/simulation/combo_data.gd" id="1_combo"]
+
+[resource]
+script = ExtResource("1_combo")
+title = "LUNA LLENA"
+summary = "Una patada hacia atrás que lanza al rival hacia arriba. Salta y síguelo en el aire."
+keys = Array[int]([1, 2, 2, 1])
+effect = 2
+bonus_damage = 18
+chain_step = 16
+move_step = 5
+move_steps = 22
+move_height = 90
+lift_speed = 2500
+damage = 10
+startup_steps = 8
+active_steps = 5
+recovery_steps = 21
+reach = 120
+height = 190
+altitude = 120
+knockback = 30
+stun_steps = 34

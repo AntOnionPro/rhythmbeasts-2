@@ -35,6 +35,7 @@ func test_each_event_has_its_sound() -> void:
 		FightEvent.Type.HAY: _sounds.hay_break,
 		FightEvent.Type.GUARD_BREAK: _sounds.guard_break,
 		FightEvent.Type.BURN: _sounds.burn,
+		FightEvent.Type.SCORCH: _sounds.scorch,
 		FightEvent.Type.KNOCKOUT: _sounds.knockout,
 	}
 	for type in expected:

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ComboData" format=3]
+
+[ext_resource type="Script" path="res://src/simulation/combo_data.gd" id="1_combo"]
+
+[resource]
+script = ExtResource("1_combo")
+title = "PUÑO COHETE"
+summary = "Su puño sale volando envuelto en fuego, se lleva al rival y lo deja en llamas. Llega muy lejos."
+keys = Array[int]([1, 1, 2])
+bonus_damage = 10
+burn_hits = 3
+sound = 4
+chain_step = 24
+flight_steps = 4
+return_step = 22
+damage = 8
+startup_steps = 10
+active_steps = 4
+recovery_steps = 20
+reach = 300
+height = 80
+altitude = 95
+knockback = 260
+stun_steps = 24
