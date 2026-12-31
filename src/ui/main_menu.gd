@@ -38,9 +38,12 @@ var _has_changed_background := false
 @onready var _versus_option: MenuOption = %VersusOption
 @onready var _musical_option: MenuOption = %MusicalOption
 @onready var _free_option: MenuOption = %FreeOption
+@onready var _launch_option: MenuOption = %LaunchOption
 @onready var _practice_option: MenuOption = %PracticeOption
 ## The ones inside of the first option.
-@onready var _mode_options: Array[MenuOption] = [_musical_option, _free_option, _practice_option]
+@onready var _mode_options: Array[MenuOption] = [
+	_musical_option, _free_option, _launch_option, _practice_option
+]
 @onready var _tutorial_option: MenuOption = %TutorialOption
 @onready var _story_option: MenuOption = %StoryOption
 @onready var _album_option: MenuOption = %AlbumOption
@@ -59,6 +62,7 @@ func _ready() -> void:
 	_versus_option.pressed.connect(_toggle_modes)
 	_musical_option.pressed.connect(_open_selection.bind(FightSimulation.Mode.MUSICAL, false))
 	_free_option.pressed.connect(_open_selection.bind(FightSimulation.Mode.FREE, false))
+	_launch_option.pressed.connect(_open_selection.bind(FightSimulation.Mode.MUSICAL, false, true))
 	_tutorial_option.pressed.connect(_open_tutorial)
 	_practice_option.pressed.connect(_open_selection.bind(FightSimulation.Mode.MUSICAL, true))
 	_story_option.pressed.connect(Transition.change_scene.bind(STORY_SCENE, _music))
@@ -104,17 +108,14 @@ func _toggle_modes() -> void:
 	(_musical_option if _are_modes_open else _versus_option).grab_focus_quietly()
 
 
-func _open_selection(mode: FightSimulation.Mode, is_practice: bool) -> void:
-	MatchSetup.mode = mode
-	MatchSetup.is_practice = is_practice
-	MatchSetup.is_tutorial = false
+func _open_selection(mode: FightSimulation.Mode, is_practice: bool, is_launch := false) -> void:
+	MatchSetup.prepare(mode, is_practice, is_launch)
 	Transition.change_scene(SELECT_SCENE, _music)
 
 
 ## There is nothing to choose before it.
 func _open_tutorial() -> void:
-	MatchSetup.mode = FightSimulation.Mode.MUSICAL
-	MatchSetup.is_practice = true
+	MatchSetup.prepare(FightSimulation.Mode.MUSICAL, true)
 	MatchSetup.is_tutorial = true
 	Transition.change_scene(FIGHT_SCENE, _music)
 

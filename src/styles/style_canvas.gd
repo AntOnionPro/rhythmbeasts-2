@@ -61,6 +61,12 @@ func stamp(place: Vector2, radius: float, kind: ArtStyle.Kind) -> void:
 		trail.stamp(place, radius * ArtStyle.TRAIL_SIZES[Settings.style_strength], kind)
 
 
+## Removes all that was painted.
+func clear() -> void:
+	if trail:
+		trail.clear()
+
+
 ## Uses what is chosen in the settings.
 func refresh() -> void:
 	var can_paint := Settings.has_styles and Settings.style_strength > 0

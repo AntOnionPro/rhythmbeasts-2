@@ -1,0 +1,125 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://src/launch/black_hole/smooth.gdshader" id="s_smooth"]
+[ext_resource type="Shader" path="res://src/launch/black_hole/painted.gdshader" id="s_painted"]
+[ext_resource type="Script" path="res://src/launch/black_hole/visitor_dust.gd" id="dust"]
+[ext_resource type="Script" path="res://src/launch/black_hole/black_hole_view.gd" id="view"]
+[ext_resource type="Script" path="res://src/launch/black_hole/black_hole_embers.gd" id="embers"]
+[ext_resource type="Script" path="res://src/launch/black_hole/orbit_floors.gd" id="floors"]
+[ext_resource type="Script" path="res://src/launch/black_hole/base_letters.gd" id="letters"]
+[ext_resource type="Shader" path="res://src/launch/black_hole/letters.gdshader" id="s_letters"]
+[ext_resource type="Shader" path="res://src/launch/black_hole/sky.gdshader" id="s_sky"]
+[ext_resource type="Shader" path="res://src/launch/black_hole/flow.gdshader" id="s_flow"]
+[ext_resource type="Shader" path="res://src/launch/black_hole/lens.gdshader" id="s_lens"]
+[ext_resource type="Texture2D" path="res://assets/stages/blackhole/ink.png" id="t_ink"]
+
+[sub_resource type="ShaderMaterial" id="sky"]
+shader = ExtResource("s_sky")
+
+[sub_resource type="ShaderMaterial" id="ink"]
+shader = ExtResource("s_flow")
+shader_parameter/sway = 2.2
+shader_parameter/rise = 1.0
+shader_parameter/drift = 0.0
+
+[sub_resource type="ShaderMaterial" id="letters"]
+shader = ExtResource("s_letters")
+
+[sub_resource type="ShaderMaterial" id="lens"]
+shader = ExtResource("s_lens")
+
+[sub_resource type="ShaderMaterial" id="smooth"]
+shader = ExtResource("s_smooth")
+
+[sub_resource type="ShaderMaterial" id="painted"]
+shader = ExtResource("s_painted")
+
+[node name="BlackHole" type="Node2D"]
+texture_filter = 1
+script = ExtResource("view")
+
+[node name="Smooth" type="SubViewport" parent="."]
+transparent_bg = true
+unique_name_in_owner = true
+size = Vector2i(640, 360)
+render_target_update_mode = 4
+
+[node name="Bent" type="SubViewport" parent="Smooth"]
+transparent_bg = true
+unique_name_in_owner = true
+canvas_item_default_texture_filter = 0
+size = Vector2i(640, 360)
+render_target_update_mode = 4
+
+[node name="Art" type="SubViewport" parent="Smooth/Bent"]
+unique_name_in_owner = true
+canvas_item_default_texture_filter = 0
+size = Vector2i(640, 360)
+render_target_update_mode = 4
+
+[node name="Sky" type="Sprite2D" parent="Smooth/Bent/Art"]
+material = SubResource("sky")
+texture = ExtResource("t_ink")
+centered = false
+
+[node name="Ink" type="Sprite2D" parent="Smooth/Bent/Art"]
+material = SubResource("ink")
+texture = ExtResource("t_ink")
+centered = false
+
+[node name="Stones" type="Node2D" parent="Smooth/Bent/Art"]
+unique_name_in_owner = true
+
+[node name="BackEmbers" type="Node2D" parent="Smooth/Bent/Art"]
+unique_name_in_owner = true
+script = ExtResource("embers")
+
+[node name="Dust" type="Node2D" parent="Smooth/Bent/Art"]
+unique_name_in_owner = true
+script = ExtResource("dust")
+
+[node name="FrontEmbers" type="Node2D" parent="Smooth/Bent/Art"]
+unique_name_in_owner = true
+script = ExtResource("embers")
+first = 150
+count = 55
+is_front = true
+
+[node name="Word" type="SubViewport" parent="Smooth/Bent"]
+unique_name_in_owner = true
+transparent_bg = true
+canvas_item_default_texture_filter = 0
+size = Vector2i(640, 360)
+render_target_update_mode = 4
+
+[node name="Base" type="Node2D" parent="Smooth/Bent/Word"]
+unique_name_in_owner = true
+material = SubResource("letters")
+script = ExtResource("letters")
+
+[node name="Front" type="SubViewport" parent="Smooth/Bent"]
+unique_name_in_owner = true
+transparent_bg = true
+canvas_item_default_texture_filter = 0
+size = Vector2i(640, 360)
+render_target_update_mode = 4
+
+[node name="Floors" type="Node2D" parent="Smooth/Bent/Front"]
+unique_name_in_owner = true
+material = SubResource("letters")
+script = ExtResource("floors")
+
+[node name="Lens" type="Sprite2D" parent="Smooth/Bent"]
+unique_name_in_owner = true
+material = SubResource("lens")
+centered = false
+
+[node name="Brushes" type="Sprite2D" parent="Smooth"]
+unique_name_in_owner = true
+material = SubResource("smooth")
+centered = false
+
+[node name="Screen" type="Sprite2D" parent="."]
+unique_name_in_owner = true
+material = SubResource("painted")
+centered = false

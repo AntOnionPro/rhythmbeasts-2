@@ -337,6 +337,7 @@ src/
   progress/      lo que el jugador ha desbloqueado
   comic/         letras, globos y viñetas del inicio y del final
   fight/         escena de combate, vistas, HUD, pausa, golpe final y resultados
+  launch/        modo de lanzamiento: sus reglas, su CPU, su HUD y el agujero negro
   characters/    FighterSkin y FighterFrames, comunes, y la vista y los efectos de cada personaje
   stages/        vista de cada escenario
   styles/        estilos de dibujo y lo que pinta cada personaje
@@ -458,6 +459,19 @@ El pixel art es la base: posiciones, cuadros y tiempos salen de él. Los otros e
 
 Para agregar un personaje con otro estilo: sus dibujos en la carpeta del estilo, y `art_style`, `drop_colors`, `painted_colors` y `alternate_colors` en sus datos. Para agregar un estilo: además, su valor en `ArtStyle.Kind`, su forma de entrar en `styles.gdshaderinc` y su versión de cada escenario.
 
+### 8.13 Modo de lanzamiento
+
+Se abre en COMBATE 1VS1 > LANZAMIENTO. Gana quien saca al rival del escenario: cada golpe suma porcentaje, y con más porcentaje se sale volando más lejos. A tiempo, el golpe 1 sujeta y el 2 lanza. Cada quien tiene 3 vidas.
+
+- **`LaunchSimulation`** tiene sus propias reglas y su propio estado, `LaunchState`. De la pelea normal solo usa los datos de los golpes, así que cambiar un modo no afecta al otro. Cumple lo mismo que la sección 3.2: enteros, sin nodos, y el azar sale de `LaunchState.next_random()`.
+- **`LaunchStage`** dice dónde está cada piso, el tirón y el agujero pequeño según el reloj de la canción. No guarda nada.
+- **`BlackHoleView`** dibuja el escenario en 640x360 y lo muestra a través de `lens.gdshader`, que lo curva. `BlackHoleLens` hace la misma cuenta al revés para colocar a los personajes: si cambia uno, cambia el otro.
+- El piso son las letras de BEASTS. Están chuecas y se mueven solo a la vista: las reglas ven un piso plano.
+- **Estilos:** el escenario empieza en el de uno de los dos personajes, al azar en cada pelea. Como nunca deja de moverse, no tiene dibujos en cada estilo: `smooth.gdshader` y `painted.gdshader` lo pintan en vivo. `LaunchTrails` pinta por donde pasan los personajes, y la pintura cae hacia el agujero.
+- `art/stages/blackhole/scripts/dibujar.sh` crea las piezas con LibreSprite.
+
+**Pendiente:** los cinco personajes se mueven igual y no tienen especial ni combos de la canción. Hay un solo escenario.
+
 ## 9. Pruebas
 
 Los controles, la accesibilidad y el choque tienen las suyas en `test_controls.gd`, `test_accessibility.gd` y `test_clash.gd`.
@@ -476,6 +490,7 @@ Los controles, la accesibilidad y el choque tienen las suyas en `test_controls.g
 | Panda | GUT: velocidad, abanicos, baile, sentarse, CPU y copiar el estado a la mitad |
 | Águila | GUT: doble brinco, planeo, viento, caza, meditar, CPU y copiar el estado a la mitad |
 | Tortuga | GUT: velocidad en tierra y agua, burbuja, ola, tormenta, techos, CPU y copiar el estado a la mitad |
+| Modo de lanzamiento | GUT: sujetar y lanzar, vidas, orillas, tirones, agujero pequeño, guardia, CPU y copiar el estado a la mitad |
 | Progreso | GUT: guardar, archivos dañados y los combos de versiones anteriores |
 | Álbum | GUT: datos completos, textos que caben, moverse, qué se desbloquea y qué no |
 | Tutorial | GUT: cada paso, lo que no cuenta, saltarlo, reiniciar y salir |
