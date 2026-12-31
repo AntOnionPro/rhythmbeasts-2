@@ -123,7 +123,7 @@ Cada personaje tiene sus propios golpes, uno por tecla. El golpe 3 es siempre su
 
 ### 4.4 Combos
 
-Cada combo consiste en haber golpeado al ritmo de la música debida. No pide teclas específicas: se puede usar cualquier golpe. El combo básico es igual para todos; los de la canción son de un personaje en su escenario.
+Hay tres tipos, y todos piden golpear al ritmo. El básico y los de la canción aceptan cualquier golpe. Los fijos piden teclas en orden y son propios de cada personaje, en cualquier escenario.
 
 - **Combo básico:** 3 o más golpes seguidos conectados sobre el beat. No tiene límite de golpes.
 - **Daño:** los golpes 1 y 2 hacen daño normal. Desde el 3er golpe se suma 10% del daño base por cada golpe (x1.1, x1.2, x1.3...) hasta un máximo de x2, que se alcanza en el golpe 12.
@@ -156,6 +156,45 @@ Cada combo consiste en haber golpeado al ritmo de la música debida. No pide tec
 - **Caza:** la sombra se detiene y se marca en rojo un beat antes de cada caída. No se bloquea ni se salta, pero se esquiva saliendo de la sombra. Mientras vuela, el Águila no recibe daño, y al final baja junto al rival.
 - **Tormenta:** la nube se detiene y marca dónde va a llover un beat antes de cada lluvia. No se bloquea, pero se esquiva saliendo de ahí o poniéndose debajo de un puente o una palmera. La Tortuga queda libre mientras llueve.
 - La CPU todavía no los hace, pero intenta escapar de las llamas, saltar los pétalos y salir de la sombra y de la nube.
+
+**Combos fijos:** al presionar sus teclas en orden, el último golpe se convierte en otro movimiento, con su propia animación.
+
+| Personaje | Combo | Teclas | Último golpe |
+|---|---|---|---|
+| Lobo | Colmillo | J J I | Avanza y cierra las dos garras como una mandíbula; empuja lejos |
+| Lobo | Acecho | I J J | Voltereta por encima del rival, y lo golpea por la espalda |
+| Lobo | Luna llena | J I I J | Patada con giro que lanza hacia arriba |
+| Cerdo | Puño cohete | J J I | El puño sale volando envuelto en fuego, se lleva al rival y regresa; llega muy lejos y lo deja en llamas |
+| Cerdo | Llamarada | I I J | Sube girando en una columna de fuego y lanza hacia arriba |
+| Cerdo | Meteoro | J I J J | Se hace bola en el aire, cae encendido junto al rival y abre dos olas de fuego; lo deja en llamas |
+| Panda | Catapulta | J J I | Mete el bambú bajo el rival y lo pasa por encima de su cabeza: cae del otro lado |
+| Panda | Pértiga | I I J | Salta apoyado en el bambú y patea con los dos pies; llega lejos y empuja |
+| Panda | Flor de cerezo | I J I I | Da dos vueltas con los abanicos, abre una flor y lanza hacia arriba; sus abanicos vuelven a sus manos |
+| Águila | Tirabuzón | J I I | Se lanza con el pico por delante, girando sobre sí misma; llega lejos y es el que más empuja |
+| Águila | Rizo | I J J | Mortal hacia atrás: sus garras lanzan hacia arriba y ella se aleja |
+| Águila | Huracán | J J I J | Gira dentro de un remolino que deja mareado al rival 1 segundo |
+| Tortuga | Surf | J I I | Se sube a una ola que se lleva al rival por delante: avanzan los dos |
+| Tortuga | Géiser | I I J | Golpea el piso, el agua corre por debajo hasta el rival, revienta y lo lanza hacia arriba; alcanza de lejos |
+| Tortuga | Trompo | I J J I | Gira patas arriba sobre su caparazón; el remolino jala al rival y lo deja junto a ella |
+
+- En la pelea musical, cada golpe debe ir a tiempo; en la libre basta con el orden.
+- Todos los golpes deben conectar. Si uno se bloquea o pega al aire, se empieza de nuevo.
+- **Daño extra:** 10 los de 3 golpes y 18 los de 4. Repetir el mismo dos veces seguidas conserva el efecto, pero no el daño extra.
+- **Teclas:** cada combo necesita dos iguales seguidas y una distinta, para que machacar una sola tecla o alternarlas no los active.
+- **En llamas:** el rival pierde 2 de vida cada medio segundo, 3 veces. No lo detiene ni le quita lo último que le quede: hay que pegarle para ganar. Si vuelve a pasar, empieza de nuevo en vez de sumarse. El agua y el lodo lo apagan.
+- **Con el de la canción:** si el jugador ya pasó de la mitad del patrón, ese va primero y el fijo no sale.
+- **Al completarlo** se ve su nombre bajo la vida y salen aros hacia donde va el rival.
+- **Cada quien deja lo suyo:** los aros y lo que queda atrás al correr son de aire en el Lobo, de fuego en el Cerdo, de pétalos en el Panda, de pinceladas de acuarela con plumas en el Águila y de agua de gomita en la Tortuga.
+- **Catapulta en la esquina:** si el Panda no tiene espacio atrás, el rival sale hacia adelante.
+- **CPU:** en fácil los evita; en normal los busca 35% de las veces y en difícil 70%.
+
+**Golpes en el aire:**
+
+- Se puede saltar mientras se golpea y golpear mientras se salta. El Águila sigue sin poder golpear al caer, salvo que acabe de acertar a tiempo un golpe en el aire: ese la sostiene para dar el siguiente. Si planea, tampoco.
+- A tiempo, un golpe a un rival en el aire mantiene a los dos arriba cerca de un beat, para encadenar el siguiente. Después de 3, el rival cae.
+- El Lobo tiene dos propios: el 1 es una patada voladora y el 2 manda al rival al piso. El Cerdo también: patada con los dos pies y mazazo con los dos puños encendidos. El Panda gira el bambú como hélice y da un bambuzazo. El Águila cruza las alas como tijera y cae en picada con las garras. La Tortuga gira como disco, echando agua, y cae de espaldas con todo su peso.
+- Al saltar mientras corren, el Lobo da una voltereta, el Cerdo se hace bola, el Panda gira con el bastón atravesado, el Águila da un rizo, como avión, y la Tortuga rueda dentro de su caparazón.
+- Después de Luna llena, de Llamarada, de Flor de cerezo, de Rizo y de Géiser se puede saltar sin esperar a tocar el piso, para seguir al rival.
 
 ### 4.5 Barra de ritmo y golpe especial
 
@@ -304,7 +343,7 @@ Dentro de la ventana el golpe cuenta a tiempo, fuera de ella no. Entre un beat y
 - **Personalidad:** Sabia, Serena.
 - **Estilo de juego:** Pelea a distancia.
 - **Fortalezas:** doble brinco, caída lenta (Planea)
-- **Debilidades:** no puede golpear mientras cae o planea. Mientras sube, sí.
+- **Debilidades:** no puede golpear mientras cae o planea. Mientras sube, sí, y también después de acertar en el aire.
 - **Identidad musical:** Ambiental, coros.
 - **Movimientos propios:** controla el viento y vuela por momentos.
   - **Golpe 1, aletazo:** 10 de daño, con un poco más de alcance que el del Lobo.
@@ -494,7 +533,11 @@ Entre la elección y la pelea no hay cortes: el escenario elegido crece hasta ll
 **Pausa:** detiene la pelea, el tiempo y la música. También se activa sola al salir de la ventana.
 
 - La pantalla queda gris y oscura, como el menú, y la cámara se aleja un poco.
-- Opciones: continuar, reiniciar, práctica, elegir peleador y menú principal.
+- Opciones: continuar, movimientos, reiniciar, práctica, configuración, elegir peleador y menú principal.
+- **Movimientos:** los golpes, combos fijos, especiales, movimientos propios y el combo de la canción de cada personaje, con sus teclas o botones.
+  - Abre en el personaje del jugador y se puede cambiar a los otros.
+  - El movimiento elegido se ve en un recuadro, hecho con las reglas de la pelea contra el rival actual. Los que dependen de un escenario solo se explican.
+  - El combo de la canción sale como "???" hasta descubrirlo. En la práctica se ve siempre.
 - Al continuar hay una cuenta de 3, 2, 1 al ritmo de la canción. Luego vuelven la cámara, el color y la música, y la pelea sigue en el mismo punto.
 
 **Resultados:** el ganador aparece a la izquierda en una viñeta de cómic, roja si es P1 y azul si es P2, con su pose de victoria y su frase. A la derecha, el tiempo de pelea y, de cada jugador, rounds ganados, mejor combo, porcentaje de golpes a tiempo y daño recibido.
@@ -543,7 +586,7 @@ Pendiente: idioma.
 
 ## 11. Arte
 
-**Estilo cómic:** solo al inicio y al final de la pelea y en el choque, para que siga siendo especial: los retos, "¡A PELEAR!" en cada round, la viñeta del golpe que gana y la del ganador. En el choque, las líneas de velocidad del inicio rodean la pantalla. Durante el resto de la pelea no hay palabras ni viñetas.
+**Estilo cómic:** solo al inicio y al final de la pelea y en el choque, para que siga siendo especial: los retos, "¡A PELEAR!" en cada round, la viñeta del golpe que gana y la del ganador. En el choque, las líneas de velocidad del inicio rodean la pantalla. Durante el resto de la pelea no hay palabras ni viñetas, salvo el nombre de un combo fijo junto a la vida.
 
 **Frases:** retadoras y distintas por personaje. Cada uno tiene dos o más para el inicio, una para el golpe que gana y una para la victoria. Son texto, no dibujo, para poder traducirlas. Los retos salen una vez, antes del primer round, y se saltan con cualquier botón.
 

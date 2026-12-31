@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ComboData" format=3]
+
+[ext_resource type="Script" path="res://src/simulation/combo_data.gd" id="1_combo"]
+
+[resource]
+script = ExtResource("1_combo")
+title = "CATAPULTA"
+summary = "Mete el bambú por debajo del rival y lo pasa por encima de su cabeza. Te saca de la esquina."
+keys = Array[int]([1, 1, 2])
+effect = 3
+bonus_damage = 10
+chain_step = 38
+lift_speed = 2530
+damage = 12
+startup_steps = 10
+active_steps = 4
+recovery_steps = 26
+reach = 130
+height = 120
+altitude = 70
+knockback = 170
+stun_steps = 42

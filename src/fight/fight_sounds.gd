@@ -19,6 +19,8 @@ extends SoundPlayer
 @export var lava_warning: SoundData
 @export var lava_fall: SoundData
 @export var burn: SoundData
+## Each time that the fire left by a combo hurts again.
+@export var scorch: SoundData
 @export var hay_take: SoundData
 @export var hay_break: SoundData
 @export var charge: SoundData
@@ -33,6 +35,8 @@ extends SoundPlayer
 
 ## Fighter whose rhythm is heard: the one of the player, or nobody in a free fight.
 var listener := 0
+## The ones of always the same keys, of each fighter.
+var combos: Array[Array] = [[], []]
 
 
 func play_step(
@@ -77,7 +81,8 @@ func _add_fighter(
 	found: Array[SoundData], index: int, before: FighterState, after: FighterState
 ) -> void:
 	if after.attack and after.attack_step == 1 and before.attack_step != 1:
-		_add(found, _get_of_attack(swings, after.attack))
+		var combo: ComboData = combos[index][after.finisher - 1] if after.finisher else null
+		_add(found, _get_of_attack(swings, combo.sound if combo else after.attack))
 		if after.attack_on_time and index == listener:
 			_add(found, on_time)
 	if after.special_swipes > before.special_swipes:
@@ -118,6 +123,8 @@ func _get_event_sound(event: FightEvent, state: FightState, stage: StageView) ->
 	match event.type:
 		FightEvent.Type.CLASH_END:
 			sound = guard_break
+		FightEvent.Type.FIXED_COMBO:
+			sound = _get_of_attack(hits, event.combo.sound)
 		FightEvent.Type.HIT, FightEvent.Type.CLASH_HIT:
 			sound = weak_hit if event.is_weak else _get_of_attack(hits, event.attack)
 		FightEvent.Type.PETALS:
@@ -134,6 +141,8 @@ func _get_event_sound(event: FightEvent, state: FightState, stage: StageView) ->
 			sound = guard_break
 		FightEvent.Type.BURN:
 			sound = burn
+		FightEvent.Type.SCORCH:
+			sound = scorch
 		FightEvent.Type.DRUM:
 			sound = stage.drum_sound
 		FightEvent.Type.SONG_COMBO:

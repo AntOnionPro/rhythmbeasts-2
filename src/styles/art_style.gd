@@ -11,7 +11,8 @@ const FOLDERS: Dictionary[Kind, String] = {
 	Kind.WATERCOLOR: "watercolor", Kind.FLAT: "flat", Kind.JELLY: "jelly"
 }
 const FORMAT := ".webp"
-## How many times bigger they are than the pixel art.
+## How many times bigger they are than the pixel art. Only the ones that go around the body in its
+## moves are smaller, because they have many big frames.
 const DETAIL := 4.0
 ## What each choice of [member Settings.style_strength] does with the size and the seconds of
 ## what each fighter paints on the stage, and with how many drops they splash.
@@ -48,14 +49,23 @@ static func dress(sprite: Sprite2D, kind: Kind) -> void:
 		sprite.set_meta(_PIXEL_META, sprite.texture)
 	var art: Texture2D = sprite.get_meta(_PIXEL_META)
 	var painted := find(art, kind)
-	var was_painted := sprite.texture != art
+	var detail := 1.0 / get_detail(sprite.texture, art)
 	sprite.texture = painted if painted else art
 	sprite.texture_filter = get_filter(painted != null)
-	if was_painted == (painted != null):
-		return
-	var detail := DETAIL if painted else 1.0 / DETAIL
+	detail *= get_detail(sprite.texture, art)
 	sprite.scale /= detail
 	sprite.offset *= detail
+
+
+## Returns the drawing in the style that is seen, or its pixel art if there is not one.
+static func pick(art: Texture2D, kind: Kind) -> Texture2D:
+	var painted := find(art, get_shown(kind))
+	return painted if painted else art
+
+
+## Returns how many times bigger than its pixel art a drawing is.
+static func get_detail(shown: Texture2D, art: Texture2D) -> float:
+	return float(shown.get_width()) / art.get_width()
 
 
 static func get_filter(is_painted: bool) -> CanvasItem.TextureFilter:

@@ -1,6 +1,6 @@
 class_name WolfSkin
-extends FighterSkin
-## Draws the wolf, the marks of its claws and its fists while they are hot.
+extends AcrobatSkin
+## Draws the wolf, the marks of its claws, its fists while they are hot and the air around it.
 
 ## Steps in which the marks of the claws are still seen after the attack.
 const TRAIL_FADE := 4
@@ -19,16 +19,25 @@ func _get_bodies() -> Array[Sprite2D]:
 	return [_sprite, _fists]
 
 
-func _get_own_frame(fighter: FighterState, _beat: float) -> int:
+func _get_special_frame(fighter: FighterState, _beat: float) -> int:
 	if fighter.status == FighterState.Status.SPECIAL:
 		return WolfFrames.get_special_frame(fighter)
 	return -1
+
+
+func _get_move_frame(fighter: FighterState) -> int:
+	return WolfFrames.get_move_frame(fighter)
+
+
+func _get_turn_frame(fighter: FighterState) -> int:
+	return FighterFrames.get_turn_frame(fighter, WolfFrames.TURN)
 
 
 func _show_details(fighter: FighterState, attack: AttackData) -> void:
 	_fists.frame = _sprite.frame
 	_fists.visible = fighter.hot_meter > 0
 	_show_trail(fighter, attack)
+	_show_around(fighter, WolfFrames.MOVES, _sprite.frame >= WolfFrames.MOVES)
 
 
 ## Marks left by the claws. They are orange on the beat and gray off it.
@@ -36,7 +45,8 @@ func _show_trail(fighter: FighterState, attack: AttackData) -> void:
 	if fighter.status == FighterState.Status.SPECIAL:
 		_show_special_trail(fighter)
 		return
-	var age := fighter.attack_step - attack.startup_steps if attack else 0
+	var is_usual := attack and not fighter.finisher and not fighter.attack_in_air
+	var age := fighter.attack_step - attack.startup_steps if is_usual else 0
 	_trail.visible = age > 0 and age <= attack.active_steps + TRAIL_FADE
 	if not _trail.visible:
 		return

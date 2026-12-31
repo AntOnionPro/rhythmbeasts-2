@@ -14,7 +14,6 @@ const CPU_LEVELS: Array[Vector3] = [
 ]
 const WEAK_FLASH := Color("8b8598")
 const CHEST := Vector2(0, -30)
-const HIT_SHAKE := 0.35
 const LAUNCH_SHAKE := 0.7
 const SHAKE_TIME := 0.4
 const SHAKE_DISTANCE := 7.0
@@ -37,6 +36,7 @@ var _state: LaunchState
 var _previous: LaunchState
 var _cpu: LaunchCpu
 var _shake := 0.0
+var _hit_shake := HitShake.new()
 var _end_time := 0.0
 
 @onready var _stage: BlackHoleView = %Stage
@@ -133,6 +133,8 @@ func _process(delta: float) -> void:
 	_shake = maxf(_shake - delta / SHAKE_TIME, 0.0)
 	var reach := _shake * _shake * SHAKE_DISTANCE * float(Settings.has_shake)
 	_stage.shake = Vector2(randf_range(-reach, reach), randf_range(-reach, reach)).round()
+	# There it is the camera that moves, not the stage.
+	_stage.shake -= _hit_shake.advance(delta)
 	_show_end(delta)
 	var clock := roundi(lerpf(_previous.clock, _state.clock, weight))
 	_stage.move_visitor(clock, _state.visit_side)
@@ -231,7 +233,7 @@ func _show_contact(event: LaunchEvent) -> void:
 		_shake = LAUNCH_SHAKE
 	else:
 		_effects.add_hit(at, event.is_weak)
-		_shake = maxf(_shake, 0.0 if event.is_weak else HIT_SHAKE)
+		_hit_shake.start(_state.fighters[event.fighter].facing, event.is_weak)
 	if event.type != LaunchEvent.Type.BLOCK:
 		_trails.burst(event.fighter, at, event.type == LaunchEvent.Type.LAUNCH)
 	_figures[victim].flash(WEAK_FLASH if event.is_weak else Color.WHITE)

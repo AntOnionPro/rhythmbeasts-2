@@ -1,7 +1,7 @@
 class_name Flight
 extends RefCounted
 ## Rules of who can fly: a second jump in the air and falling slowly while the key is held. In
-## exchange, it cannot attack while it falls.
+## exchange, it cannot attack while it falls, unless a hit in the air has just held it up.
 
 const JUMP_SPEED := 2400
 ## A third of the speed at which a jump ends.
@@ -12,7 +12,9 @@ const HIGH_GLIDE_SPEED := 600
 
 
 static func can_attack(fighter: FighterState) -> bool:
-	return fighter.on_floor or fighter.velocity_y <= 0
+	if fighter.on_floor or fighter.velocity_y <= 0:
+		return true
+	return fighter.is_carried and not fighter.is_gliding
 
 
 ## Must be called on each step after the gravity.

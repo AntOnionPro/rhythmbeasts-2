@@ -71,3 +71,29 @@ static func _throw(fighter: FighterState, data: FireballData) -> void:
 	fighter.ball_power = fighter.charge_steps
 	fighter.ball_burst_steps = 0
 	stop(fighter, data)
+
+
+## Moves the ball of the fighter [param index], that ends when it finds the rival or a wall.
+static func resolve(
+	fighters: Array[FighterState],
+	index: int,
+	data: FireballData,
+	stage: StageData,
+	events: Array[FightEvent]
+) -> void:
+	var owner := fighters[index]
+	var victim := fighters[1 - index]
+	if not owner.ball_speed:
+		return
+	var side := signi(owner.ball_speed)
+	owner.ball_x += owner.ball_speed
+	var right := stage.width * FightSimulation.UNITS_PER_PIXEL
+	var is_out := owner.ball_x < 0 or owner.ball_x > right
+	if is_out or not stage.is_open(stage.clamp_x(owner.ball_x), owner.ball_y):
+		owner.ball_speed = 0
+	elif FightSimulation.can_be_hit(victim):
+		if get_area(owner, data).intersects(FightSimulation.get_body_rect(victim)):
+			owner.ball_speed = 0
+			owner.ball_burst_steps = 1
+			var damage := data.get_damage(owner.ball_power)
+			events.append(HitEffects.connect_throw(index, victim, data, ATTACK, damage, side))

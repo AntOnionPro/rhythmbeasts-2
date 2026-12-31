@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ComboData" format=3]
+
+[ext_resource type="Script" path="res://src/simulation/combo_data.gd" id="1_combo"]
+
+[resource]
+script = ExtResource("1_combo")
+title = "TROMPO"
+summary = "Gira patas arriba sobre su caparazón. El remolino jala al rival y lo deja junto a ti para seguir pegándole."
+keys = Array[int]([2, 1, 1, 2])
+bonus_damage = 18
+pulls = true
+sound = 7
+chain_step = 26
+damage = 12
+startup_steps = 11
+active_steps = 8
+recovery_steps = 21
+reach = 250
+height = 160
+altitude = 70
+knockback = 40
+stun_steps = 36

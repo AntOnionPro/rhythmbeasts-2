@@ -9,3 +9,4 @@ defense = 0.6
 timing_error_ms = 25
 special_chance = 0.5
 special_press_steps = 6
+combo_chance = 0.7

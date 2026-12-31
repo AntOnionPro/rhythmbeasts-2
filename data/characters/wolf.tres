@@ -8,6 +8,57 @@
 [ext_resource type="Texture2D" path="res://assets/characters/wolf/portrait.png" id="6_portrait"]
 [ext_resource type="Texture2D" path="res://assets/characters/wolf/wolf_comic.png" id="7_comic"]
 [ext_resource type="Resource" path="res://data/specials/wolf_special.tres" id="8_special"]
+[ext_resource type="Resource" path="res://data/attacks/wolf_air_1.tres" id="9_air_1"]
+[ext_resource type="Resource" path="res://data/attacks/wolf_air_2.tres" id="10_air_2"]
+[ext_resource type="Script" path="res://src/simulation/combo_data.gd" id="11_combo"]
+[ext_resource type="Resource" path="res://data/combos/wolf_fang.tres" id="12_fang"]
+[ext_resource type="Resource" path="res://data/combos/wolf_stalk.tres" id="13_stalk"]
+[ext_resource type="Resource" path="res://data/combos/wolf_moon.tres" id="14_moon"]
+[ext_resource type="Script" path="res://src/simulation/move_info.gd" id="move_info"]
+
+[sub_resource type="Resource" id="move_1"]
+script = ExtResource("move_info")
+title = "ZARPAZO"
+summary = "Rápido y de cerca. El mejor para empezar un combo."
+keys = "attack_1"
+demo = "26 attack_1"
+
+[sub_resource type="Resource" id="move_2"]
+script = ExtResource("move_info")
+title = "ZARPAZO FUERTE"
+summary = "Más lento, pero pega más fuerte y empuja."
+keys = "attack_2"
+demo = "26 attack_2"
+
+[sub_resource type="Resource" id="move_3"]
+script = ExtResource("move_info")
+title = "PATADA VOLADORA"
+summary = "A tiempo mantiene a los dos en el aire, hasta tres golpes seguidos."
+keys = "jump attack_1"
+demo = "8 rival_jump, 13 jump, 26 attack_1, 52 attack_1, 78 attack_1"
+
+[sub_resource type="Resource" id="move_4"]
+script = ExtResource("move_info")
+title = "MARTILLO AÉREO"
+summary = "Manda al piso a quien esté en el aire."
+keys = "jump attack_2"
+demo = "8 rival_jump, 13 jump, 26 attack_2"
+
+[sub_resource type="Resource" id="move_5"]
+script = ExtResource("move_info")
+section = 2
+title = "FURIA DE GARRAS"
+summary = "Alterna las dos teclas lo más rápido que puedas. Avanza y se lleva al rival."
+keys = "attack_3 attack_3_other attack_3 ..."
+demo = "20 attack_3, 27 attack_3_other, 34 attack_3, 41 attack_3_other, 48 attack_3, 55 attack_3_other, 62 attack_3, 69 attack_3_other, 76 attack_3, 83 attack_3_other, 90 attack_3, 97 attack_3_other, 104 attack_3, 111 attack_3_other"
+
+[sub_resource type="Resource" id="move_6"]
+script = ExtResource("move_info")
+section = 3
+title = "PUÑOS AL ROJO"
+summary = "Solo en los volcanes: quemarse con lava le quita vida, pero sube 40% su barra."
+keys = "LAVA"
+distance = 300
 
 [resource]
 script = ExtResource("1_character")
@@ -15,6 +66,8 @@ title = "LOBO"
 stamp = &"character/wolf"
 is_available = true
 attacks = Array[ExtResource("2_data")]([ExtResource("3_attack"), ExtResource("4_attack")])
+air_attacks = Array[ExtResource("2_data")]([ExtResource("9_air_1"), ExtResource("10_air_2")])
+combos = Array[ExtResource("11_combo")]([ExtResource("12_fang"), ExtResource("13_stalk"), ExtResource("14_moon")])
 special = ExtResource("8_special")
 skin = ExtResource("5_skin")
 portrait = ExtResource("6_portrait")
@@ -28,6 +81,7 @@ finish_phrase = "¡A MORDER
 EL POLVO!"
 win_phrase = "*¡AUUUÚN
 TE FALTA RITMO!"
+moves = Array[ExtResource("move_info")]([SubResource("move_1"), SubResource("move_2"), SubResource("move_3"), SubResource("move_4"), SubResource("move_5"), SubResource("move_6")])
 style = "A GARRA LIMPIA"
 strength = "RÁPIDO Y ÁGIL"
 weakness = "NO SALTA MUY ALTO"

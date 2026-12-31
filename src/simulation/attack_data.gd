@@ -20,6 +20,13 @@ extends Resource
 @export var knockback := 40
 ## Steps in which the rival cannot do anything.
 @export var stun_steps := 12
+## Speed at which it sends down a rival who is in the air, or 0 to keep them there.
+@export var slam_speed := 0
+
+
+## Returns how far it gets in a step.
+func get_reach(_step: int) -> int:
+	return reach
 
 
 func is_active(step: int) -> bool:

@@ -31,6 +31,8 @@ const FREE_MUSIC_DROP := 10.0
 ## Seconds and pixels that the stage shakes with a KO.
 const SHAKE_TIME := 0.45
 const SHAKE_DISTANCE := 26.0
+## Pixels of the screen in each one of the art.
+const ART_PIXEL := StageView.PIXEL_SIZE * StageCamera.WORLD_SCALE
 const BLOCK_FLASH := Color("8fd8ff")
 const GUARD_BREAK_FLASH := Color("ff5a5a")
 ## Part of the shake of a KO.
@@ -47,6 +49,7 @@ const BIG_METER_ROOM := 36.0
 const GUIDE_BOTTOM := 14.0
 const GUIDE_BOTTOM_PRACTICE := 96.0
 const BURST_SHAKE := 0.8
+const COMBO_SHAKE := 0.45
 const BURN_FLASH := Color("ff8a2a")
 const ACID_FLASH := Color("c8f03a")
 const PETALS_FLASH := Color("ff9ac8")
@@ -69,6 +72,7 @@ var _effects: Array[FighterEffects] = []
 var _trails: FighterTrails
 var _shake := 0.0
 var _shake_offset := Vector2.ZERO
+var _hit_shake := HitShake.new()
 ## Only when coming from the selection, until the first round starts.
 var _entrance: MatchEntrance
 ## Only after the last hit of a round.
@@ -91,6 +95,7 @@ var _tutorial: Tutorial
 @onready var _huds: Array[FighterHud] = [%PlayerHud, %RivalHud]
 @onready var _bursts: Array[KnockoutBurst] = [%PlayerBurst, %RivalBurst]
 @onready var _spark: WeakSpark = %WeakSpark
+@onready var _rings: ImpactRings = %ImpactRings
 @onready var _hud: Control = %Hud
 @onready var _bars: CinemaBars = %Bars
 @onready var _match_hud: MatchHud = %MatchHud
@@ -135,6 +140,7 @@ func _ready() -> void:
 	_simulation.set_characters(_characters)
 	_cpu.data = difficulty.cpu
 	_cpu.attacks = _characters[1].attacks
+	_cpu.combos = _characters[1].combos
 	_cpu.special = _characters[1].special
 	_cpu.can_swim = _characters[1].can_swim
 	_cpu.can_burrow = _characters[1].can_burrow
@@ -184,6 +190,7 @@ func _prepare_match() -> void:
 	var player := MatchSetup.player if MatchSetup.player and is_chosen else character
 	var rival := MatchSetup.rival if MatchSetup.rival and is_chosen else character
 	_characters = [player, rival]
+	_sounds.combos = [player.combos, rival.combos]
 	for i in _views.size():
 		_views[i].special = _characters[i].special
 	_comic.set_characters(_characters)
@@ -303,7 +310,7 @@ func _show_state() -> void:
 		weight = _finish.get_step_part()
 	for i in _views.size():
 		var fighter := _state.fighters[i]
-		var attack := _characters[i].attacks[fighter.attack - 1] if fighter.attack else null
+		var attack := _simulation.get_attack(fighter)
 		if _effects[i]:
 			_effects[i].show_state(_previous, _state, i, weight)
 			_effects[i].modulate.a = 1.0 - _results.amount
@@ -345,7 +352,7 @@ func _shake_world(delta: float) -> void:
 	_shake = maxf(_shake - delta / SHAKE_TIME, 0.0)
 	var reach := _shake * _shake * SHAKE_DISTANCE * float(Settings.has_shake)
 	var offset := Vector2(randf_range(-reach, reach), randf_range(-reach, reach))
-	_shake_offset = offset.snappedf(3.0)
+	_shake_offset = offset.snappedf(ART_PIXEL) + _hit_shake.advance(delta) * ART_PIXEL
 	_place_world()
 
 
@@ -622,6 +629,7 @@ func _can_pause() -> bool:
 
 
 func _open_pause() -> void:
+	_pause.set_characters(_characters)
 	_match_hud.set_announcements_visible(false)
 	_pause.open(_meter.beat, BeatClock.seconds_per_beat(song.bpm), _is_training())
 
@@ -666,6 +674,7 @@ func _show_event(event: FightEvent) -> void:
 			victim.flash(WEAK_FLASH if event.is_weak else HIT_FLASH, time)
 			if event.is_weak:
 				_show_spark(event.fighter)
+			_shake_hit(event)
 			_vibrate(1 - event.fighter, HIT_VIBRATION)
 		FightEvent.Type.PETALS:
 			_huds[event.fighter].show_damage(event.damage)
@@ -685,6 +694,11 @@ func _show_event(event: FightEvent) -> void:
 			if event.fighter == 0:
 				_guide.complete()
 				Progress.unlock(event.pattern.stamp)
+		FightEvent.Type.FIXED_COMBO:
+			_huds[event.fighter].add_damage(event.damage)
+			_huds[event.fighter].show_combo_name(event.combo.title)
+			_rings.open_for(event, _state, _characters[event.fighter])
+			_shake = maxf(_shake, COMBO_SHAKE)
 		FightEvent.Type.BLOCK:
 			_huds[event.fighter].show_damage(event.damage)
 			victim.flash(BLOCK_FLASH, time)
@@ -694,6 +708,9 @@ func _show_event(event: FightEvent) -> void:
 			victim.flash(GUARD_BREAK_FLASH)
 		FightEvent.Type.BURN:
 			_views[event.fighter].flash(BURN_FLASH)
+		FightEvent.Type.SCORCH:
+			_huds[event.fighter].add_damage(event.damage)
+			victim.flash(BURN_FLASH, FighterView.SHORT_FLASH_TIME)
 		FightEvent.Type.CLASH_HIT:
 			_shake = maxf(_shake, CLASH_SHAKE)
 			victim.flash(HIT_FLASH, FighterView.SHORT_FLASH_TIME)
@@ -724,6 +741,15 @@ func _open_comic_finish(event: FightEvent) -> void:
 	is_hit = is_hit or fighter.water.burst_steps == 1 or fighter.water.wave_has_hit
 	if _finish.is_final and is_hit:
 		_comic.open_finish(winner)
+
+
+## The swipes of a special move come so fast that a whole shake for each one would be too much.
+func _shake_hit(event: FightEvent) -> void:
+	var special := _characters[event.fighter].special
+	var is_swipe := event.attack == SpecialMove.ATTACK and special and special.has_swipes()
+	var attacker := _state.fighters[event.fighter]
+	var side := signi(_state.fighters[1 - event.fighter].x - attacker.x)
+	_hit_shake.start(side if side else attacker.facing, event.is_weak or is_swipe)
 
 
 ## Only what the player feels.

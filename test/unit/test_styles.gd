@@ -110,12 +110,12 @@ func test_every_character_is_drawn_in_its_style() -> void:
 
 
 func test_only_what_exists_is_loaded_ahead() -> void:
-	var characters: Array[CharacterData] = [WOLF, EAGLE, PANDA]
+	var characters: Array[CharacterData] = [WOLF, EAGLE, PANDA, TURTLE]
 	var stages: Array[StageData] = [LAVA, CHERRY]
 	var loader := StyleLoader.new()
 	loader.load_characters(characters)
 	loader.load_stages(stages)
-	assert_eq(loader._paths.size(), 8, "two characters, and three styles of each stage")
+	assert_eq(loader._paths.size(), 16, "characters, what goes around them and stages")
 	for path in loader._paths:
 		assert_true(ResourceLoader.exists(path), path)
 	Settings.change_graphics(&"has_styles", false)
@@ -139,6 +139,12 @@ func test_a_dressed_sprite_keeps_its_size() -> void:
 		Settings.change_graphics(&"has_styles", not Settings.has_styles)
 	assert_eq(sprite.texture, pixel_art, "it changes back at once")
 	assert_eq((sprite.material as ShaderMaterial).shader, FighterLook.PIXEL_SHADER)
+
+
+func test_what_goes_around_each_one_has_its_style() -> void:
+	_check_around(PANDA, "panda/panda_petals")
+	_check_around(EAGLE, "eagle/eagle_wind")
+	_check_around(TURTLE, "turtle/turtle_water")
 
 
 func test_only_pixel_art_is_the_same_game_as_before() -> void:
@@ -230,8 +236,26 @@ func _open_fight(player: CharacterData, rival: CharacterData, stage: StageData) 
 	return fight
 
 
-func _check_size(art: Texture2D, kind: ArtStyle.Kind) -> void:
+func _check_size(art: Texture2D, kind: ArtStyle.Kind, detail := ArtStyle.DETAIL) -> void:
 	var painted := ArtStyle.find(art, kind)
 	assert_not_null(painted, art.resource_path)
 	if painted:
-		assert_eq(painted.get_size(), art.get_size() * ArtStyle.DETAIL, art.resource_path)
+		assert_eq(painted.get_size(), art.get_size() * detail, art.resource_path)
+
+
+func _check_around(character: CharacterData, sheets: String) -> void:
+	Settings.change_graphics(&"has_styles", true)
+	var kind := character.art_style as ArtStyle.Kind
+	for part: String in ["back", "front"]:
+		_check_size(load("res://assets/characters/%s_%s.png" % [sheets, part]), kind, 3.0)
+	_check_size(character.rings, kind)
+	_check_size(character.run_marks, kind)
+	var skin: FighterSkin = add_child_autofree(character.skin.instantiate())
+	var around: Sprite2D = skin.get_node("%MoveBack")
+	var before := around.get_rect().size * around.scale
+	skin.set_look(character, false, Color.RED)
+	assert_true(around.texture.resource_path.begins_with(ArtStyle.STYLES_FOLDER))
+	assert_eq(around.get_rect().size * around.scale, before)
+	Settings.change_graphics(&"has_styles", false)
+	assert_eq(around.get_rect().size * around.scale, before)
+	assert_false(around.texture.resource_path.begins_with(ArtStyle.STYLES_FOLDER))

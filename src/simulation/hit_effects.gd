@@ -7,10 +7,15 @@ static func end_attack(fighter: FighterState, status: FighterState.Status) -> vo
 	fighter.status = status
 	fighter.attack = 0
 	fighter.attack_step = 0
+	fighter.attack_in_air = false
+	fighter.finisher = 0
 
 
 ## Stops whatever it was doing. Who is held by the wind stays so.
 static func interrupt(fighter: FighterState, steps: int) -> void:
+	if fighter.finisher:
+		# Its jump is much faster than the usual ones.
+		fighter.velocity_y = maxi(fighter.velocity_y, 0)
 	var caught := fighter.status if WindMove.is_caught(fighter) else FighterState.Status.HIT
 	end_attack(fighter, caught)
 	if caught == FighterState.Status.HIT:

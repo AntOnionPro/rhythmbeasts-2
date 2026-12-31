@@ -36,6 +36,7 @@ const LAVA_MARGIN := 60 * FightSimulation.UNITS_PER_PIXEL
 @export var conductor: Conductor
 @export var data: CpuData
 @export var attacks: Array[AttackData] = []
+@export var combos: Array[ComboData] = []
 ## It may be empty.
 @export var special: SpecialData
 ## Whether its character can go under the ground.
@@ -239,7 +240,7 @@ func _choose_plan(me: FighterState, rival: FighterState) -> void:
 		_plan = Plan.BLOCK
 	elif attacks_now:
 		_plan = Plan.ATTACK
-		_attack = 2 if random.randf() < HEAVY_ATTACK_CHANCE else 1
+		_attack = _follow_combo(me, 2 if random.randf() < HEAVY_ATTACK_CHANCE else 1)
 		var error := random.randfn(0.0, data.timing_error_ms / 1000.0)
 		error /= BeatClock.seconds_per_beat(conductor.bpm)
 		_press_beat = _target_beat + clampf(error, -MAX_ERROR_BEATS, MAX_ERROR_BEATS)
@@ -249,6 +250,15 @@ func _choose_plan(me: FighterState, rival: FighterState) -> void:
 		_plan = Plan.JUMP
 	else:
 		_plan = Plan.WAIT
+
+
+## Pressing at random would complete them too often.
+func _follow_combo(me: FighterState, attack: int) -> int:
+	if combos.is_empty():
+		return attack
+	if random.randf() < data.combo_chance:
+		return FixedCombos.get_next_key(me, combos)
+	return 3 - attack if FixedCombos.find(me, attack, combos) else attack
 
 
 func _can_throw(me: FighterState) -> bool:

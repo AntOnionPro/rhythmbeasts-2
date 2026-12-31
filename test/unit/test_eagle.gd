@@ -246,6 +246,7 @@ func test_the_cpu_uses_both_winds_and_escapes_from_the_hunt() -> void:
 	var has_stunned := false
 	for i in 3000:
 		_eagle.meter = SpecialMove.FULL
+		_wolf.health = FighterState.MAX_HEALTH
 		_step(cpu.take_command(_state))
 		(cpu.conductor as FakeConductor).steps += 1
 		has_lifted = has_lifted or _eagle.wind.whirl_steps > 0

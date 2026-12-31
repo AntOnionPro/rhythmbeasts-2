@@ -28,6 +28,20 @@ static func expects(fighter: FighterState, half_beat: int, patterns: Array[SongP
 	return false
 
 
+## Whether an attack would go on with a rhythm that is already past its half. Then it is what the
+## fighter is trying to do, and not another combo.
+static func is_near_the_end(
+	fighter: FighterState, half_beat: int, patterns: Array[SongPattern]
+) -> bool:
+	for pattern in patterns:
+		var count := get_progress(fighter, pattern)
+		if count * 2 <= pattern.notes.size() or count == pattern.notes.size():
+			continue
+		if half_beat == fighter.pattern_hits[-count] + pattern.notes[count]:
+			return true
+	return false
+
+
 ## Must be called when an attack on time connects. Returns the pattern that it completes, or
 ## null.
 static func add_hit(fighter: FighterState, patterns: Array[SongPattern]) -> SongPattern:

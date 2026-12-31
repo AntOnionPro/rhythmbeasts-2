@@ -38,6 +38,11 @@ enum Type {
 	MATCH_END,
 	## The acid of the fighter rained over the rival. It has [member damage].
 	ACID,
+	## The hit completed a combo of always the same keys. It has [member combo] and its extra
+	## [member damage].
+	FIXED_COMBO,
+	## The fire that the fighter left on the rival hurt them again. It has [member damage].
+	SCORCH,
 }
 
 var type: Type
@@ -51,6 +56,8 @@ var damage: int
 var is_weak := false
 ## Combo of the song that was completed, or null.
 var pattern: SongPattern
+## Combo of always the same keys that was completed, or null.
+var combo: ComboData
 
 
 func _init(event_type: Type, event_fighter: int) -> void:

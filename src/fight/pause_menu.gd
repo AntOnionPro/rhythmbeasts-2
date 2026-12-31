@@ -27,6 +27,8 @@ const FIGHT_TEXT := "COMBATE"
 var step := Step.CLOSED
 var zoom := 1.0
 
+var _characters: Array[CharacterData] = []
+var _is_practice := false
 var _beat_length := 0.5
 var _beat_part := 0.0
 var _tween: Tween
@@ -41,6 +43,8 @@ var _number_tween: Tween
 @onready var _difficulty: Label = %DifficultyLabel
 @onready var _settings_option: MenuOption = %SettingsOption
 @onready var _settings: SettingsMenu = %SettingsMenu
+@onready var _moves_option: MenuOption = %MovesOption
+@onready var _moves: MovesScreen = %MovesScreen
 
 
 func _ready() -> void:
@@ -48,7 +52,9 @@ func _ready() -> void:
 	(%RestartOption as Button).pressed.connect(_leave.bind(restart_requested))
 	_practice.pressed.connect(_leave.bind(practice_requested))
 	_settings_option.pressed.connect(_open_settings)
-	_settings.closed.connect(_close_settings)
+	_settings.closed.connect(_close_screen.bind(_settings_option))
+	_moves_option.pressed.connect(_open_moves)
+	_moves.closed.connect(_close_screen.bind(_moves_option))
 	(%SelectOption as Button).pressed.connect(selection_requested.emit)
 	(%MenuOption as Button).pressed.connect(menu_requested.emit)
 	_show_amount(0.0)
@@ -58,7 +64,7 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	var is_back := event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause")
-	if step == Step.CLOSED or not is_back or _settings.visible:
+	if step == Step.CLOSED or not is_back or _has_screen():
 		return
 	get_viewport().set_input_as_handled()
 	if step == Step.OPEN:
@@ -68,11 +74,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		_open_options()
 
 
+## The player and the rival, for the list of moves.
+func set_characters(characters: Array[CharacterData]) -> void:
+	_characters = characters
+
+
 ## [param beat] is where the music is, and [param is_practice] what is being played.
 func open(beat: float, beat_length: float, is_practice: bool) -> void:
-	# Leaving the window must not close the settings.
-	if _settings.visible:
+	# Leaving the window must not close what is open over it.
+	if _has_screen():
 		return
+	_is_practice = is_practice
 	if step == Step.CLOSED:
 		_beat_part = fposmod(beat, 1.0)
 		_beat_length = beat_length
@@ -107,9 +119,19 @@ func _open_settings() -> void:
 	_settings.open()
 
 
-func _close_settings() -> void:
+func _open_moves() -> void:
+	_menu.hide()
+	_moves.open(_characters[0], _characters[1], _is_practice)
+
+
+## Goes back to the option that opened it.
+func _close_screen(option: MenuOption) -> void:
 	_menu.show()
-	_settings_option.grab_focus_quietly()
+	option.grab_focus_quietly()
+
+
+func _has_screen() -> bool:
+	return _settings.visible or _moves.visible
 
 
 func _open_options() -> void:

@@ -5,10 +5,6 @@ var C={g:hex('9096a5'),d:hex('74688a'),h:hex('b4bac8'),w:hex('eef1f7'),v:hex('c4
 function load(n){var s=SRC[n],p=s.pal.split(' ').map(hex),g=[];for(var y=0;y<64;y++)for(var x=0;x<64;x++){var c=s.rows[y].charCodeAt(x);g.push(c==46?null:p[c-97])}return g}
 function crop(g,f){return g.map(function(c,i){return c&&f(i%64,i>>6)?c:null})}
 function bare(g){return g.map(function(c){return c&&c.join()==OUTC?null:c})}
-function same(a,b){return a===b||(a&&b&&a[0]==b[0]&&a[1]==b[1]&&a[2]==b[2])}
-// Scale2x tres veces: al girar desde aquí los bordes quedan limpios.
-function up(g,n){var o=new Array(n*n*4),m=n*2;for(var y=0;y<n;y++)for(var x=0;x<n;x++){var e=g[y*n+x],b=y?g[(y-1)*n+x]:null,h=y<n-1?g[(y+1)*n+x]:null,d=x?g[y*n+x-1]:null,f=x<n-1?g[y*n+x+1]:null,q=!same(b,h)&&!same(d,f),i=y*2*m+x*2;o[i]=q&&same(d,b)?d:e;o[i+1]=q&&same(b,f)?f:e;o[i+m]=q&&same(d,h)?d:e;o[i+m+1]=q&&same(h,f)?f:e}return o}
-var BIG={};function big(n,g){return BIG[n]||(BIG[n]=up(up(up(g,64),128),256))}
 function rot(p,a,c){var s=Math.sin(a),k=Math.cos(a),x=p[0]-c[0],y=p[1]-c[1];return [c[0]+x*k-y*s,c[1]+x*s+y*k]}
 // Pone la pieza con su pivote en "to", girada "a" grados.
 function put(b,name,g,piv,to,a,line,flip){var m=newMask(),r=a*Math.PI/180,s=Math.sin(-r),k=Math.cos(-r),G=a?big(name,g):null,tx=Math.round(to[0]),ty=Math.round(to[1]);

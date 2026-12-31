@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ComboData" format=3]
+
+[ext_resource type="Script" path="res://src/simulation/combo_data.gd" id="1_combo"]
+
+[resource]
+script = ExtResource("1_combo")
+title = "HURACÁN"
+summary = "Gira dentro de un remolino que deja mareado al rival: por un segundo no puede hacer nada."
+keys = Array[int]([1, 1, 2, 1])
+bonus_damage = 18
+dizzy_steps = 60
+sound = 6
+chain_step = 26
+move_step = 5
+move_steps = 26
+move_height = 24
+damage = 12
+startup_steps = 11
+active_steps = 8
+recovery_steps = 23
+reach = 150
+height = 220
+altitude = 110
+knockback = 30
+stun_steps = 26

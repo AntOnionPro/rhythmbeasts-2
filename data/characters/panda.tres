@@ -9,6 +9,69 @@
 [ext_resource type="Texture2D" path="res://assets/characters/panda/panda_comic.png" id="7_comic"]
 [ext_resource type="Resource" path="res://data/specials/panda_special.tres" id="8_special"]
 [ext_resource type="PackedScene" path="res://src/characters/panda/panda_effects.tscn" id="9_effects"]
+[ext_resource type="Resource" path="res://data/attacks/panda_air_1.tres" id="10_air_1"]
+[ext_resource type="Resource" path="res://data/attacks/panda_air_2.tres" id="11_air_2"]
+[ext_resource type="Script" path="res://src/simulation/combo_data.gd" id="12_combo"]
+[ext_resource type="Resource" path="res://data/combos/panda_catapult.tres" id="13_catapult"]
+[ext_resource type="Resource" path="res://data/combos/panda_vault.tres" id="14_vault"]
+[ext_resource type="Resource" path="res://data/combos/panda_flower.tres" id="15_flower"]
+[ext_resource type="Texture2D" path="res://assets/characters/panda/panda_ring.png" id="16_rings"]
+[ext_resource type="Texture2D" path="res://assets/characters/panda/panda_run.png" id="17_run"]
+[ext_resource type="Script" path="res://src/simulation/move_info.gd" id="move_info"]
+
+[sub_resource type="Resource" id="move_1"]
+script = ExtResource("move_info")
+title = "ESTOCADA"
+summary = "La punta del bambú llega más lejos que cualquier otro golpe 1."
+keys = "attack_1"
+demo = "26 attack_1"
+
+[sub_resource type="Resource" id="move_2"]
+script = ExtResource("move_info")
+title = "BASTONAZO"
+summary = "El golpe más fuerte de todos y el que más empuja. Tarda en salir."
+keys = "attack_2"
+demo = "26 attack_2"
+
+[sub_resource type="Resource" id="move_3"]
+script = ExtResource("move_info")
+section = 2
+title = "PRIMER ABANICO"
+summary = "Vuela en línea recta. Ve por él para volver a usarlo."
+keys = "attack_3"
+demo = "26 attack_3"
+distance = 420
+
+[sub_resource type="Resource" id="move_4"]
+script = ExtResource("move_info")
+section = 2
+title = "SEGUNDO ABANICO"
+summary = "Igual que el primero. Se pueden lanzar los dos seguidos."
+keys = "attack_3_other"
+demo = "26 attack_3, 62 attack_3_other"
+distance = 420
+
+[sub_resource type="Resource" id="move_5"]
+script = ExtResource("move_info")
+section = 3
+title = "ABANICOS FIELES"
+summary = "Solo en los cerezos: sus abanicos vuelven solos a sus manos."
+keys = "CEREZOS"
+distance = 300
+
+[sub_resource type="Resource" id="move_6"]
+script = ExtResource("move_info")
+title = "HÉLICE"
+summary = "Gira el bambú delante de él. A tiempo mantiene a los dos en el aire, hasta tres golpes seguidos."
+keys = "jump attack_1"
+demo = "8 rival_jump, 13 jump, 26 attack_1, 52 attack_1, 78 attack_1"
+
+[sub_resource type="Resource" id="move_7"]
+script = ExtResource("move_info")
+title = "BAMBUZAZO"
+summary = "Baja el bambú con todo el cuerpo y manda al piso a quien esté en el aire."
+keys = "jump attack_2"
+demo = "8 rival_jump, 13 jump, 26 attack_2"
 
 [resource]
 script = ExtResource("1_character")
@@ -16,6 +79,8 @@ title = "PANDA"
 stamp = &"character/panda"
 is_available = true
 attacks = Array[ExtResource("2_data")]([ExtResource("3_attack"), ExtResource("4_attack")])
+air_attacks = Array[ExtResource("2_data")]([ExtResource("10_air_1"), ExtResource("11_air_2")])
+combos = Array[ExtResource("12_combo")]([ExtResource("13_catapult"), ExtResource("14_vault"), ExtResource("15_flower")])
 speed_percent = 85
 special = ExtResource("8_special")
 skin = ExtResource("5_skin")
@@ -25,6 +90,8 @@ art_style = 2
 drop_colors = PackedColorArray(0.949, 0.498, 0.698, 1, 1.000, 0.718, 0.824, 1, 1.000, 0.973, 0.863, 1, 0.984, 0.796, 0.239, 1, 0.725, 0.667, 0.902, 1, 0.384, 0.816, 0.949, 1, 0.949, 0.408, 0.478, 1)
 painted_colors = PackedColorArray(0.153, 0.129, 0.318, 1, 0.196, 0.169, 0.376, 1, 0.235, 0.208, 0.431, 1, 0.510, 0.412, 0.659, 1, 0.796, 0.706, 0.910, 1, 1.000, 0.973, 0.871, 1, 0.369, 0.655, 0.529, 1, 0.600, 0.796, 0.565, 1, 0.949, 0.498, 0.698, 1, 1.000, 0.718, 0.824, 1)
 alternate_colors = PackedColorArray(0.235, 0.110, 0.078, 1, 0.353, 0.180, 0.118, 1, 0.471, 0.275, 0.165, 1, 0.659, 0.471, 0.290, 1, 0.863, 0.722, 0.533, 1, 1.000, 0.957, 0.847, 1, 0.369, 0.655, 0.529, 1, 0.600, 0.796, 0.565, 1, 0.361, 0.525, 0.847, 1, 0.596, 0.753, 0.957, 1)
+rings = ExtResource("16_rings")
+run_marks = ExtResource("17_run")
 comic = ExtResource("7_comic")
 intro_phrases = Array[String](["*¿BAILAMOS?
 INTENTA SEGUIR
@@ -34,6 +101,7 @@ finish_phrase = "¡FIN DE
 LA DANZA!"
 win_phrase = "*¡BRAVO!
 AHORA, A COMER."
+moves = Array[ExtResource("move_info")]([SubResource("move_1"), SubResource("move_2"), SubResource("move_6"), SubResource("move_7"), SubResource("move_3"), SubResource("move_4"), SubResource("move_5")])
 style = "BAILE A DISTANCIA"
 strength = "DISPARA ABANICOS"
 weakness = "ES LENTO"

@@ -9,6 +9,26 @@ const CAST := 61
 const DIVE := 65
 const EMERGE := 70
 
+## First frame of the combos of always the same keys and of the attacks of the air. The sheets of
+## the fire around the body start here.
+const MOVES := EMERGE + 5
+const METEOR := MOVES + 16
+const AIR_ATTACKS: Array[int] = [MOVES + 28, MOVES + 32]
+## Last step of each frame. The hit is always in the first step in which it can connect.
+const AIR_ENDS: Array[Array] = [[5, 9, 14], [4, 9, 13, 18]]
+## The same for each combo of the pig, in its order. The fist of the first one leaves before
+## it hits.
+const COMBOS: Array[int] = [MOVES, MOVES + 7, METEOR]
+const COMBO_ENDS: Array[Array] = [
+	[4, 8, 13, 21, 26, 30],
+	[4, 8, 11, 14, 17, 20, 23, 27],
+	[3, 6, 9, 12, 15, 18, 21, 24, 28, 33, 39],
+]
+## Turns of the meteor, also seen when it jumps while running.
+const TURN := METEOR + 2
+## The combo in which a fist flies away.
+const ROCKET := 1
+
 const CHARGE_COUNT := 4
 const DIVE_COUNT := 5
 const EMERGE_COUNT := 5
@@ -33,6 +53,17 @@ static func get_frame(fighter: FighterState) -> int:
 			return DIVE + _get_part(fighter, Burrow.DIVE_STEPS, DIVE_COUNT)
 		FighterState.Status.EMERGING:
 			return EMERGE + _get_part(fighter, Burrow.EMERGE_STEPS, EMERGE_COUNT)
+	return -1
+
+
+## Returns the frame of the last hit of a combo or of an attack of the air, or -1.
+static func get_move_frame(fighter: FighterState) -> int:
+	if fighter.finisher:
+		var i := fighter.finisher - 1
+		return COMBOS[i] + FighterFrames.count_ended(COMBO_ENDS[i], fighter.attack_step)
+	if fighter.attack and fighter.attack_in_air:
+		var i := fighter.attack - 1
+		return AIR_ATTACKS[i] + FighterFrames.count_ended(AIR_ENDS[i], fighter.attack_step)
 	return -1
 
 

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ComboData" format=3]
+
+[ext_resource type="Script" path="res://src/simulation/combo_data.gd" id="1_combo"]
+
+[resource]
+script = ExtResource("1_combo")
+title = "METEORO"
+summary = "Se hace bola en el aire, cae encendido sobre el piso y abre dos olas de fuego. Deja al rival en llamas."
+keys = Array[int]([1, 2, 1, 1])
+bonus_damage = 18
+burn_hits = 3
+sound = 4
+chain_step = 34
+move_step = 4
+move_steps = 20
+move_height = 240
+move_distance = 130
+damage = 10
+startup_steps = 24
+active_steps = 4
+recovery_steps = 18
+reach = 150
+height = 180
+altitude = 80
+knockback = 180
+stun_steps = 28
