@@ -31,6 +31,8 @@ const FREE_MUSIC_DROP := 10.0
 ## Seconds and pixels that the stage shakes with a KO.
 const SHAKE_TIME := 0.45
 const SHAKE_DISTANCE := 26.0
+## Pixels of the screen in each one of the art.
+const ART_PIXEL := StageView.PIXEL_SIZE * StageCamera.WORLD_SCALE
 const BLOCK_FLASH := Color("8fd8ff")
 const GUARD_BREAK_FLASH := Color("ff5a5a")
 ## Part of the shake of a KO.
@@ -69,6 +71,7 @@ var _effects: Array[FighterEffects] = []
 var _trails: FighterTrails
 var _shake := 0.0
 var _shake_offset := Vector2.ZERO
+var _hit_shake := HitShake.new()
 ## Only when coming from the selection, until the first round starts.
 var _entrance: MatchEntrance
 ## Only after the last hit of a round.
@@ -345,7 +348,7 @@ func _shake_world(delta: float) -> void:
 	_shake = maxf(_shake - delta / SHAKE_TIME, 0.0)
 	var reach := _shake * _shake * SHAKE_DISTANCE * float(Settings.has_shake)
 	var offset := Vector2(randf_range(-reach, reach), randf_range(-reach, reach))
-	_shake_offset = offset.snappedf(3.0)
+	_shake_offset = offset.snappedf(ART_PIXEL) + _hit_shake.advance(delta) * ART_PIXEL
 	_place_world()
 
 
@@ -666,6 +669,7 @@ func _show_event(event: FightEvent) -> void:
 			victim.flash(WEAK_FLASH if event.is_weak else HIT_FLASH, time)
 			if event.is_weak:
 				_show_spark(event.fighter)
+			_shake_hit(event)
 			_vibrate(1 - event.fighter, HIT_VIBRATION)
 		FightEvent.Type.PETALS:
 			_huds[event.fighter].show_damage(event.damage)
@@ -724,6 +728,15 @@ func _open_comic_finish(event: FightEvent) -> void:
 	is_hit = is_hit or fighter.water.burst_steps == 1 or fighter.water.wave_has_hit
 	if _finish.is_final and is_hit:
 		_comic.open_finish(winner)
+
+
+## The swipes of a special move come so fast that a whole shake for each one would be too much.
+func _shake_hit(event: FightEvent) -> void:
+	var special := _characters[event.fighter].special
+	var is_swipe := event.attack == SpecialMove.ATTACK and special and special.has_swipes()
+	var attacker := _state.fighters[event.fighter]
+	var side := signi(_state.fighters[1 - event.fighter].x - attacker.x)
+	_hit_shake.start(side if side else attacker.facing, event.is_weak or is_swipe)
 
 
 ## Only what the player feels.

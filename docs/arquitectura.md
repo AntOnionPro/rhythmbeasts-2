@@ -405,6 +405,8 @@ El juego empieza en `src/ui/intro/intro.tscn`, el logo de BlackFlow. El menú se
 
 Los efectos leen la accesibilidad al dibujarse, así que cambia al momento, también desde la pausa: `Settings.get_flash_strength()` multiplica los destellos, `has_shake` la sacudida, `has_safe_colors` elige la paleta en `TimingMeter.get_color` y `has_big_rhythm` agranda el medidor y muestra `BeatPulse`. `has_menu_movement` detiene los fondos del menú; en ellos los destellos también controlan los rayos y las luces de la fiesta.
 
+`HitShake` es la sacudida pequeña de cada golpe que conecta, en la pelea y en el modo de lanzamiento: un tirón hacia donde va el golpe que rebota y se apaga en 0.26 s. Es la mitad en los golpes fuera de tiempo y en los zarpazos seguidos, y los bloqueos no la tienen. Solo mueve lo que se ve, sin detener la simulación, para no separar los golpes de la canción.
+
 La dificultad también vive en `Settings`: se cambia al elegir rival, y la pelea la lee al empezar.
 
 Los gráficos usan `Settings.change_graphics()`, que avisa con `graphics_changed` a lo que está en pantalla. En pantalla completa, la resolución cambia el tamaño con el que se dibuja sin mover la interfaz, que siempre mide 1920x1080. Godot no tiene esa opción para la ventana, así que `Settings` lo cambia en `RenderingServer` cada vez que la ventana cambia.
